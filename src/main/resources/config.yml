@@ -78,6 +78,20 @@ torres:
   dano: 4
   bloco: LODESTONE
 
+# cerco: em guerra, /reino cerco compra o estandarte; fincado no território inimigo, segure a posição até o fim
+cerco:
+  ativo: true
+  custo: 300
+  duracao-segundos: 300
+  # alguém do reino atacante precisa ficar a até este raio do estandarte
+  raio: 12
+  # tempo sem nenhum atacante perto até o cerco ser abandonado
+  abandono-segundos: 30
+  # parte do tesouro do defensor que o atacante leva se vencer
+  saque-percentual: 20
+  # tempo até o mesmo reino poder ser sitiado de novo
+  recarga-horas: 12
+
 # territórios dos reinos no mapa web; só liga se o plugin BlueMap estiver instalado
 mapa:
   ativo: true

@@ -144,6 +144,7 @@ TabCompleter {
             case "ranking": { this.p.painel.ranking(pl, a); break; }
             case "torre": { this.p.torres.comprar(pl); break; }
             case "torres": { this.p.torres.listar(pl); break; }
+            case "cerco": { this.p.cerco.comprar(pl); break; }
             case "projeto":
             case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.materiais.estado(r)); break; }
             case "requisitos":
@@ -886,7 +887,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "painel", "ranking", "torre", "torres", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "painel", "ranking", "torre", "torres", "cerco", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar");

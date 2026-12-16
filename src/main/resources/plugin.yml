@@ -19,7 +19,7 @@ commands:
     description: Usar o poder da raça ou consultar /poder info.
   reino:
     description: Fundar e administrar o seu reino.
-    usage: /reino <fundar|info|painel|ranking|torre|torres|pedidos|cronica|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
+    usage: /reino <fundar|info|painel|ranking|torre|torres|cerco|pedidos|cronica|cidadaos|recolher|depositar|retirar|evoluir|convidar|entrar|sair|lista|traidor>
   casar:
     description: Casamento, herdeiros e casamentos arranjados.
     usage: /casar <pedir|aceitar|recusar|nobre|divorciar|herdeiro|intrigas|info>

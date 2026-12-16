@@ -62,6 +62,7 @@ implements Listener {
     public Reinos reinos;
     public br.reinos.servico.Painel painel;
     public br.reinos.servico.Torres torres;
+    public br.reinos.servico.Cerco cerco;
     public Racas racas;
     public Skins skins;
     public Habilidades habilidades;
@@ -157,6 +158,8 @@ implements Listener {
         this.torres = new br.reinos.servico.Torres(this);
         Bukkit.getPluginManager().registerEvents(this.torres, this);
         new br.reinos.servico.MapaBlueMap(this);
+        this.cerco = new br.reinos.servico.Cerco(this);
+        Bukkit.getPluginManager().registerEvents(this.cerco, this);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);
         Bukkit.getScheduler().runTaskTimer(this,this.poderes::tique,10L,10L);
@@ -212,6 +215,7 @@ implements Listener {
 
     @Override
     public void onDisable() {
+        if (this.cerco != null) this.cerco.encerrarTodos();
         if(this.aventura!=null)this.aventura.fechar();
         if(this.poderes!=null)this.poderes.limpar();
         if(this.morcego!=null)this.morcego.limpar();

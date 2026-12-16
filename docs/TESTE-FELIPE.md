@@ -56,3 +56,13 @@ Anote o que falhar com print e a mensagem do console.
 - [ ] Invasão de bárbaros (`/reinos raid`) contra o reino: as torres atiram nos saqueadores.
 - [ ] Quebrar a torre (dono) a desfaz; o servidor reinicia e as torres continuam lá (`torres.yml`).
 - [ ] Com BlueMap instalado: cada reino aparece como círculo no mapa web, com nome e nível; reinos de jogadores em dourado. Sem BlueMap, nada no console além do normal.
+
+## Fase 4 (branch `felipe/fase4-cerco`, inclui a Fase 3)
+
+- [ ] Sem guerra, `/reino cerco` é recusado. Em guerra e com 300+ no tesouro, desconta e dá o estandarte.
+- [ ] Fincar fora do território inimigo, ou num reino sem guerra, é recusado.
+- [ ] Fincado: anúncio para todos, barra vermelha para os dois reinos com o tempo.
+- [ ] Atacante sai de perto (mais de 12 blocos) por 30 s: cerco abandonado.
+- [ ] Defensor quebra o estandarte: cerco falha, anúncio, barra some.
+- [ ] Atacante segura 5 min: leva 20% do tesouro do defensor; o mesmo reino não pode ser sitiado por 12 h.
+- [ ] Com o Discord ligado, os anúncios do cerco aparecem no canal.
