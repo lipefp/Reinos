@@ -67,6 +67,22 @@ discord:
   webhook: ""
   nome: "Crônica de REINOS"
 
+# torres de defesa: /reino torre (soberano compra com o tesouro), colocar dentro do território
+torres:
+  ativo: true
+  custo: 400
+  # torres permitidas = nível do reino x este número
+  por-nivel: 1
+  alcance: 16
+  # dano de cada flecha (4 = 2 corações)
+  dano: 4
+  bloco: LODESTONE
+
+# territórios dos reinos no mapa web; só liga se o plugin BlueMap estiver instalado
+mapa:
+  ativo: true
+  intervalo-segundos: 60
+
 # o que fica protegido dentro do território de um reino, além de quebrar/colocar bloco e abrir baú.
 # Quem é do reino, aliado ou casado com membro mexe à vontade; os outros não, nem em guerra.
 protecao:

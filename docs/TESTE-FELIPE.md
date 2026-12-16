@@ -45,3 +45,14 @@ Só em servidor de teste, nunca no dos amigos. Precisa de dois jogadores (ou uma
 - [ ] Com `discord.webhook` preenchido e `/reinos recarregar` (ou reinício), uma declaração de guerra aparece no canal em até 5 s.
 
 Anote o que falhar com print e a mensagem do console.
+
+## Fase 3 (branch `felipe/fase3-mapa-defesa`)
+
+- [ ] Soberano com 400+ coroas no tesouro: `/reino torre` desconta e dá o bloco "Torre de defesa".
+- [ ] Colocar fora do território é recusado; dentro, a torre é registrada. `/reino torres` lista.
+- [ ] Reino nível 1 não compra a segunda torre (limite = nível).
+- [ ] Zumbi a até 16 blocos leva flechas; aliado e membro não são alvo.
+- [ ] Jogador de reino em guerra com o dono vira alvo; sem guerra, não.
+- [ ] Invasão de bárbaros (`/reinos raid`) contra o reino: as torres atiram nos saqueadores.
+- [ ] Quebrar a torre (dono) a desfaz; o servidor reinicia e as torres continuam lá (`torres.yml`).
+- [ ] Com BlueMap instalado: cada reino aparece como círculo no mapa web, com nome e nível; reinos de jogadores em dourado. Sem BlueMap, nada no console além do normal.

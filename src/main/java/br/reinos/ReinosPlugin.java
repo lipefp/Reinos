@@ -61,6 +61,7 @@ implements Listener {
     public Armazem armazem;
     public Reinos reinos;
     public br.reinos.servico.Painel painel;
+    public br.reinos.servico.Torres torres;
     public Racas racas;
     public Skins skins;
     public Habilidades habilidades;
@@ -153,6 +154,9 @@ implements Listener {
         this.painel = new br.reinos.servico.Painel(this);
         Bukkit.getPluginManager().registerEvents(this.painel, this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
+        this.torres = new br.reinos.servico.Torres(this);
+        Bukkit.getPluginManager().registerEvents(this.torres, this);
+        new br.reinos.servico.MapaBlueMap(this);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::tique,20L,20L);
         Bukkit.getScheduler().runTaskTimer(this,this.aventura::salvar,600L,600L);
         Bukkit.getScheduler().runTaskTimer(this,this.poderes::tique,10L,10L);
