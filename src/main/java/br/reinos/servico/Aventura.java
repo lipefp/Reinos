@@ -215,7 +215,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
     private ItemStack item(Material mat,String nome,String...linhas){ItemStack it=new ItemStack(mat);it.editMeta(meta->{meta.displayName(Component.text(nome,NamedTextColor.GOLD));meta.lore(Arrays.stream(linhas).map(s->Component.text(s,NamedTextColor.GRAY)).toList());});return it;}
     public void talentos(Player pl){
         Dados.Jogador j=jogador(pl);if(j.classe==null){mensagem(pl,"Escolha uma classe primeiro.");return;}
-        Progresso a=j.aventura;String[] nomes=nomes(j.classe);Inventory inv=Bukkit.createInventory(new Talentos(j.id,j.classe),27,Component.text(j.classe.nome+" · talentos"));
+        Progresso a=j.aventura;String[] nomes=nomes(j.classe);Inventory inv=Bukkit.createInventory(new Talentos(j.id,j.classe),27,br.reinos.menu.Menus.titulo(br.reinos.menu.Menus.TALENTOS,j.classe.nome+" · talentos"));
         inv.setItem(4,item(Material.EXPERIENCE_BOTTLE,"Nível "+a.nivel()+" · "+a.pontos(j.classe)+" pontos", "1 ponto a cada 2 níveis; até 10 por classe.","Seus talentos são guardados ao trocar de classe."));
         String[] efeitos={"-4% de recarga por ponto (máximo 12%).","+5% de alcance/área por ponto (máximo 15%).","+10% de duração por ponto (máximo 30%)."};
         for(int i=0;i<3;i++)inv.setItem(10+i*3,item(new Material[]{Material.CLOCK,Material.SPYGLASS,Material.REDSTONE}[i],nomes[i]+" "+a.arvore(j.classe)[i]+"/3",efeitos[i],"Clique para investir 1 ponto."));

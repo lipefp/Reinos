@@ -627,7 +627,7 @@ public final class Eventos implements Listener {
         if (meu != c.destino) { pl.sendMessage(Component.text("O mercador só negocia com quem é de " + c.destino.nome + ".", NamedTextColor.GRAY)); return; }
         if (!c.chegou) { pl.sendMessage(Component.text("\"Primeiro me leve em segurança até o centro do reino!\"", NamedTextColor.AQUA)); return; }
         Balcao b = new Balcao(c);
-        b.inv = Bukkit.createInventory(b, 27, Component.text("Caravana de " + c.origem.nome));
+        b.inv = Bukkit.createInventory(b, 27, br.reinos.menu.Menus.titulo(br.reinos.menu.Menus.CARAVANA, "Caravana de " + c.origem.nome));
         int slot = 10;
         for (int i = 0; i < c.ofertas.size(); i++) {
             String cat = c.ofertas.get(i);

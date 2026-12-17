@@ -111,7 +111,7 @@ public final class Mercado implements CommandExecutor, Listener {
         int paginas = Math.max(1, (lista.size() + POR_PAGINA - 1) / POR_PAGINA);
         pagina = Math.max(0, Math.min(pagina, paginas - 1));
         Tela t = new Tela(minhas, pagina);
-        t.inv = Bukkit.createInventory(t, 54, Component.text(minhas ? "Minhas ofertas" : "Mercado · página " + (pagina + 1) + "/" + paginas));
+        t.inv = Bukkit.createInventory(t, 54, br.reinos.menu.Menus.titulo(br.reinos.menu.Menus.MERCADO, minhas ? "Minhas ofertas" : "Mercado · página " + (pagina + 1) + "/" + paginas));
         for (int i = 0; i < POR_PAGINA && pagina * POR_PAGINA + i < lista.size(); i++) {
             Oferta o = lista.get(pagina * POR_PAGINA + i);
             t.inv.setItem(i, vitrine(o, minhas));

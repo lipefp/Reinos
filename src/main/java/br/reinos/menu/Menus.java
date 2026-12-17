@@ -50,7 +50,9 @@ implements Listener {
     private static final int[] SLOTS_RACAS_F1 = new int[]{11, 12, 13, 14, 15};
     private static final int[] SLOTS_CLASSES = new int[]{10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29};
     private static final int VOLTAR = 45;
-    private static final String[] GLIFO = new String[]{"\ue000", "\ue001", "\ue002", "\ue003", "\ue004"};
+    /** Fundos desenhados em scripts/fundos_menus.py, na mesma ordem: raça, classe, diplomacia, aparência, perfil, mercado, talentos, caravana. */
+    public static final int MERCADO = 5, TALENTOS = 6, CARAVANA = 7;
+    private static final String[] GLIFO = new String[]{"\ue000", "\ue001", "\ue002", "\ue003", "\ue004", "\ue005", "\ue006", "\ue007"};
     public static final String RECUO = "\uf808";
     public static final String VOLTA = "\uf880\uf820\uf808\uf801";
     private final ReinosPlugin p;
@@ -64,7 +66,8 @@ implements Listener {
         this.p = p;
     }
 
-    private Component titulo(int glifo, String texto) {
+    /** Título que desenha o fundo próprio do menu por trás do baú (vale para 54 e 27 espaços). */
+    public static Component titulo(int glifo, String texto) {
         Component fundo = ((TextComponent)Component.text(RECUO + GLIFO[glifo] + VOLTA).font(Key.key("reinos", "gui"))).color(NamedTextColor.WHITE);
         return fundo.append((Component)Component.text(texto, OURO).font(Key.key("minecraft", "default")));
     }

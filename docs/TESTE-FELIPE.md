@@ -68,3 +68,10 @@ Anote o que falhar com print e a mensagem do console.
 
 - [ ] `/carta <jogador> oi`: se ele está online, recebe aviso; se offline, lê ao entrar. `/cartas` lista, `/cartas limpar` apaga.
 - [ ] A cada 10 min aparece uma dica no chat; `dicas.ativo: false` desliga.
+
+## Fundos dos menus (branch `felipe/menus`)
+
+- [ ] Com o pack novo, abrir escolha de raça, classe, aparência, diplomacia com um NPC, `/mercado`, talentos e uma caravana: cada um tem faixa de cor e emblema próprios no topo.
+- [ ] As molduras douradas caem exatamente em volta dos itens (nenhum item fora de moldura, nenhuma moldura vazia sobrando, salvo vagas de raça não liberadas).
+- [ ] O título começa na borda esquerda da faixa e não encosta no emblema da direita.
+- [ ] Se mudarem os espaços de um menu no Java, atualizar a lista em `scripts/fundos_menus.py` e rodar `python3 scripts/fundos_menus.py`.
