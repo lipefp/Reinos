@@ -176,26 +176,53 @@ def desenho(raca, t):
                 b(19.2, 23.6, 2.8, .6, '#c0b8f8', x=3 * s_); b(20.4, 24.6, 2, .6, '#d8d0ff', x=4.8 * s_)
                 b(16.4, 19.2, 2.2, .6, '#a8a0f0', x=2.8 * s_); b(16.6, 18.4, 1.2, .6, '#c0b8f8', x=4.2 * s_)
                 b(18.6, 19.4, 1, 2.2, '#e8b040', x=2.1 * s_)
-    elif raca == 'orc':   # machado serrilhado → duplo de ferro negro → devastador vermelho
-        lam, borda = {1: ('#9a9ea8', '#c8ccd4'), 2: ('#4a4a52', '#a8acb4'), 3: ('#a01c24', '#c8ccd4')}[t]
-        b(-1.2, 1, 2.4, 2.4, '#7a7e88' if t < 3 else '#e8b040')
-        if t == 3: b(-.6, .4, 1.2, 2.6, '#c4202c+luz')
-        b(1, 22, 1.8, 1.8, '#6b4428' if t < 3 else '#8a1c24')
-        for y in ((3, 8, 13) if t < 3 else (3, 6, 9, 12, 15)): b(y, y + .6, 2.1, 2.1, '#4a2e1c' if t < 3 else '#e8b040')
-        H = 16
-        b(H, H + 6, 3, 3, '#7a7e88' if t < 3 else '#e8b040')
-        if t >= 2: b(H + 2, H + 4, 1.4, 3.2, '#4a4a52' if t == 2 else '#c4202c+luz')
-        lados = (-1,) if t == 1 else (-1, 1)
-        for s_ in lados:
-            k = 1.0 if (t == 1 or s_ == -1) else .9
-            for (y0, y1, w, x) in ((H + .4, H + 5.6, 2.6, 2.6), (H - .6, H + 6.6, 2.4, 4.8), (H - 1.6, H + 7.6, 2, 6.8), (H - 2.2, H + 8.2, 1.2, 8.2)):
-                b(H + (y0 - H) * k, H + (y1 - H) * k, w, 1.2, lam, x=x * s_ * k)
-            b(H - 2.4 * k, H + 8.4 * k, 1, 1.25, borda, x=8.9 * s_ * k)                               # fio
-            if t == 1:
-                for y in (H + 1, H + 4): b(y, y + .9, .8, 1.3, '#18181c', x=9.1 * s_)                # dentes de batalha
-            if t == 3:
-                for (y, w) in ((H - 3.6, 1.4), (H + 8.6, 1.4)): b(y, y + 1.2, w, 1.1, borda, x=8.6 * s_)   # pontas recurvadas
-        b(22, 24.4, 1.2, 1.2, '#7a7e88' if t < 3 else '#e8b040')
+    elif raca == 'orc':   # Machado de Guerra do Clã: barbado serrilhado → duplo de ferro negro com pontas → devastador vermelho
+        lam, lam2, borda = {1: ('#8e8a88', '#a8a4a0', '#dcd8d0'), 2: ('#4a4652', '#5c5864', '#c8c4cc'), 3: ('#a01c24', '#c42a2c', '#e0dcd8')}[t]
+        metal = '#8a8e96' if t < 3 else '#e8b040'
+        b(-1.4, .8, 2.6, 2.6, metal); b(-.9, .3, 1.4, 2.8, '#5a5e66' if t < 3 else '#c4202c+luz')      # pomo com rebite
+        cabo = '#7a4a28' if t == 1 else ('#5a3a22' if t == 2 else '#8a1c24')
+        b(.8, 22, 1.8, 1.8, cabo)
+        for y in ((1.4, 6, 12) if t < 3 else (1.4, 5, 8.6, 12.2)): b(y, y + 1, 2.2, 2.2, '#6a6e76' if t < 3 else '#e8b040')
+        H = 15.5 if t == 1 else 15
+        Hc = H + 3.2
+        b(H, H + 6.4, 3.2, 3.2, metal)                                             # olho do machado
+        b(H + 2.4, H + 4, 1.2, 3.5, '#5a5e66' if t < 3 else '#c4202c+luz')         # rebite / gema
+        b(H + 6.4, H + 7.4, 2, 2, metal)                                           # tampa
+        if t == 3: a.afina(H + 7.4, H + 10, 1.6, .3, 1.6, '#e8b040', 3)             # ponta de ouro
+        def crescente(lado, alc, k_cima, k_baixo, gancho):
+            n = int(alc / 1.05)
+            for i in range(n):
+                u = 1.6 + i * 1.05; f = max(0.0, u - 3.2)
+                topo = Hc + 1.4 + k_cima * f * f
+                base = Hc - 1.4 - k_baixo * f * f
+                ult = i == n - 1
+                d = 1.35 - .5 * i / max(1, n - 1)
+                cor = borda if ult else (lam if i % 2 == 0 else lam2)
+                if ult: b(base, topo, 1.12, d, cor, x=lado * u); continue
+                b(base + .55, topo - .55, 1.12, d, cor, x=lado * u)
+                b(topo - .55, topo, 1.12, d * .8, borda, x=lado * u)               # fio claro em cima e embaixo da barba
+                b(base, base + .55, 1.12, d * .8, borda, x=lado * u)
+            ue = 1.6 + (n - 1) * 1.05
+            fe = ue - 3.2
+            topo, base = Hc + 1.4 + k_cima * fe * fe, Hc - 1.4 - k_baixo * fe * fe
+            if gancho:                                                             # pontas recurvadas para trás
+                b(topo, topo + 1.4, 1.2, .8, borda, x=lado * (ue - .6)); b(topo + 1, topo + 2.2, 1, .7, borda, x=lado * (ue - 1.5))
+                b(base - 1.4, base, 1.2, .8, borda, x=lado * (ue - .6)); b(base - 2.2, base - 1, 1, .7, borda, x=lado * (ue - 1.5))
+            return topo, base, ue
+        if t == 1:
+            topo, base, ue = crescente(-1, 8.4, .06, .14, False)
+            for y in (base + 1.2, base + 3.4, Hc - .2, Hc + 2.2):                  # serrilha do fio
+                b(y, y + 1, .8, .7, borda, x=-(ue + .9))
+            b(Hc - 1.2, Hc + 1.2, 2.2, 2.4, metal, x=2.4)                           # martelo de trás
+        elif t == 2:
+            crescente(-1, 8.4, .11, .11, True); crescente(1, 7.4, .11, .11, True)
+            for x in (-1, 1): b(H + 6.4, H + 7.6, .9, 1.4, '#c8c4cc', x=.9 * x)     # cravos no topo
+        else:
+            topo, base, ue = crescente(-1, 9.5, .12, .13, True)
+            crescente(1, 8.4, .12, .13, True)
+            for s_ in (-1, 1):                                                    # chama clara riscando a lâmina
+                for (y, x) in ((Hc - 2.6, 4.6), (Hc + 1.8, 5.8), (Hc - .4, 7.2)): b(y, y + .9, 1.1, 1.4, '#ff6a40+luz', x=s_ * x)
+            b(H + 1.4, H + 5, 3.6, 3.4, '#e8b040'); b(H + 2.4, H + 4, 1.4, 3.7, '#ff3020+luz')
     elif raca == 'meio_gigante':   # clava de tronco → malho de granito → pilar dos titãs
         if t == 1:
             b(-1.2, 1, 2.6, 2.6, '#7a7e88'); b(1, 9, 2.2, 2.2, '#6b4428')
@@ -219,12 +246,20 @@ def desenho(raca, t):
                 b(19.5, 21.5, 2, .6, '#3fe0d0+luz', z=D / 2 + .2)
     elif raca == 'draconiano':   # cimitarra de escama → alabarda de magma → lâmina do sopro ancestral
         if t == 1:
-            b(-1, 1, 2, 2, '#e8b040'); b(1, 6.4, 1.4, 1.4, '#a02c20')
-            b(6.4, 7.8, 4.4, 1.8, '#e8b040')
-            for i in range(9):
-                y0 = 7.8 + i * 2; off = .05 * i * i; w = 3.4 - .3 * i
-                b(y0, y0 + 2.1, w, 1, '#f08030' if i < 6 else '#f8a040', x=off)
-                b(y0, y0 + 2.1, .6, 1.05, '#f8d0a0', x=off - w / 2 + .3)
+            # cimitarra larga: barriga para o lado do fio (+x, embaixo na diagonal) e ponta virando para cima
+            b(-1.2, 1, 2.4, 2.4, '#e8b040'); b(1, 6, 1.6, 1.6, '#7a2a1c')
+            for y in (2.2, 4): b(y, y + .6, 1.9, 1.9, '#4a1a12')
+            b(6, 7.6, 5.2, 2, '#e8b040'); b(5.7, 7.9, 2.4, 2.4, '#e8b040'); b(6.3, 7.3, 1, 2.6, '#c83020')
+            larg = [3.4, 3.8, 4.3, 4.7, 5.0, 5.0, 4.7, 4.1, 3.3]
+            desv = [0, .15, .3, .35, .3, .1, -.3, -.9, -1.6]
+            cores = ['#d8602a', '#e06a2c', '#e8742e', '#ee7e30', '#f28832', '#f49236', '#f69c3a', '#f8a63e', '#f8b044']
+            for i, (w, x) in enumerate(zip(larg, desv)):
+                y0 = 7.6 + i * 2.1
+                b(y0, y0 + 2.3, w, 1, cores[i], x=x)
+                b(y0, y0 + 2.3, .8, 1.02, '#fde2b0', x=x + w / 2 - .4)        # fio claro
+                b(y0, y0 + 2.3, .7, 1.02, '#b8481c', x=x - w / 2 + .35)       # costas mais escuras
+            a.afina(26.5, 30, 2.6, .4, 1, '#f8b044', 3, x0=-2.3, x1=-3.4)
+            b(26.5, 28.2, .7, 1.02, '#fde2b0', x=-1.3)
         elif t == 2:
             b(-1, 1, 2, 2, '#e8b040'); b(1, 21, 1.6, 1.6, '#4a2e1c')
             for y in (3, 9, 15): b(y, y + .6, 1.9, 1.9, '#a02c20')
@@ -454,8 +489,8 @@ def textura(raca, t, extras=()):
                 if nome == 'couro' and (x + y) % 5 == 0: f *= .86                          # trama
                 if nome == 'pedra' and ruido(x, y, 9) > .9: f *= .8
                 if nome == 'papel' and (x - y) % 6 == 0: f *= .9
-                if y == 0 or x == 0: f *= 1.22                                            # borda iluminada
-                elif y == 15 or x == 15: f *= .7                                          # borda de sombra
+                if y == 0 or x == 0: f *= 1.16                                            # borda iluminada
+                elif y == 15 or x == 15: f *= .78                                          # borda de sombra
                 px[ox + x, oy + y] = mul(c, f) + (255,)
     return img
 
@@ -491,9 +526,60 @@ def display(raca):
 
 C45 = math.cos(math.radians(45))
 
+# ------------------------------------------------------------------ volume
+# Os desenhos foram feitos com lâminas de espessura 1 numa arma de ~30 de comprimento; depois de escalar
+# para 16 isso dá meio pixel: de lado e de cima a arma some, e na mão parece um recorte 2D. Esta passada
+# engrossa tudo de forma coerente (a ordem das profundidades não muda, então enfeites continuam por cima):
+#   • profundidade: g(p) multiplica por ESP até ESP_LIM e depois soma 1:1 (cabeças grossas não explodem);
+#   • cabos, faixas e pomos redondos ficam ~30% mais grossos nos dois eixos;
+#   • lâminas largas viram seção em losango: miolo estreito na espessura toda e abas a 55% (fio mais fino);
+#   • frisos estreitos na borda de uma lâmina acompanham a espessura do fio, não a do miolo.
+ESP, ESP_LIM, REDONDO, ABA = 2.4, .75, 1.3, .55
+
+def _g(p):
+    a = abs(p); v = ESP * a if a <= ESP_LIM else ESP * ESP_LIM + (a - ESP_LIM)
+    return math.copysign(v, p)
+
+def volume(pecas):
+    info = []
+    for (a, b_, mat) in pecas:
+        w, d, h = b_[0] - a[0], b_[2] - a[2], b_[1] - a[1]
+        cx, cz = (a[0] + b_[0]) / 2, (a[2] + b_[2]) / 2
+        redondo = abs(w - d) < .3 and abs(cz) < .05 and 1.2 <= w <= 3.2
+        lamina = not redondo and w >= 1.8 and d <= 1.3 and h >= .9
+        info.append((a, b_, mat, w, d, h, cx, cz, redondo, lamina))
+    lams = []   # (x0, x1, y0, y1, d original, meia espessura do miolo, x do miolo)
+    for (a, b_, mat, w, d, h, cx, cz, r, l) in info:
+        if l: lams.append((a[0], b_[0], a[1], b_[1], d, (_g(b_[2]) - _g(a[2])) / 2, cx, w * .25))
+    out = []
+    for (a, b_, mat, w, d, h, cx, cz, redondo, lamina) in info:
+        if redondo:
+            hw = w / 2 * REDONDO
+            out.append(((cx - hw, a[1], -hw), (cx + hw, b_[1], hw), mat)); continue
+        z0, z1 = _g(a[2]), _g(b_[2])
+        if lamina:
+            meio = (z1 - z0) / 2; mz = (z0 + z1) / 2
+            out.append(((a[0], a[1], mz - meio * ABA), (b_[0], b_[1], mz + meio * ABA), mat))   # abas (fio)
+            q = w * .25
+            out.append(((cx - q, a[1], z0), (cx + q, b_[1], z1), mat))                          # miolo
+            continue
+        if w < 1.2 and abs(cz) < .05:   # friso ou incrustação sobre uma lâmina
+            ym = (a[1] + b_[1]) / 2
+            for (x0, x1, y0, y1, dd, meio_l, mx, q) in lams:
+                if not (y0 - .2 <= ym <= y1 + .2 and x0 - .7 <= cx <= x1 + .7): continue
+                if abs(cx - mx) <= q + .1:            # em cima do miolo: sempre saltado
+                    if d >= dd - .05: m = max(z1, meio_l + .2); z0, z1 = -m, m
+                elif d <= dd + .25:                   # na aba (borda): fino como o fio
+                    m = meio_l * ABA + .12; z0, z1 = -m, m
+                break
+        out.append(((a[0], a[1], z0), (b_[0], b_[1], z1), mat))
+    return out
+
 def modelo(chave, arma, tier, ajuste=None, nomes_fixos=None):
     nomes = nomes_fixos or materiais(arma); cols = 4 if len(nomes) <= 16 else 8
     """Escala a arma para caber no quadrado 0–16 depois de girar −45° em z e grava os elementos."""
+    if not getattr(arma, 'com_volume', False):
+        arma.pecas = volume(arma.pecas); arma.com_volume = True
     pts = []
     for (a, b_, _) in arma.pecas:
         for x in (a[0], b_[0]):

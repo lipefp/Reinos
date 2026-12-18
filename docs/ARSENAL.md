@@ -41,6 +41,8 @@ Os identificadores não mudaram (`reinos:armas/humano_1` etc.). Os estágios 1�
 ## Editar
 
 - Gerar de novo: `python3 scripts/armas_3d.py` (todas) ou `--racas humano,orc`; `--previa arquivo.png` desenha as armas em 3D.
+- Conferir de todos os lados: `python3 scripts/render_modelos.py --todas --saida /tmp/armas.png` (ou só algumas: `armas/draconiano_1 armas/humano_3`). A folha mostra frente, 3/4, lado, trás, costas, cima, de baixo e as posições de inventário, primeira pessoa, terceira pessoa e chão. Arma que some de lado ou de cima está chata.
+- Volume: `volume()` em `armas_3d.py` engrossa os desenhos antes de escalar. Lâminas ganham seção em losango (miolo na espessura toda, fio mais fino), cabos e pomos ficam mais grossos e incrustações continuam saltadas por cima do miolo. Os desenhos de `desenho()` continuam com espessura 1 nas lâminas; não engrosse à mão.
 - Blockbench: *File › Open* no `.json` do modelo (formato Java Item Model). Ao salvar, copie a mudança de volta para `desenho()` em `scripts/armas_3d.py`; senão a próxima geração apaga o ajuste.
 - `scripts/armas_pixel.py` e `armas_racas.py` ficam só como paleta; não rodam sem `--forcar`.
 
