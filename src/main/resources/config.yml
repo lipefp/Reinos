@@ -114,6 +114,15 @@ duelo:
   duracao-max-segundos: 300
 
 # quem sai do servidor até estes segundos depois de trocar dano com outro jogador morre ao sair
+mascotes:
+  ativo: true
+  # bônus só vale com o mascote até esta distância (blocos)
+  distancia-bonus: 16
+  recarga-segundos: 10
+  # bônus de dano em % (orc, valhalla, noite, anansi) também contra jogadores?
+  bonus-dano-em-jogadores: false
+  # goblin e múmia
+  coroas-por-abate: 4
 pvp:
   punir-fuga: true
   segundos-em-combate: 15

@@ -55,6 +55,10 @@ commands:
     description: Duelo combinado entre dois jogadores; ninguém morre nem perde itens.
     usage: /duelo <jogador> | aceitar | recusar | desistir
     aliases: [x1]
+  mascote:
+    description: Chama ou guarda o mascote da sua raça; perto dele você recebe um bônus.
+    usage: /mascote [chamar|guardar|info]
+    aliases: [pet]
   mercado:
     description: Mercado entre jogadores, pago em coroas.
     usage: /mercado [vender <preço>|minhas]

@@ -81,6 +81,7 @@ public final class ReinosPlugin
     public br.reinos.servico.Poderes poderes;
     public br.reinos.servico.Combate combate;
     public br.reinos.servico.Duelos duelos;
+    public br.reinos.servico.Mascotes mascotes;
     public br.reinos.servico.MateriaisObras materiais;
     public br.reinos.servico.ArmasRaciais armas;
     public br.reinos.servico.PassivasArmas passivasArmas;
@@ -181,6 +182,9 @@ public final class ReinosPlugin
         this.duelos = new br.reinos.servico.Duelos(this);
         this.getCommand("duelo").setExecutor(this.duelos);
         Bukkit.getPluginManager().registerEvents(this.duelos, this);
+        this.mascotes = new br.reinos.servico.Mascotes(this);
+        this.getCommand("mascote").setExecutor(this.mascotes);
+        Bukkit.getPluginManager().registerEvents(this.mascotes, this);
         br.reinos.servico.Correio correio = new br.reinos.servico.Correio(this);
         this.getCommand("carta").setExecutor(correio);
         this.getCommand("cartas").setExecutor(correio);
@@ -259,6 +263,8 @@ public final class ReinosPlugin
 
     @Override
     public void onDisable() {
+        if (this.mascotes != null)
+            this.mascotes.limpar();
         if (this.perfil != null)
             this.perfil.encerrar();
         if (this.aventura != null)
