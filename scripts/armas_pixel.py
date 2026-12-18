@@ -45,7 +45,8 @@ PALETA.update({
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / 'src/main/resources/REINOS-pack.zip'
-S = 32
+S = 48          # resolução do sprite (o desenho é feito numa grade de 32 e ampliado)
+K = S / 32
 R2 = math.sqrt(2)
 
 # ------------------------------------------------------------------ formas no eixo (u, v)
@@ -322,10 +323,10 @@ CARIMBOS = {
 # ------------------------------------------------------------------ pintura
 
 def uv(x, y):
-    a, b = x + .5 - 2.5, 29.5 - (y + .5)
+    a, b = (x + .5) / K - 2.5, 29.5 - (y + .5) / K
     return (a + b) / R2, (a - b) / R2
 
-def px_de(u, v): return 2.5 + (u + v) / R2, 29.5 - (u - v) / R2
+def px_de(u, v): return (2.5 + (u + v) / R2) * K, (29.5 - (u - v) / R2) * K
 
 def ruido(x, y, sem=0):
     h = (x * 374761393 + y * 668265263 + sem * 2246822519) & 0xffffffff
@@ -352,17 +353,21 @@ def pintar(raca, t):
                 if f(u, v): dono[x, y] = i
     # relevo: distância até a borda da própria peça (lâmina: até a borda da silhueta da lâmina)
     def dist(x, y, i):
-        for d in range(1, 5):
+        for d in range(1, 6):
             for dx in range(-d, d + 1):
                 for dy in range(-d, d + 1):
                     if max(abs(dx), abs(dy)) == d and dono.get((x + dx, y + dy)) != i: return d
-        return 5
+        return 6
     alt = {}
     for (x, y), i in dono.items():
         f, mat, tipo = partes[i]
-        teto = 2.2 if tipo in ('lamina', 'luz') else 3.0
+        teto = (2.2 if tipo in ('lamina', 'luz') else 3.0) * K
         alt[x, y] = min(dist(x, y, i), teto) / teto
     img = Image.new('RGBA', (S, S)); pxs = img.load()
+    faixa_u = {}
+    for (x, y), i in dono.items():
+        u = uv(x, y)[0]; a0, a1 = faixa_u.get(i, (u, u)); faixa_u[i] = (min(a0, u), max(a1, u))
+    fio_luz = set()
     lx, ly, lz = LUZ; ln = math.sqrt(lx * lx + ly * ly + lz * lz); lx, ly, lz = lx / ln, ly / ln, lz / ln
     for (x, y), i in dono.items():
         f, mat, tipo = partes[i]; r = rampas[mat]; u, v = uv(x, y)
@@ -394,17 +399,25 @@ def pintar(raca, t):
             k = 1 if luz < .42 else 2 if luz < .6 else 3 if luz < .78 else 4
             if tipo == 'pintura': k = min(k, 3)
             c = r[k]
+        if tipo == 'lamina' and mat in ('metal', 'gema'):
+            a0, a1 = faixa_u[i]; tn = (u - a0) / max(.01, a1 - a0)
+            c = mistura(c, rampas['brilho'][3] if t >= 2 else rampas[mat][4], (.5 if t == 3 else .32 if t == 2 else .16) * tn)   # degradê até a ponta
+            borda = any((x + dx, y + dy) not in dono for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)))
+            if t >= 2 and borda: c = rampas['brilho'][4 if (x + y) % 3 else 3]; fio_luz.add((x, y))   # fio luminoso
         pxs[x, y] = c + (255,)
     for (cu, cv, nome) in carimbos:
         linhas, pal = CARIMBOS[nome]; cx, cy = px_de(cu, cv)
-        x0, y0 = round(cx) - len(linhas[0]) // 2, round(cy) - len(linhas) // 2
+        e2 = 1
+        x0, y0 = round(cx) - len(linhas[0]) * e2 // 2, round(cy) - len(linhas) * e2 // 2
         for j, ln_ in enumerate(linhas):
             for k_, ch in enumerate(ln_):
                 if ch == ' ': continue
                 rr = rampas['osso'] if pal[ch] == 'osso' else rampas['brilho']
                 tom = rr[4] if pal[ch] == 'luz' else (rr[3] if j < 2 else rr[2] if j < 4 else rr[1])
-                pxs[x0 + k_, y0 + j] = tom + (255,)
-                dono[x0 + k_, y0 + j] = dono.get((x0 + k_, y0 + j), 0)
+                for ax in range(e2):
+                    for ay in range(e2):
+                        q = (x0 + k_ * e2 + ax, y0 + j * e2 + ay)
+                        pxs[q] = tom + (255,); dono[q] = dono.get(q, 0)
     vazio = lambda x, y: (x, y) not in dono
     for y in range(S):
         for x in range(S):
@@ -418,9 +431,9 @@ def pintar(raca, t):
     espessura = {}
     for (x, y), i in dono.items():
         f, mat, tipo = partes[i]
-        if mat == 'gema' and tipo == 'gema': e = 2.6
-        elif tipo == 'luz': e = 1.2
-        elif tipo == 'lamina': e = 0.6 if alt.get((x, y), 0) < .5 else 1.0
+        if mat == 'gema' and tipo == 'gema': e = 2.8
+        elif tipo == 'luz': e = 1.3
+        elif tipo == 'lamina': h = alt.get((x, y), 0); e = .6 if h < .4 else 1.0 if h < .8 else 1.5   # fio fino, quina grossa
         elif tipo == 'pedra' or tipo == 'veio': e = 2.4
         elif mat in ('acento', 'ferro', 'osso'): e = 1.8
         else: e = 1.4
@@ -430,14 +443,22 @@ def pintar(raca, t):
             if (x, y) in espessura or img.getpixel((x, y))[3] == 0: continue
             viz = [espessura[q] for q in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)) if q in espessura]
             espessura[x, y] = min(viz) if viz else 0.6
-    emite = {q for q, i in dono.items() if t == 3 and (partes[i][2] == 'luz' or partes[i][1] == 'gema')}
+    emite = {q for q, i in dono.items() if t == 3 and (partes[i][2] == 'luz' or partes[i][1] == 'gema')} | fio_luz
+    if t >= 2:   # faíscas soltas em volta da lâmina
+        lam = [q for q, i in dono.items() if partes[i][2] == 'lamina']
+        cand = sorted({(x + dx, y + dy) for (x, y) in lam for dx in (-4, 4) for dy in (-3, 3)
+                       if 0 <= x + dx < S and 0 <= y + dy < S and img.getpixel((x + dx, y + dy))[3] == 0
+                       and all(img.getpixel((min(S - 1, max(0, x + dx + a)), min(S - 1, max(0, y + dy + b))))[3] == 0 for a in (-1, 0, 1) for b in (-1, 0, 1))},
+                      key=lambda q: ruido(q[0], q[1], 77))
+        for q in cand[:6 if t == 2 else 12]:
+            pxs[q] = rampas['brilho'][4] + (255,); espessura[q] = .5; emite.add(q)
     return img, gemas, rampas, espessura, emite
 
 # ------------------------------------------------------------------ modelos
 
 # tamanho na mão: todas 20% maiores que a espada do jogo; as armas pesadas ainda mais
-BASE = 1.2
-GRANDES = {'meio_gigante': 1.45, 'orc': 1.35, 'morto_vivo': 1.4, 'tritao': 1.35, 'anao': 1.3, 'valhalla': 1.35, 'arboreo': 1.3, 'saci': 1.25}
+BASE = 1.45
+GRANDES = {'meio_gigante': 1.7, 'orc': 1.6, 'morto_vivo': 1.65, 'tritao': 1.6, 'anao': 1.55, 'valhalla': 1.6, 'arboreo': 1.55, 'saci': 1.5}
 
 def display(raca):
     k = GRANDES.get(raca, BASE)
@@ -466,11 +487,12 @@ def modelo_voxel(chave, img, espessura, emite):
             x1 = x
             while x1 + 1 < S and img.getpixel((x1 + 1, y))[3] and espessura.get((x1 + 1, y), .6) == e and ((x1 + 1, y) in emite) == luz:
                 x1 += 1
-            u0, u1, v0, v1 = x / 2, (x1 + 1) / 2, y / 2, (y + 1) / 2
+            P = 16 / S
+            u0, u1, v0, v1 = round(x * P, 4), round((x1 + 1) * P, 4), round(y * P, 4), round((y + 1) * P, 4)
             el = {'from': [u0, 16 - v1, round(8 - e / 2, 3)], 'to': [u1, 16 - v0, round(8 + e / 2, 3)],
                   'faces': {'north': {'uv': [u1, v0, u0, v1], 'texture': '#0'}, 'south': {'uv': [u0, v0, u1, v1], 'texture': '#0'},
-                            'up': {'uv': [u0, v0, u1, v0 + .5], 'texture': '#0'}, 'down': {'uv': [u0, v0, u1, v0 + .5], 'texture': '#0'},
-                            'west': {'uv': [u0, v0, u0 + .5, v1], 'texture': '#0'}, 'east': {'uv': [u1 - .5, v0, u1, v1], 'texture': '#0'}}}
+                            'up': {'uv': [u0, v0, u1, v1], 'texture': '#0'}, 'down': {'uv': [u0, v0, u1, v1], 'texture': '#0'},
+                            'west': {'uv': [u0, v0, round(u0 + P, 4), v1], 'texture': '#0'}, 'east': {'uv': [round(u1 - P, 4), v0, u1, v1], 'texture': '#0'}}}
             if luz: el['light_emission'] = 12
             els.append(el)
             x = x1 + 1
@@ -499,10 +521,10 @@ def main():
     with zipfile.ZipFile(tmp, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for n, b in sorted(data.items()): z.writestr(n, b)
     tmp.replace(PACK)
-    print(f'Armas: {len(imgs)} armas 32x32 em blocos; pack com {PACK.stat().st_size // 1024} KB')
+    print(f'Armas: {len(imgs)} armas {S}x{S} em blocos; pack com {PACK.stat().st_size // 1024} KB')
     if '--previa' in sys.argv:
         dest = sys.argv[sys.argv.index('--previa') + 1]
-        esc = 5; cel = S * esc + 12
+        esc = 4; cel = S * esc + 12
         prev = Image.new('RGBA', (len(RACAS) * cel + 12, 3 * cel + 12), (56, 52, 60, 255))
         for i, img in enumerate(imgs):
             prev.alpha_composite(img.resize((S * esc, S * esc), Image.NEAREST), (12 + (i // 3) * cel, 12 + (i % 3) * cel))
