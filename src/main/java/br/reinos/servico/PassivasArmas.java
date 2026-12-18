@@ -456,6 +456,7 @@ public final class PassivasArmas implements Listener {
             sk.getEquipment().setHelmet(new ItemStack(Material.LEATHER_HELMET)); sk.getEquipment().setHelmetDropChance(0);
             sk.getEquipment().setItemInMainHandDropChance(0);
         });
+        p.invocacoes.registrar(s,pl,600);
         aliados.put(s.getUniqueId(), pl.getUniqueId());
         fx(l.clone().add(0, 1, 0), Particle.SOUL, 15);
         Bukkit.getScheduler().runTaskLater(p, () -> { aliados.remove(s.getUniqueId()); if (s.isValid()) { fx(s.getLocation().add(0, 1, 0), Particle.SMOKE, 10); s.remove(); } }, 600);

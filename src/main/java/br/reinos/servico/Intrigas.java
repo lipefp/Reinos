@@ -27,6 +27,7 @@ public final class Intrigas {
     private final Map<UUID, String> pendentes = new HashMap<UUID, String>();
     private long ultimoTique;
     public Reinos pr;
+    public EstoqueBau estoqueBau;
     private static final String[] PISTAS = new String[]{"Um cidad\u00e3o foi visto perto do port\u00e3o de madrugada.", "Um imigrante recente faz perguntas demais sobre o tesouro.", "Algu\u00e9m mexeu nos ba\u00fas \u00e0 noite; as marcas na poeira n\u00e3o batem.", "Um mensageiro desconhecido saiu da vila antes do amanhecer.", "Um morador fala com sotaque de outro reino quando acha que ningu\u00e9m ouve."};
 
     public Intrigas(Armazem a, Diplomacia d, Random rnd) {
@@ -68,7 +69,7 @@ public final class Intrigas {
             r.ultimoConsumo = t;
         }
         double comidaPorCidadao = this.comidaDisponivel(r) / (double)Math.max(1, r.cidadaos());
-        int alvo = Intriga.alvoLealdade(comidaPorCidadao, r.taxa, t < r.festaAte, t - r.raidPerdidaEm < 259200000L, t - r.raidVencidaEm < 259200000L, this.emGuerra(r));
+        int alvo = br.reinos.regras.EconomiaVila.alvoFelicidade(comidaPorCidadao, r.taxa, r.cotaVila, t < r.festaAte, t - r.raidPerdidaEm < 259200000L, t - r.raidVencidaEm < 259200000L, this.emGuerra(r));
         double dl = (double)(t - r.ultimaLealdade) / 8.64E7;
         r.lealdade = Intriga.moverLealdade(r.lealdade, alvo, dl);
         r.ultimaLealdade = t;
@@ -79,13 +80,14 @@ public final class Intrigas {
     }
 
     public double comidaDisponivel(Dados.Reino r) {
-        return (double)r.estoque.getOrDefault("comida", 0).intValue() + r.producao.getOrDefault("comida", 0.0);
+        int est = this.estoqueBau != null ? this.estoqueBau.totalDisponivel(r, "comida") : r.estoque.getOrDefault("comida", 0);
+        return (double)est + r.producao.getOrDefault("comida", 0.0);
     }
 
     public int alvoLealdade(Dados.Reino r) {
         long t = this.a.agora();
         double cpc = this.comidaDisponivel(r) / (double)Math.max(1, r.cidadaos());
-        return Intriga.alvoLealdade(cpc, r.taxa, t < r.festaAte, t - r.raidPerdidaEm < 259200000L, t - r.raidVencidaEm < 259200000L, this.emGuerra(r));
+        return br.reinos.regras.EconomiaVila.alvoFelicidade(cpc, r.taxa, r.cotaVila, t < r.festaAte, t - r.raidPerdidaEm < 259200000L, t - r.raidVencidaEm < 259200000L, this.emGuerra(r));
     }
 
     public Reinos.R festa(Dados.Reino r) {
@@ -111,10 +113,30 @@ public final class Intrigas {
 
     public Reinos.R taxa(Dados.Reino r, double taxa) {
         if (!Double.isFinite(taxa) || taxa < 0.5 || taxa > 2.0) {
-            return Reinos.R.erro("A taxa vai de 0,5 (generoso) a 2,0 (pesado).");
+            return Reinos.R.erro("A taxa de impostos vai de 0,5 (generoso) a 2,0 (pesado).");
         }
-        r.taxa = taxa;
-        return Reinos.R.ok("Impostos ajustados para " + taxa + "x. Lealdade tende a " + this.alvoLealdade(r) + ".");
+        r.taxa = Math.round(taxa * 100.0) / 100.0;
+        double porHora = br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+        return Reinos.R.ok("Impostos ajustados para " + r.taxa + "x (" + Diplomacia.fmt(porHora) + " coroas/hora). Felicidade tende a " + this.alvoLealdade(r) + " (" + Intriga.humor(this.alvoLealdade(r)) + ").");
+    }
+
+    public Reinos.R cota(Dados.Reino r, int novaCota) {
+        if (novaCota < 0 || novaCota > 100) {
+            return Reinos.R.erro("Informe uma porcentagem entre 0 e 100 (% da produção que vai para a vila).");
+        }
+        int anterior = r.cotaVila;
+        r.cotaVila = novaCota;
+        // Reação imediata leve ao anunciar a nova cota (além da tendência contínua)
+        int delta = novaCota - anterior;
+        if (delta >= 20 && novaCota > 55) {
+            r.lealdade = Intriga.clamp(r.lealdade - Math.min(8, delta / 5));
+        } else if (delta <= -20 && novaCota < 45) {
+            r.lealdade = Intriga.clamp(r.lealdade + Math.min(6, (-delta) / 6));
+        }
+        int alvo = this.alvoLealdade(r);
+        int ficaCid = 100 - novaCota;
+        return Reinos.R.ok("Cota da vila ajustada: " + novaCota + "% vai para a vila e " + ficaCid + "% fica com os cidadãos ("
+                + br.reinos.regras.EconomiaVila.rotuloCota(novaCota) + "). Felicidade: " + r.lealdade + " → tende a " + alvo + " (" + Intriga.humor(alvo) + ").");
     }
 
     private String novoId() {

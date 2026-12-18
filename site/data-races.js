@@ -680,7 +680,7 @@ window.REINOS_RACES = [
     coracoes: 8,
     passivas: [
       { nome: "Corpo feérico", desc: "Escala de 40% e velocidade +10%." },
-      { nome: "Asas", desc: "Voo a no máximo 3 blocos acima do chão e Queda Lenta. Não funciona como voo subaquático." },
+      { nome: "Asas", desc: "Voo livre ativado com pulo duplo (Espaço 2×), podendo atacar normalmente no ar, com Queda Lenta ao descer. Não funciona debaixo d'água." },
       { nome: "Véu feérico", desc: "Após 15 s sem causar nem receber dano, o próximo golpe de combate recebido tem o dano reduzido em 50%." },
       { nome: "Aura restauradora", desc: "Cura recebida por si e aliados a até 6 blocos +25%. Auras iguais não acumulam; o efeito não cria fonte de cura sozinho." }
     ],
@@ -711,7 +711,7 @@ window.REINOS_RACES = [
     atual050: {
       escala: "40% (hitbox minúscula)",
       vida: "5 corações (10 HP)",
-      passivas: "+10% velocidade, +10 queda segura, Queda Lenta constante; única que fabrica Pó de Fada.",
+      passivas: "+10% velocidade, +10 queda segura, Voo Livre (pulo duplo, ataque liberado no ar), Queda Lenta constante; variação de skin Fada Negra (v04) disponível; única que fabrica Pó de Fada.",
       fraquezas: "−10 HP (5 corações — vida mínima).",
       poder: "Encanto Feérico (50 s): inimigo (12 blocos) levita 2 s e desce devagar.",
       armas: [
@@ -737,12 +737,12 @@ window.REINOS_RACES = [
     passivas: [
       { nome: "Senhor da noite", desc: "À noite, velocidade +15% e dano ofensivo +20%." },
       { nome: "Sede de sangue", desc: "Rouba vida equivalente a 20% do dano real causado a inimigos vivos, limitado a 1 coração/s. Não funciona em aliados nem mortos-vivos." },
-      { nome: "Forma de morcego", desc: "Pode voar como morcego à noite após 10 s fora de combate. Sofrer dano encerra a forma; precisa voltar à forma normal para atacar." },
+      { nome: "Forma de morcego", desc: "Voa de dia e de noite, inclusive em combate; pode atacar e colocar blocos. A forma reduz a vida para 4 corações. Voar consome sangue, com gasto adicional quatro vezes maior de dia; sem proteção ainda queima no sol." },
       { nome: "Proteção solar conquistada", desc: "Capacete comum apenas atrasa a ignição e reduz o dano solar pela metade. Capuz Sombrio fabricável a partir da Vila dá proteção solar total (não vem no kit inicial)." }
     ],
     ativas: [],
     fraquezas: [
-      "Queima sob sol direto sem proteção total. De dia perde bônus noturnos e forma de morcego.",
+      "Queima sob sol direto sem proteção total, inclusive como morcego. Voar de dia gasta mais sangue.",
       "Não regenera vida naturalmente pela comida (pode usar poções e cura de aliados). Mortos-vivos impedem a alimentação."
     ],
     arma: {
@@ -767,7 +767,7 @@ window.REINOS_RACES = [
     atual050: {
       escala: "100%",
       vida: "10 corações (20 HP)",
-      passivas: "Visão Noturna; Forma de Morcego (/poder morcego à noite fora de combate).",
+      passivas: "Visão Noturna; Forma de Morcego de dia/noite, ataques e construção durante o voo. Reserva de sangue: agache ao atacar para alimentar-se; use frascos/baldes na mão secundária para coletar.",
       fraquezas: "Queima no sol (morrer queimado dropa 1–2 Cinzas de Vampiro).",
       poder: "Mordida Vampírica (55 s): próximo golpe em 8 s dá +2 dano e cura 35% (máx. 3 HP).",
       armas: [

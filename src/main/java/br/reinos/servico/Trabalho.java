@@ -65,6 +65,7 @@ public final class Trabalho
     private final Map<UUID, Tarefa> tarefas = new HashMap<UUID, Tarefa>();
     private final Map<Location, Long> inalcancaveis = new HashMap<Location, Long>();
     public final Map<String, Map<String, Integer>> feito = new HashMap<String, Map<String, Integer>>();
+    private final Map<String, Map<String, Double>> restosCota = new HashMap<String, Map<String, Double>>();
     private final Map<String, Location> forjas = new HashMap<String, Location>();
     private final Map<String, List<Location>> plantacoes = new HashMap<String, List<Location>>();
     private final Map<String, Long> varridoEm = new HashMap<String, Long>();
@@ -382,6 +383,7 @@ public final class Trabalho
             if (!(e instanceof Cow) && !(e instanceof Pig) && !(e instanceof Sheep) && !(e instanceof Chicken)
                     && !(e instanceof Rabbit) || !this.noTerritorio(r, e.getLocation()) || !an.isAdult()
                     || an.customName() != null || an.isLeashed()
+                    || (this.p.fazendas != null && this.p.fazendas.ehAnimalDeCurral(e))
                     || an instanceof Tameable && (t = (Tameable) an).isTamed())
                 continue;
             por.computeIfAbsent(e.getType(), k -> new ArrayList()).add(an);
@@ -395,9 +397,12 @@ public final class Trabalho
     }
 
     private Location forja(Dados.Reino r) {
-        if (this.forjas.containsKey(r.id)) {
-            return this.forjas.get(r.id);
+        Location existente=this.forjas.get(r.id);
+        if(existente!=null && existente.getWorld().isChunkLoaded(existente.getBlockX()>>4,existente.getBlockZ()>>4)){
+            Material material=existente.getBlock().getType();
+            if(material==Material.ANVIL||material==Material.SMITHING_TABLE||material==Material.BLAST_FURNACE)return existente;
         }
+        this.forjas.remove(r.id);
         Location c = this.centro(r);
         Location achou = null;
         for (int dx = -18; dx <= 18 && achou == null; ++dx) {
@@ -417,6 +422,34 @@ public final class Trabalho
         return achou;
     }
 
+    private Block algaCultivada(Dados.Reino r, Mob m) {
+        if (r.cultivoMarinho == null) return null;
+        String[] xyz = r.cultivoMarinho.split(",");
+        try {
+            int x = Integer.parseInt(xyz[0]), y = Integer.parseInt(xyz[1]), z = Integer.parseInt(xyz[2]);
+            for (int dx=-4; dx<=4; dx++) for (int dz=-4; dz<=4; dz++) {
+                if (!m.getWorld().isChunkLoaded((x+dx)>>4,(z+dz)>>4)) continue;
+                for (int dy=6; dy>=-6; dy--) {
+                    if (y+dy<=m.getWorld().getMinHeight() || y+dy>=m.getWorld().getMaxHeight()-2) continue;
+                    Block b = m.getWorld().getBlockAt(x+dx,y+dy,z+dz);
+                    if (b.getType()==Material.KELP && b.getRelative(BlockFace.DOWN).getType()==Material.KELP_PLANT
+                            && noTerritorio(r,b.getLocation()) && !inalcancavel(b.getLocation())
+                            && tarefas.values().stream().noneMatch(t->t.alvo.getBlock().equals(b))) return b;
+                }
+            }
+        } catch (RuntimeException ex) { return null; }
+        return null;
+    }
+
+    private boolean tritao(Dados.Reino r) { return p.vida.racaDo(r)==br.reinos.modelo.Raca.TRITAO; }
+    private Location postoSubmerso(Dados.Reino r, Location alvo) {
+        for (int dy=-1;dy<=1;dy++) for (int dx=-2;dx<=2;dx++) for (int dz=-2;dz<=2;dz++) {
+            Location l=alvo.clone().add(dx+.5,dy+.05,dz+.5);
+            if (l.getWorld().isChunkLoaded(l.getBlockX()>>4,l.getBlockZ()>>4) && noTerritorio(r,l) && HabitatCidadao.submerso(l)) return l;
+        }
+        return null;
+    }
+
     private Tarefa novaTarefa(Dados.Reino r, Mob m) {
         Location f;
         LivingEntity pr;
@@ -430,6 +463,7 @@ public final class Trabalho
             Location l = c.clone().add(Math.cos(ang) * (double) this.raio(r) * 0.8, 0.0,
                     Math.sin(ang) * (double) this.raio(r) * 0.8);
             l.setY(c.getWorld().getHighestBlockYAt(l) + 1);
+            if(tritao(r)){l=p.rotina.localSubmerso(r,l);if(l==null)return null;}
             return new Tarefa(Tipo.PATRULHA, l);
         }
         if (this.p.vida.ehEspiao(m) && Racas.noite(m.getWorld())) {
@@ -439,6 +473,14 @@ public final class Trabalho
                     Math.sin(ang) * (double) this.raio(r) * 0.95);
             l.setY(c.getWorld().getHighestBlockYAt(l) + 1);
             return new Tarefa(Tipo.ESPIAR, l);
+        }
+        if (tritao(r)) {
+            if ((nome.contains("Fazendeiro") || nome.contains("Coletor")) && (b=algaCultivada(r,m))!=null)
+                return new Tarefa(Tipo.ALGA,b.getLocation());
+            if (nome.contains("Minerador") && (b=blocoPedreira(r,m.getLocation()))!=null && postoSubmerso(r,b.getLocation())!=null)
+                return new Tarefa(Tipo.PEDREIRA,b.getLocation());
+            if (nome.contains("Ferreiro") && (f=forja(r))!=null && postoSubmerso(r,f)!=null) return new Tarefa(Tipo.FORJA,f);
+            return null; // não atribuir coleta ou caça terrestre a cidadãos aquáticos
         }
         if (nome.contains("Lenhador") && (b = this.arvoreNatural(r, m.getLocation())) != null
                 && !this.inalcancavel(b.getLocation())) {
@@ -477,7 +519,7 @@ public final class Trabalho
                 if (!(e instanceof Mob) || this.p.construtor.ocupadoEmObra(e.getUniqueId()))
                     continue;
                 Mob m = (Mob) e;
-                if (!"cidadao".equals(papel) && !"guarda".equals(papel)
+                if (!"cidadao".equals(papel)
                         || m instanceof Villager && (v = (Villager) m).isSleeping())
                     continue;
                 if (this.p.rotina != null && !this.p.rotina.podeTrabalhar(m)) {
@@ -504,7 +546,7 @@ public final class Trabalho
     private void ferramenta(Mob m, Tipo t) {
         Material it = switch (t) {
             case ARVORE -> Material.IRON_AXE;
-            case COLHEITA -> Material.IRON_HOE;
+            case COLHEITA, ALGA -> Material.IRON_HOE;
             case FRUTO -> Material.SWEET_BERRIES;
             case PEDREIRA -> Material.IRON_PICKAXE;
             case CACA -> Material.BOW; // besta carregada derrubava clientes 26.3 (pacote set_equipment)
@@ -546,7 +588,7 @@ public final class Trabalho
         double alcance;
         Location alvo = t.presa != null ? t.presa.getLocation() : t.alvo;
         double d = this.distancia(m, t, alvo);
-        alcance = t.tipo == Tipo.PEDREIRA ? 9.0
+        alcance = t.tipo == Tipo.PEDREIRA ? (tritao(r)?3.0:9.0)
                 : (t.tipo == Tipo.PATRULHA || t.tipo == Tipo.ESPIAR ? 2.5
                         : (t.tipo == Tipo.ARVORE ? 4.5
                                 : (t.tipo == Tipo.COLHEITA || t.tipo == Tipo.FRUTO ? 4.0 : 2.8)));
@@ -560,34 +602,32 @@ public final class Trabalho
                     ? this.ondeFicar(t.alvo.getBlock())
                     : (t.presa != null ? this.ondeFicar(t.presa.getLocation().getBlock())
                             : alvo.clone().add(0.5, t.tipo == Tipo.PEDREIRA ? 1.0 : 0.0, 0.5));
-            m.getPathfinder().moveTo(destino, t.tipo == Tipo.CACA ? 0.8 : 0.6);
+            if (tritao(r)) {
+                destino = postoSubmerso(r, alvo);
+                if (destino == null || !p.rotina.moverNaAgua(m,destino)) {
+                    inalcancaveis.put(t.alvo.getBlock().getLocation(),System.currentTimeMillis()+30000);
+                    tarefas.remove(m.getUniqueId()); return;
+                }
+            } else m.getPathfinder().moveTo(destino, t.tipo == Tipo.CACA ? 0.8 : 0.6);
             if (d < t.melhorDist - 0.5) {
                 t.melhorDist = d;
                 t.ultimoAvanco = System.currentTimeMillis();
             } else if (System.currentTimeMillis() - t.ultimoAvanco > 8000L) {
-                if (t.saltos >= 2 || destino.distance(m.getLocation()) > 40.0
-                        || Math.hypot(destino.getX() - this.centro(r).getX(),
-                                destino.getZ() - this.centro(r).getZ()) > (double) this.raio(r)) {
-                    if (t.presa == null) {
-                        this.inalcancaveis.put(t.alvo.getBlock().getLocation(), System.currentTimeMillis() + 120000L);
-                    }
-                    this.tarefas.remove(m.getUniqueId());
-                    return;
-                }
-                destino.setYaw(m.getLocation().getYaw());
-                m.teleport(destino);
-                m.getWorld().spawnParticle(Particle.CLOUD, destino.clone().add(0.0, 0.3, 0.0), 4, 0.2, 0.1, 0.2, 0.01);
-                ++t.saltos;
-                t.melhorDist = Double.MAX_VALUE;
-                t.ultimoAvanco = System.currentTimeMillis();
+                if(t.presa==null)this.inalcancaveis.put(t.alvo.getBlock().getLocation(),System.currentTimeMillis()+60000);
+                m.getPathfinder().stopPathfinding();
+                this.tarefas.remove(m.getUniqueId());
+                m.getEquipment().setItemInMainHand(null);
+
             }
             return;
         }
         if (t.tipo == Tipo.PATRULHA || t.tipo == Tipo.ESPIAR) {
+            if(t.tipo==Tipo.PATRULHA && r.nivel==3){r.patrulhasEtapa=Math.min(5,r.patrulhasEtapa+1);p.armazem.salvar();}
             this.tarefas.remove(m.getUniqueId());
             return;
         }
         m.getPathfinder().stopPathfinding();
+        if (tritao(r)) p.rotina.pararNaAgua(m);
         m.lookAt(alvo.clone().add(0.5, 0.5, 0.5));
         if (t.inicio < 0L) {
             t.inicio = System.currentTimeMillis();
@@ -622,11 +662,36 @@ public final class Trabalho
     }
 
     private void ganhar(Dados.Reino r, String cat, int q) {
+        this.entregarComCota(r, cat, q);
+    }
+
+    /** Divide o recurso produzido entre a vila (r.cotaVila%) e a reserva pessoal dos cidadãos. */
+    public void entregarComCota(Dados.Reino r, String cat, int q) {
         if (q <= 0) {
             return;
         }
-        r.estoque.merge(cat, q, Integer::sum);
-        this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, q, Integer::sum);
+        if (r.npc) {
+            r.estoque.merge(cat, q, Integer::sum);
+            this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, q, Integer::sum);
+            return;
+        }
+        var div = br.reinos.regras.EconomiaVila.dividir(q, r.cotaVila);
+        Map<String, Double> restos = this.restosCota.computeIfAbsent(r.id, k -> new HashMap<>());
+        double acum = restos.getOrDefault(cat, 0.0) + div.paraVila();
+        int paraVila = Math.min(q, (int) Math.floor(acum + 1e-9));
+        restos.put(cat, Math.max(0.0, acum - paraVila));
+        int paraCid = q - paraVila;
+        if (paraVila > 0) {
+            if (this.p.estoqueBau != null) {
+                this.p.estoqueBau.depositar(r, cat, paraVila);
+            } else {
+                r.estoque.merge(cat, paraVila, Integer::sum);
+            }
+            this.feito.computeIfAbsent(r.id, k -> new LinkedHashMap<>()).merge(cat, paraVila, Integer::sum);
+        }
+        if (paraCid > 0) {
+            r.reservaCidadaos.merge(cat, paraCid, Integer::sum);
+        }
     }
 
     private void quebrar(Block b) {
@@ -642,6 +707,15 @@ public final class Trabalho
 
     private void concluir(Dados.Reino r, Mob m, Tarefa t) {
         Block b = t.alvo.getBlock();
+        if (t.tipo == Tipo.ALGA) {
+            if (b.getType()!=Material.KELP || b.getRelative(BlockFace.DOWN).getType()!=Material.KELP_PLANT) return;
+            quebrar(b);
+            b.setType(Material.WATER,false);
+            // A base volta a ser o topo vivo e pode crescer novamente.
+            b.getRelative(BlockFace.DOWN).setType(Material.KELP,false);
+            ganhar(r,"comida",1);
+            return;
+        }
         switch (t.tipo.ordinal()) {
             case 0: {
                 if (!Tag.LOGS.isTagged(b.getType()) || this.arvoreProtegida(b)) {
@@ -717,7 +791,7 @@ public final class Trabalho
                     return;
                 }
                 this.quebrar(b);
-                b.setType(Material.AIR);
+                b.setType(tritao(r) ? Material.WATER : Material.AIR);
                 if (mt == Material.IRON_ORE || mt == Material.DEEPSLATE_IRON_ORE) {
                     this.ganhar(r, "ferro", 1);
                     break;
@@ -798,7 +872,8 @@ public final class Trabalho
         CACA,
         FORJA,
         PATRULHA,
-        ESPIAR;
+        ESPIAR,
+        ALGA;
 
     }
 }

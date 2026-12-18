@@ -37,13 +37,7 @@ public final class Regras {
     }
 
     public static int diasParaNivel(int alvo) {
-        return switch (alvo) {
-            case 2 -> 3;
-            case 3 -> 5;
-            case 4 -> 7;
-            case 5 -> 10;
-            default -> alvo <= 1 ? 0 : 14;
-        };
+        return 0; // compatibilidade: evolução não tem mais espera por dias reais
     }
 
     public static Map<String, Integer> recursosParaNivel(int alvo) {
@@ -80,18 +74,11 @@ public final class Regras {
     }
 
     public static long esperaNecessaria(int alvo, int maiorNivelServidor) {
-        long dias = (long)Regras.diasParaNivel(alvo) * 86400000L;
-        int atual = alvo - 1;
-        if (maiorNivelServidor - atual >= 2) {
-            dias /= 2L;
-        }
-        return dias;
+        return 0L;
     }
 
     public static Avaliacao avaliarEvolucao(int nivelAtual, long nivelDesde, long agora, int maiorNivelServidor, Map<String, Integer> estoque) {
         int alvo = nivelAtual + 1;
-        long espera = Regras.esperaNecessaria(alvo, maiorNivelServidor);
-        long passou = agora - nivelDesde;
         LinkedHashMap<String, Integer> falta = new LinkedHashMap<String, Integer>();
         Regras.recursosParaNivel(alvo).forEach((k, v) -> {
             int tem = estoque.getOrDefault(k, 0);
@@ -99,9 +86,6 @@ public final class Regras {
                 falta.put((String)k, v - tem);
             }
         });
-        if (passou < espera) {
-            return new Avaliacao(Bloqueio.TEMPO, espera - passou, falta);
-        }
         if (!falta.isEmpty()) {
             return new Avaliacao(Bloqueio.RECURSOS, 0L, falta);
         }

@@ -42,6 +42,14 @@ public final class AutoTeste {
         }
     }
 
+    /** Simula somente o estado da obra; a navegação real exige testevida/testerotina no servidor descartável. */
+    private boolean simularAmpliacao(Reinos reinos,Dados.Reino reino) {
+        reinos.recolherParaEstoque(reino);
+        if(!br.reinos.regras.Ampliacao.iniciar(reino))return false;
+        br.reinos.regras.Ampliacao.trabalhar(reino,br.reinos.regras.Ampliacao.trabalhoNecessario(reino.nivel+1));
+        return reinos.evoluir(reino).ok();
+    }
+
     private void avancar(double dias) {
         this.p.armazem.deslocamento += (long)(dias * 8.64E7);
     }
@@ -106,25 +114,25 @@ public final class AutoTeste {
         Dados.Reino pf = this.p.armazem.reinos.get("pedraforte");
         Dados.Reino fv = this.p.armazem.reinos.get("folhaverde");
         this.checar("Acampamento come\u00e7a com 3 cidad\u00e3os", pf.cidadaos() == 3);
-        this.checar("N\u00e3o evolui no primeiro dia", !rs.evoluir(pf).ok());
+        this.checar("Materiais e calendário não pulam a obra dos cidadãos", !rs.evoluir(pf).ok());
         this.avancar(3.0);
         rs.recolherParaEstoque(pf);
         this.checar("Cidad\u00e3os produziram madeira offline (\u2265128)", pf.estoque.getOrDefault("madeira", 0) >= 128);
-        this.checar("Pedraforte vira Vila ap\u00f3s 3 dias", rs.evoluir(pf).ok() && pf.nivel == 2);
+        this.checar("Pedraforte vira Vila com obra simulada", simularAmpliacao(rs,pf) && pf.nivel == 2);
         this.checar("Vila tem 6 cidad\u00e3os", pf.cidadaos() == 6);
         this.s.sendMessage("Recupera\u00e7\u00e3o de quem ficou pra tr\u00e1s:");
         rs.depositar(pf, "pedra", 1000);
         rs.depositar(pf, "ferro", 200);
         this.avancar(5.0);
-        this.checar("Pedraforte vira Cidade", rs.evoluir(pf).ok() && pf.nivel == 3);
+        this.checar("Pedraforte vira Cidade", simularAmpliacao(rs,pf) && pf.nivel == 3);
         this.avancar(7.0);
-        this.checar("Pedraforte vira Fortaleza", rs.evoluir(pf).ok() && pf.nivel == 4);
+        this.checar("Pedraforte vira Fortaleza", simularAmpliacao(rs,pf) && pf.nivel == 4);
         rs.recolherParaEstoque(fv);
-        this.checar("Folhaverde vira Vila", rs.evoluir(fv).ok());
+        this.checar("Folhaverde vira Vila", simularAmpliacao(rs,fv));
         rs.depositar(fv, "pedra", 300);
         rs.depositar(fv, "ferro", 40);
         this.avancar(2.6);
-        this.checar("Folhaverde vira Cidade em 2,6 dias (metade do tempo)", rs.evoluir(fv).ok() && fv.nivel == 3);
+        this.checar("Folhaverde vira Cidade com obra simulada", simularAmpliacao(rs,fv) && fv.nivel == 3);
         this.s.sendMessage("Casamento entre jogadores:");
         this.checar("Ana pede Bia em casamento", rs.pedir(ana, bia).ok());
         this.checar("Bia aceita", rs.aceitar(bia).ok());

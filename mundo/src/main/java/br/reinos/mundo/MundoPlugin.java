@@ -137,8 +137,27 @@ public final class MundoPlugin extends JavaPlugin {
                 case "itens" -> {
                     if (!adm) { negar(s); return; }
                     if (!(s instanceof Player pl)) return;
-                    Inventory inv = Bukkit.createInventory(null, 54, Component.text("REINOS Mundo · itens"));
-                    for (String id : catalogo.itens.keySet()) inv.addItem(itens.criar(id, 1));
+                    String filtro = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "1";
+                    List<String> lista = new ArrayList<>();
+                    String rotulo;
+                    int pag = 1;
+                    if (filtro.equals("blocos") || filtro.equals("bloco")) {
+                        for (var e : catalogo.itens.entrySet()) if ("bloco".equals(Catalogo.txt(e.getValue(), "tipo", ""))) lista.add(e.getKey());
+                        rotulo = "Blocos (" + lista.size() + ")";
+                    } else if (filtro.equals("moveis") || filtro.equals("movel") || filtro.equals("decoracao")) {
+                        for (var e : catalogo.itens.entrySet()) if ("movel".equals(Catalogo.txt(e.getValue(), "tipo", ""))) lista.add(e.getKey());
+                        rotulo = "Móveis (" + lista.size() + ")";
+                    } else {
+                        lista.addAll(catalogo.itens.keySet());
+                        try { pag = Math.max(1, Integer.parseInt(filtro)); } catch (NumberFormatException ignored) { pag = 1; }
+                        int paginas = Math.max(1, (lista.size() + 53) / 54);
+                        pag = Math.min(pag, paginas);
+                        rotulo = "itens " + pag + "/" + paginas;
+                    }
+                    int ini = (pag - 1) * 54;
+                    int fim = Math.min(lista.size(), ini + 54);
+                    Inventory inv = Bukkit.createInventory(null, 54, Component.text("REINOS Mundo · " + rotulo));
+                    for (int i = ini; i < fim; i++) inv.addItem(itens.criar(lista.get(i), 1));
                     pl.openInventory(inv);
                 }
                 case "invocar" -> {
@@ -172,6 +191,7 @@ public final class MundoPlugin extends JavaPlugin {
             List<String> op = new ArrayList<>();
             if (a.length <= 1) op.addAll(List.of("ajuda", "guia", "creditos", "mana", "pack", "spawn", "verificar", "dar", "itens", "invocar", "evento"));
             else if (a.length == 2 && a[0].equals("dar")) op.addAll(catalogo.itens.keySet());
+            else if (a.length == 2 && a[0].equals("itens")) op.addAll(List.of("1", "2", "blocos", "moveis"));
             else if (a.length == 2 && a[0].equals("invocar")) op.addAll(catalogo.criaturas.keySet());
             else if (a.length == 2 && a[0].equals("spawn")) op.addAll(List.of("info", "reconstruir", "aqui"));
             else if (a.length == 2 && a[0].equals("evento")) op.addAll(List.of("lua", "estrelas", "parar"));

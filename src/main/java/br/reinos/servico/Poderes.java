@@ -95,7 +95,8 @@ public final class Poderes implements Listener,CommandExecutor {
             case LICANTROPO->{marcas.put(pl.getUniqueId(),new Marca(alvo.getUniqueId(),agora+12000));msg(pl,"Cheiro marcado. Use /poder novamente para dar o bote.");}
             default->{return false;}
         }
-        a.recargaRacial=agora+recarga(r)*1000L;p.armazem.salvar();
+        double multArvore=p.arvore==null?1.0:p.arvore.multRecarga(pl);
+        a.recargaRacial=agora+Math.round(recarga(r)*1000L*multArvore);p.armazem.salvar();
         pl.sendActionBar(Component.text("✦ "+descricao(r).nome(),NamedTextColor.GOLD));return true;
     }
     private void circulo(Location l,Particle pa){for(int i=0;i<20;i++){double a=i*Math.PI/10;fx(l.clone().add(Math.cos(a)*1.1,.2,Math.sin(a)*1.1),pa,1);}}

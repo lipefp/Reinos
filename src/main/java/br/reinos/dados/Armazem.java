@@ -115,6 +115,7 @@ public final class Armazem {
                 jogador.variacao = s.getInt("variacao", 1);
                 jogador.classe = Armazem.enumOu(Classe.class, s.getString("classe"));
                 jogador.classeTrocadaEm = s.getLong("classeTrocadaEm");
+                jogador.sangue = br.reinos.regras.SangueRegras.limitar(s.getDouble("sangue",100));
                 jogador.reino = s.getString("reino");
                 jogador.ultimoLogin = s.getLong("ultimoLogin");
                 jogador.divorciadoEm = s.getLong("divorciadoEm");
@@ -139,6 +140,12 @@ public final class Armazem {
                 r.raioExtra = Math.max(0, configurationSection2.getInt("raioExtra", 0));
                 r.obraAutomatica=configurationSection2.getBoolean("obraAutomatica");
                 r.pedidoObra=configurationSection2.getInt("pedidoObra");
+                r.ampliacaoAlvo=configurationSection2.getInt("ampliacaoAlvo");
+                r.patrulhasEtapa=configurationSection2.getInt("patrulhasEtapa");
+                r.ampliacaoProgresso=configurationSection2.getInt("ampliacaoProgresso");
+                var bases=configurationSection2.getConfigurationSection("objetivosBase");
+                if(bases!=null)for(String chave:bases.getKeys(false))r.objetivosBase.put(chave,bases.getInt(chave));
+                r.cultivoMarinho=configurationSection2.getString("cultivoMarinho");
                 r.obraPagaAte=configurationSection2.getInt("obraPagaAte");
                 r.versaoProjeto = configurationSection2.getInt("versaoProjeto", 1);
                 r.ambienteBase = br.reinos.servico.AmbienteBase.carregar(configurationSection2.getString("ambienteBase"));
@@ -190,6 +197,17 @@ public final class Armazem {
                 r.missaoRecompensa = configurationSection2.getInt("missao.recompensa");
                 r.lealdade = configurationSection2.getInt("lealdade", 70);
                 r.taxa = configurationSection2.getDouble("taxa", 1.0);
+                r.cotaVila = br.reinos.regras.EconomiaVila.limitarCota(configurationSection2.getInt("cotaVila", br.reinos.regras.EconomiaVila.COTA_PADRAO));
+                ConfigurationSection resCid = configurationSection2.getConfigurationSection("reservaCidadaos");
+                if (resCid != null) {
+                    for (String rk : resCid.getKeys(false)) {
+                        r.reservaCidadaos.put(rk, resCid.getInt(rk));
+                    }
+                }
+                r.mercadorPos = configurationSection2.getString("mercadorPos");
+                r.bauEstoque = configurationSection2.getString("bauEstoque");
+                r.bairroCidadaos = configurationSection2.getString("bairroCidadaos");
+                r.casasPrivadas.addAll(configurationSection2.getStringList("casasPrivadas"));
                 r.ultimaLealdade = configurationSection2.getLong("ultimaLealdade");
                 r.ultimoConsumo = configurationSection2.getLong("ultimoConsumo");
                 r.festaAte = configurationSection2.getLong("festaAte");
@@ -269,6 +287,7 @@ public final class Armazem {
             y.set(string + "variacao", jogador.variacao);
             y.set(string + "classe", jogador.classe == null ? null : jogador.classe.name());
             y.set(string + "classeTrocadaEm", jogador.classeTrocadaEm);
+            y.set(string + "sangue", jogador.sangue);
             y.set(string + "reino", jogador.reino);
             y.set(string + "ultimoLogin", jogador.ultimoLogin);
             y.set(string + "divorciadoEm", jogador.divorciadoEm);
@@ -287,6 +306,11 @@ public final class Armazem {
             if (reino.raioExtra > 0) y.set(string + "raioExtra", reino.raioExtra);
             y.set(string+"obraAutomatica",reino.obraAutomatica);
             y.set(string+"pedidoObra",reino.pedidoObra);
+            y.set(string+"ampliacaoAlvo",reino.ampliacaoAlvo);
+            y.set(string+"patrulhasEtapa",reino.patrulhasEtapa);
+            y.set(string+"ampliacaoProgresso",reino.ampliacaoProgresso);
+            y.createSection(string+"objetivosBase",reino.objetivosBase);
+            y.set(string+"cultivoMarinho",reino.cultivoMarinho);
             y.set(string+"obraPagaAte",reino.obraPagaAte);
             y.set(string + "variacaoBase", reino.variacaoBase.name());
             y.set(string + "sementeBase", reino.sementeBase);
@@ -314,6 +338,12 @@ public final class Armazem {
             reino.saturacao.forEach((k, v) -> y.set(string + "saturacao." + k, v));
             y.set(string + "lealdade", reino.lealdade);
             y.set(string + "taxa", reino.taxa);
+            y.set(string + "cotaVila", reino.cotaVila);
+            reino.reservaCidadaos.forEach((k, v) -> y.set(string + "reservaCidadaos." + k, v));
+            if (reino.mercadorPos != null) y.set(string + "mercadorPos", reino.mercadorPos);
+            if (reino.bauEstoque != null) y.set(string + "bauEstoque", reino.bauEstoque);
+            if (reino.bairroCidadaos != null) y.set(string + "bairroCidadaos", reino.bairroCidadaos);
+            if (!reino.casasPrivadas.isEmpty()) y.set(string + "casasPrivadas", new ArrayList<>(reino.casasPrivadas));
             y.set(string + "ultimaLealdade", reino.ultimaLealdade);
             y.set(string + "ultimoConsumo", reino.ultimoConsumo);
             y.set(string + "festaAte", reino.festaAte);

@@ -157,7 +157,8 @@ implements Listener {
         boolean ok = this.executar(pl, j.classe, n);
         if (ok) {
             long recargaBase = br.reinos.regras.ProgressaoHabilidades.recargaMillis(RECARGA_S[n - 1] * 1000L, nivel);
-            j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe)));
+            double multArvore = this.p.arvore == null ? 1.0 : this.p.arvore.multRecarga(pl);
+            j.aventura.recargasClasse.put(chaveRecarga, agora + Math.round(recargaBase * j.aventura.recarga(j.classe) * multArvore));
             this.p.aventura.habilidade(pl,n);
             this.p.armazem.salvar();
             pl.sendActionBar(Component.text("\u2726 " + j.classe.habilidades[n - 1], (TextColor)NamedTextColor.GOLD));
@@ -254,6 +255,7 @@ implements Listener {
                     b.setAnger(0);
                 }
             });
+            p.invocacoes.registrar(m,pl,this.tempo(pl,seg*20));
             this.donoInvocado.put(m.getUniqueId(), pl.getUniqueId());
             LivingEntity alvo = this.inimigosPerto(pl, 12.0).stream().filter(e -> !(e instanceof Player)).findFirst().orElse(null);
             if (alvo != null) {
@@ -399,6 +401,7 @@ implements Listener {
                         cv.getInventory().setSaddle(new ItemStack(Material.SADDLE));
                         cv.customName(Component.text("Cavalo de " + pl.getName()));
                     });
+                    p.invocacoes.registrar(h,pl,this.tempo(pl,2400));
                     h.addPassenger(pl);
                     this.som(pl, Sound.ENTITY_HORSE_AMBIENT);
                     break;

@@ -61,6 +61,9 @@ public final class Racas {
             for (Attribute at : new Attribute[]{Attribute.SCALE, Attribute.MAX_HEALTH, Attribute.MOVEMENT_SPEED, Attribute.ATTACK_DAMAGE, Attribute.BLOCK_BREAK_SPEED, Attribute.JUMP_STRENGTH, Attribute.SAFE_FALL_DISTANCE, Attribute.WATER_MOVEMENT_EFFICIENCY, Attribute.OXYGEN_BONUS, Attribute.FALL_DAMAGE_MULTIPLIER, Attribute.ENTITY_INTERACTION_RANGE}) {
                 this.mod(pl, at, 0.0, AttributeModifier.Operation.ADD_NUMBER);
             }
+            if (this.p.arvore != null) {
+                this.p.arvore.aplicarAtributos(pl);
+            }
             return;
         }
         boolean fera = r == Raca.LICANTROPO && Racas.noite(pl);
@@ -81,6 +84,9 @@ public final class Racas {
             pl.setHealth(pl.getAttribute(Attribute.MAX_HEALTH).getValue());
         }
         pl.getPersistentDataContainer().set(this.chave, PersistentDataType.STRING, r.name());
+        if (this.p.arvore != null) {
+            this.p.arvore.aplicarAtributos(pl);
+        }
     }
 
     private static boolean vazio(ItemStack it) {

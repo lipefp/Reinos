@@ -55,6 +55,9 @@ public enum Raca {
         return sexo == 'F' ? this.feminino : this.masculino;
     }
 
+    public boolean queimaNoSol() { return this == VAMPIRO || this == MORTO_VIVO; }
+    public boolean sofreComSol() { return queimaNoSol() || this == ELFO_SOMBRIO; }
+
     public String chave() {
         return this.name().toLowerCase();
     }

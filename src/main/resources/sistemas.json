@@ -1,0 +1,102 @@
+{
+  "itens": {
+    "lente_camuflagem": {
+      "nome": "Lente de Camuflagem",
+      "base": "AMETHYST_SHARD",
+      "descricao": "Clique num bloco com o material de disfarce na mão secundária. Só no próprio reino.",
+      "receita": {
+        "forma": [
+          "AGA",
+          "GEG",
+          "AGA"
+        ],
+        "legenda": {
+          "A": "AMETHYST_SHARD",
+          "G": "GLASS_PANE",
+          "E": "ENDER_PEARL"
+        }
+      }
+    },
+    "armadilha_laco": {
+      "nome": "Armadilha de Laço",
+      "base": "TRIPWIRE_HOOK",
+      "descricao": "Instale sobre um piso do seu reino. Prende invasores por 2 segundos.",
+      "receita": {
+        "forma": [
+          "SIS",
+          "RHR",
+          "SIS"
+        ],
+        "legenda": {
+          "S": "STRING",
+          "I": "IRON_INGOT",
+          "R": "REDSTONE",
+          "H": "TRIPWIRE_HOOK"
+        }
+      }
+    },
+    "armadilha_estacas": {
+      "nome": "Armadilha de Estacas",
+      "base": "POINTED_DRIPSTONE",
+      "descricao": "Instale sobre um piso do seu reino. Causa 4 de dano a invasores.",
+      "receita": {
+        "forma": [
+          "D D",
+          "III",
+          "RRR"
+        ],
+        "legenda": {
+          "D": "POINTED_DRIPSTONE",
+          "I": "IRON_INGOT",
+          "R": "REDSTONE"
+        }
+      }
+    },
+    "armadilha_alarme": {
+      "nome": "Selo de Alarme",
+      "base": "BELL",
+      "descricao": "Alerta os membros online quando um invasor passa.",
+      "receita": {
+        "forma": [
+          "CRC",
+          "RAR",
+          "CRC"
+        ],
+        "legenda": {
+          "C": "COPPER_INGOT",
+          "R": "REDSTONE",
+          "A": "AMETHYST_SHARD"
+        }
+      }
+    },
+    "frasco_sangue": {
+      "nome": "Frasco de Sangue",
+      "base": "POTION",
+      "descricao": "Até 25 de sangue. Beba ou transporte.",
+      "obtencao": "Agache ao ferir uma criatura viva natural, com frasco vazio na mão secundária; ou colete numa fonte de sangue."
+    },
+    "balde_sangue": {
+      "nome": "Balde de Sangue",
+      "base": "MILK_BUCKET",
+      "descricao": "Até 100 de sangue. Cheio, coloca uma fonte com física de água.",
+      "obtencao": "Agache ao ferir criaturas vivas, com balde na mão secundária; pode acumular até 100. Ou recolha uma fonte de sangue."
+    },
+    "obelisco_eclipse": {
+      "nome": "Obelisco do Eclipse",
+      "base": "CRYING_OBSIDIAN",
+      "descricao": "Cria Noite, Chuva ou Ambos só na área ao redor (protege do sol jogadores, cidadãos e criaturas).",
+      "receita": {
+        "forma": [
+          "OAO",
+          "ACA",
+          "OAO"
+        ],
+        "legenda": {
+          "O": "OBSIDIAN",
+          "A": "AMETHYST_SHARD",
+          "C": "CLOCK"
+        }
+      }
+    }
+  }
+}

@@ -12,15 +12,11 @@ import static br.reinos.regras.Regras.*;
 class RegrasTest {
 
     @Test
-    void niveisTemTempoMinimoIgualParaTodos() {
-        Map<String, Integer> estoque = new HashMap<>(Map.of("comida", 64, "madeira", 128));
-        long fundado = 0;
-        // com recursos, mas só 2 dias depois: bloqueado por tempo
-        var a = avaliarEvolucao(1, fundado, 2 * DIA, 1, estoque);
-        assertEquals(Bloqueio.TEMPO, a.bloqueio());
-        assertEquals(DIA, a.faltaMs());
-        // 3 dias depois: ok
-        assertEquals(Bloqueio.OK, avaliarEvolucao(1, fundado, 3 * DIA, 1, estoque).bloqueio());
+    void materiaisNaoDependemMaisDeDiasReais() {
+        Map<String,Integer> estoque=Map.of("comida",64,"madeira",128);
+        assertEquals(Bloqueio.OK,avaliarEvolucao(1,0,0,1,estoque).bloqueio());
+        assertEquals(Bloqueio.OK,avaliarEvolucao(1,0,100*DIA,5,estoque).bloqueio());
+        assertEquals(0,avaliarEvolucao(1,0,0,1,estoque).faltaMs());
     }
 
     @Test
@@ -32,10 +28,11 @@ class RegrasTest {
     }
 
     @Test
-    void reinoAtrasadoEsperaMetade() {
-        // indo do 2 pro 3: normal 5 dias; se o maior reino já está no 4, espera 2,5 dias
-        assertEquals(5 * DIA, esperaNecessaria(3, 3));
-        assertEquals(5 * DIA / 2, esperaNecessaria(3, 4));
+    void nenhumReinoTemEsperaPorCalendario() {
+        for(int alvo=2;alvo<=8;alvo++) {
+            assertEquals(0,esperaNecessaria(alvo,alvo));
+            assertEquals(0,diasParaNivel(alvo));
+        }
     }
 
     @Test
@@ -49,12 +46,8 @@ class RegrasTest {
     }
 
     @Test
-    void quemJogaPoucoNaoFicaPraTras() {
-        // Dois reinos fundados no mesmo dia. Um dono joga 8h/dia, outro 1h/dia.
-        // Como a produção e a evolução dependem só do relógio real, os dois chegam juntos à Vila.
-        Map<String, Integer> estoque = Map.of("comida", 64, "madeira", 128);
-        assertEquals(avaliarEvolucao(1, 0, 3 * DIA, 1, estoque).bloqueio(), avaliarEvolucao(1, 0, 3 * DIA, 1, estoque).bloqueio());
-        assertTrue(producao(1, 3, 0, 3 * DIA).get("madeira") >= 128, "3 dias de cidadãos já rendem a madeira da Vila");
+    void recursosOfflineContinuamPreservados() {
+        assertTrue(producao(1,3,0,3*DIA).get("madeira")>=128);
     }
 
     @Test

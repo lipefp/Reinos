@@ -314,6 +314,16 @@ public final class Diplomacia {
         return Reinos.R.ok(npc.nome + " agora \u00e9 aliado de " + jog.nome + "!");
     }
 
+    public String propostaRecebida(Dados.Reino quem, Dados.Reino de) {
+        if (quem == null || de == null) return null;
+        return this.propostas.get(de.id + ">" + quem.id);
+    }
+
+    public String propostaEnviada(Dados.Reino de, Dados.Reino para) {
+        if (de == null || para == null) return null;
+        return this.propostas.get(de.id + ">" + para.id);
+    }
+
     public Reinos.R propor(Dados.Reino de, Dados.Reino para, String tipo) {
         if (de == para) {
             return Reinos.R.erro("Escolha outro reino.");

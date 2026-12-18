@@ -23,4 +23,20 @@ class MigracaoAventuraTest {
         Files.writeString(pasta.resolve("dados.yml"),"dados modificados");Migracao.preparar(pasta.toFile());assertEquals("original: dados.yml",Files.readString(backup.resolve("dados.yml")));
         try(var dirs=Files.list(pasta.resolve("backups"))){assertEquals(1,dirs.count());}
     }
+    @Test void novaProgressaoFazBackupMesmoQuandoMigracaoAnteriorJaFoiAplicada() throws Exception {
+        Files.writeString(pasta.resolve("migracao-0.5.0.ok"),"migração anterior");
+        Files.writeString(pasta.resolve("dados.yml"),"nivel: 4");
+        Files.writeString(pasta.resolve("evolucao.yml"),"molde: original");
+        Files.writeString(pasta.resolve("eventos.yml"),"coroas: 100");
+        Migracao.prepararCultivosCidadaos(pasta.toFile());
+        Path backup;try(var dirs=Files.list(pasta.resolve("backups"))){backup=dirs.findFirst().orElseThrow();}
+        assertEquals("nivel: 4",Files.readString(backup.resolve("dados.yml")));
+        assertEquals("molde: original",Files.readString(backup.resolve("evolucao.yml")));
+        assertEquals("coroas: 100",Files.readString(backup.resolve("eventos.yml")));
+        Files.writeString(pasta.resolve("dados.yml"),"nivel: 5");
+        Migracao.prepararCultivosCidadaos(pasta.toFile());
+        assertEquals("nivel: 4",Files.readString(backup.resolve("dados.yml")));
+        try(var dirs=Files.list(pasta.resolve("backups"))){assertEquals(1,dirs.count());}
+    }
+
 }

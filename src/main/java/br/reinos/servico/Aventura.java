@@ -88,7 +88,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         Integer antiga=barraTarefa.remove(id);if(antiga!=null)Bukkit.getScheduler().cancelTask(antiga);
         barraTarefa.put(id,Bukkit.getScheduler().runTaskLater(p,()->{barraTarefa.remove(id);Player o=Bukkit.getPlayer(id);if(o!=null)o.hideBossBar(b);},120L).getTaskId());
     }
-    public void atividade(Player pl,String fonte){if(!jogando(pl))return;Progresso a=jogador(pl).aventura;int n=a.nivel();ganhou(pl,n,a.atividade(fonte,20,maiorNivel(),System.currentTimeMillis()));}
+    public void atividade(Player pl,String fonte){if(!jogando(pl))return;Progresso a=jogador(pl).aventura;int n=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl))*(p.senado==null?1.0:p.senado.multXpAventura())*(p.pets==null?1.0:p.pets.multXpPet(pl));int base=(int)Math.round(20*mult);ganhou(pl,n,a.atividade(fonte,base,maiorNivel(),System.currentTimeMillis()));}
     public void evento(Player pl,String fonte){
         if(!jogando(pl))return;
         jogador(pl).aventura.contar(fonte);sujo=true;
@@ -174,7 +174,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
             }
             p.reinos.depositar(p.armazem.reinoDe(j.id),br.reinos.regras.Regras.categoria(m.entrega().name()),m.quantidade());
         }
-        a.concluir(id);int nivel=a.nivel();ganhou(pl,nivel,a.conceder(m.xp(),maiorNivel()));
+        a.concluir(id);int nivel=a.nivel();double mult=(p.arvore==null?1.0:1.0+p.arvore.bonus(pl).bonusXp)*(p.monumentos==null?1.0:p.monumentos.multXpAventura(pl))*(p.casamentoBuffs==null?1.0:p.casamentoBuffs.multXpConjuge(pl))*(p.senado==null?1.0:p.senado.multXpAventura())*(p.pets==null?1.0:p.pets.multXpPet(pl));int xpFinal=(int)Math.round(m.xp()*mult);ganhou(pl,nivel,a.conceder(xpFinal,maiorNivel()));
         mensagem(pl,"Missão concluída: "+m.titulo());p.armazem.salvar();return true;
     }
     private static Component botao(String texto,String cmd){return Component.text(texto,NamedTextColor.DARK_GREEN).clickEvent(ClickEvent.runCommand(cmd));}
@@ -214,12 +214,17 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
     private record Talentos(UUID dono,Classe classe) implements InventoryHolder {public Inventory getInventory(){throw new UnsupportedOperationException();}}
     private ItemStack item(Material mat,String nome,String...linhas){ItemStack it=new ItemStack(mat);it.editMeta(meta->{meta.displayName(Component.text(nome,NamedTextColor.GOLD));meta.lore(Arrays.stream(linhas).map(s->Component.text(s,NamedTextColor.GRAY)).toList());});return it;}
     public void talentos(Player pl){
+        if(p.arvore!=null){p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.RACA);return;}
+        talentosClassicos(pl);
+    }
+    public void talentosClassicos(Player pl){
         Dados.Jogador j=jogador(pl);if(j.classe==null){mensagem(pl,"Escolha uma classe primeiro.");return;}
         Progresso a=j.aventura;String[] nomes=nomes(j.classe);Inventory inv=Bukkit.createInventory(new Talentos(j.id,j.classe),27,br.reinos.menu.Menus.titulo(br.reinos.menu.Menus.TALENTOS,j.classe.nome+" · talentos"));
         inv.setItem(4,item(Material.EXPERIENCE_BOTTLE,"Nível "+a.nivel()+" · "+a.pontos(j.classe)+" pontos", "1 ponto a cada 2 níveis; até 10 por classe.","Seus talentos são guardados ao trocar de classe."));
         String[] efeitos={"-4% de recarga por ponto (máximo 12%).","+5% de alcance/área por ponto (máximo 15%).","+10% de duração por ponto (máximo 30%)."};
         for(int i=0;i<3;i++)inv.setItem(10+i*3,item(new Material[]{Material.CLOCK,Material.SPYGLASS,Material.REDSTONE}[i],nomes[i]+" "+a.arvore(j.classe)[i]+"/3",efeitos[i],"Clique para investir 1 ponto."));
         inv.setItem(21,item(Material.ENCHANTED_BOOK,"Especialização: Disciplina","-5% adicional de recarga.","Requer nível 10, prova da classe e 1 ponto.","Atual: "+a.especializacoes.getOrDefault(j.classe.name(),"nenhuma")));
+        inv.setItem(22,item(Material.NETHER_STAR,"Voltar à Árvore de Habilidades","Abrir a árvore completa de 4 ramos","(Raça, Classe, Combate e Império)."));
         inv.setItem(23,item(Material.COMPASS,"Especialização: Versatilidade","+5% adicional de alcance e duração.","Requer nível 10, prova da classe e 1 ponto."));
         inv.setItem(18,item(Material.WRITABLE_BOOK,"Prova da classe","Use habilidade 1 três vezes e a 2 duas.","Invista 2 pontos. Clique para concluir."));
         inv.setItem(26,item(Material.GRINDSTONE,"Redistribuir pontos","Devolve os pontos desta classe.","Disponível fora de combate; mantém recargas."));pl.openInventory(inv);
@@ -232,7 +237,7 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
         a.concluir(id);p.armazem.salvar();mensagem(pl,"Prova de "+j.classe.nome+" concluída! Especialização disponível a partir do nível 10.");
     }
     private void redefinir(Player pl){Dados.Jogador j=jogador(pl);if(emCombate(pl)){mensagem(pl,"Espere sair de combate para redistribuir pontos.");return;}Arrays.fill(j.aventura.arvore(j.classe),0);j.aventura.especializacoes.remove(j.classe.name());p.armazem.salvar();mensagem(pl,"Pontos devolvidos. As recargas continuam valendo.");}
-    @EventHandler public void clique(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Talentos h))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player pl)||!h.dono().equals(pl.getUniqueId())||e.getRawSlot()<0||e.getRawSlot()>=27)return;if(!jogando(pl)||jogador(pl).classe!=h.classe())return;int slot=e.getRawSlot();if(slot==10||slot==13||slot==16)investir(pl,(slot-10)/3);else if(slot==21||slot==23)especializar(pl,slot==21?"disciplina":"versatilidade");else if(slot==18)prova(pl);else if(slot==26)redefinir(pl);Bukkit.getScheduler().runTask(p,()->{if(pl.isOnline()&&pl.getOpenInventory().getTopInventory().getHolder() instanceof Talentos)talentos(pl);});}
+    @EventHandler public void clique(InventoryClickEvent e){if(!(e.getView().getTopInventory().getHolder() instanceof Talentos h))return;e.setCancelled(true);if(!(e.getWhoClicked() instanceof Player pl)||!h.dono().equals(pl.getUniqueId())||e.getRawSlot()<0||e.getRawSlot()>=27)return;if(!jogando(pl)||jogador(pl).classe!=h.classe())return;int slot=e.getRawSlot();if(slot==22&&p.arvore!=null){Bukkit.getScheduler().runTask(p,()->p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.CLASSE));return;}if(slot==10||slot==13||slot==16)investir(pl,(slot-10)/3);else if(slot==21||slot==23)especializar(pl,slot==21?"disciplina":"versatilidade");else if(slot==18)prova(pl);else if(slot==26)redefinir(pl);Bukkit.getScheduler().runTask(p,()->{if(pl.isOnline()&&pl.getOpenInventory().getTopInventory().getHolder() instanceof Talentos)talentosClassicos(pl);});}
     @EventHandler public void arrastar(InventoryDragEvent e){if(e.getView().getTopInventory().getHolder() instanceof Talentos)e.setCancelled(true);}
     @Override public boolean onCommand(CommandSender s,Command cmd,String label,String[] args){
         if(!(s instanceof Player pl)){s.sendMessage("Use dentro do jogo.");return true;}
@@ -242,14 +247,19 @@ public final class Aventura implements Listener,CommandExecutor,TabCompleter {
             if(args.length>=2&&args[0].equalsIgnoreCase("concluir"))concluir(pl,args[1]);
             else if(args.length>=2&&args[0].equalsIgnoreCase("acompanhar")&&missao(args[1])!=null){j.aventura.acompanhada=args[1];p.armazem.salvar();mensagem(pl,"Acompanhando: "+missao(args[1]).titulo());}
             else livro(pl);
-        }else if(c.equals("nivel")){mensagem(pl,"Nível pessoal "+j.aventura.nivel()+"/20 · XP "+j.aventura.xp+(j.aventura.nivel()<20?"/"+Progresso.limiar(j.aventura.nivel()+1):" (máximo)")+" · descanso "+j.aventura.descanso+" · pontos "+j.aventura.pontos(j.classe));}
+        }else if(c.equals("nivel")){mensagem(pl,"Nível pessoal "+j.aventura.nivel()+"/20 · XP "+j.aventura.xp+(j.aventura.nivel()<20?"/"+Progresso.limiar(j.aventura.nivel()+1):" (máximo)")+" · descanso "+j.aventura.descanso+" · pontos árvore "+j.aventura.pontosArvoreLivres()+" · clássicos "+j.aventura.pontos(j.classe));}
         else if(args.length==0)talentos(pl);
+        else if(args[0].equalsIgnoreCase("raca")&&p.arvore!=null)p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.RACA);
+        else if(args[0].equalsIgnoreCase("classe")&&p.arvore!=null)p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.CLASSE);
+        else if(args[0].equalsIgnoreCase("combate")&&p.arvore!=null)p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.COMBATE);
+        else if(args[0].equalsIgnoreCase("imperio")&&p.arvore!=null)p.arvore.abrir(pl,br.reinos.regras.ArvoreHabilidades.Ramo.IMPERIO);
+        else if(args[0].equalsIgnoreCase("classicos"))talentosClassicos(pl);
         else if(args[0].equalsIgnoreCase("prova"))prova(pl);
         else if(args[0].equalsIgnoreCase("redefinir"))redefinir(pl);
         else if(args.length==2&&args[0].equalsIgnoreCase("especializar"))especializar(pl,args[1].toLowerCase(Locale.ROOT));
         else if(args.length==2&&args[0].equalsIgnoreCase("treinar")){int i=List.of("ritmo","alcance","controle").indexOf(args[1].toLowerCase(Locale.ROOT));if(i>=0)investir(pl,i);else mensagem(pl,"Use /talentos treinar ritmo|alcance|controle");}
-        else mensagem(pl,"/talentos [treinar ritmo|alcance|controle | prova | especializar disciplina|versatilidade | redefinir]");
+        else mensagem(pl,"/talentos [raca|classe|combate|imperio|classicos | treinar ritmo|alcance|controle | prova | especializar disciplina|versatilidade | redefinir]");
         return true;
     }
-    @Override public List<String> onTabComplete(CommandSender s,Command c,String a,String[] args){List<String> op=List.of();if(c.getName().equals("missoes"))op=args.length==1?List.of("acompanhar","concluir"):MISSOES.stream().map(Missao::id).toList();if(c.getName().equals("talentos"))op=args.length==1?List.of("treinar","prova","especializar","redefinir"):args[0].equalsIgnoreCase("treinar")?List.of("ritmo","alcance","controle"):List.of("disciplina","versatilidade");String prefixo=args.length==0?"":args[args.length-1].toLowerCase(Locale.ROOT);return op.stream().filter(v->v.startsWith(prefixo)).toList();}
+    @Override public List<String> onTabComplete(CommandSender s,Command c,String a,String[] args){List<String> op=List.of();if(c.getName().equals("missoes"))op=args.length==1?List.of("acompanhar","concluir"):MISSOES.stream().map(Missao::id).toList();if(c.getName().equals("talentos"))op=args.length==1?List.of("raca","classe","combate","imperio","classicos","treinar","prova","especializar","redefinir"):args[0].equalsIgnoreCase("treinar")?List.of("ritmo","alcance","controle"):args[0].equalsIgnoreCase("especializar")?List.of("disciplina","versatilidade"):List.of();String prefixo=args.length==0?"":args[args.length-1].toLowerCase(Locale.ROOT);return op.stream().filter(v->v.startsWith(prefixo)).toList();}
 }

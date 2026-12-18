@@ -18,3 +18,5 @@ html{font-size:15px;scroll-padding-top:110px}body{background:var(--bg-deep);over
 @media(min-width:561px) and (max-width:820px){.hero-character{inset:0 0 40px -18%;width:118%}}
 @media(max-width:375px){.topbar{gap:8px}.topbar .brand{font-size:16px!important;letter-spacing:1.7px;gap:7px}.pixel-mark{width:22px;height:22px}.top-nav #menuToggle{font-size:10px;gap:4px}.top-actions{gap:5px}.top-actions .icon-button{width:23px}.join-button{font-size:9px;padding:9px 8px}.hero-copy h1{font-size:53px;letter-spacing:-3px}.hero-cta{gap:12px}.hero-cta .text-button{font-size:9px}}
 .sheet-ability p,.sheet-weakness p{font-size:12px}.sheet-ability h4{font-size:13px}.sheet-subtitle{font-size:13px}.sheet-tabs button{font-size:11px}.sheet-power-grid h3{font-size:11px}.sheet-hint{font-size:11px}.sheet-weapon p,.sheet-reference p,.sheet-architecture p,.sheet-skin p{font-size:13px}.sheet-details p{font-size:11px}
+
+.grid-2>*,.grid-3>*,.grid-4>*{min-width:0}.card-header{flex-wrap:wrap}.table-wrap{max-width:100%;overflow-x:auto}@media(max-width:820px){.grid-2,.grid-3,.grid-4{grid-template-columns:minmax(0,1fr)}}

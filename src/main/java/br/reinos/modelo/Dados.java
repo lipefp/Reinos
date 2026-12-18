@@ -95,6 +95,9 @@ public final class Dados {
     public static final class Reino {
         public boolean obraAutomatica;
         public int pedidoObra,obraPagaAte;
+        public int ampliacaoAlvo, ampliacaoProgresso, patrulhasEtapa;
+        public final Map<String,Integer> objetivosBase = new LinkedHashMap<>();
+        public String cultivoMarinho;
         public final String id;
         public String nome;
         public UUID dono;
@@ -131,6 +134,12 @@ public final class Dados {
         public int missaoRecompensa;
         public int lealdade = 70;
         public double taxa = 1.0;
+        public int cotaVila = br.reinos.regras.EconomiaVila.COTA_PADRAO;
+        public final Map<String, Integer> reservaCidadaos = new LinkedHashMap<String, Integer>();
+        public String mercadorPos;
+        public String bauEstoque;
+        public String bairroCidadaos;
+        public final List<String> casasPrivadas = new ArrayList<String>();
         public long ultimaLealdade;
         public long ultimoConsumo;
         public long festaAte;
@@ -160,8 +169,20 @@ public final class Dados {
             return Regras.cidadaosPorNivel(this.nivel);
         }
 
+        public int raioBase() {
+            if (this.npc) {
+                return Regras.raioTerritorio(this.nivel);
+            }
+            // Nível 1 = 35 de raio (70 blocos de diâmetro)
+            int[] t = new int[]{0, 35, 45, 55, 70, 85};
+            if (this.nivel < t.length) {
+                return t[Math.max(0, this.nivel)];
+            }
+            return 85 + (this.nivel - 5) * 15;
+        }
+
         public int raio() {
-            return Regras.raioTerritorio(this.nivel) + Math.max(0, this.raioExtra);
+            return this.raioBase() + Math.max(0, this.raioExtra);
         }
     }
 
@@ -173,6 +194,7 @@ public final class Dados {
         public int variacao = 1;
         public Classe classe;
         public long classeTrocadaEm;
+        public double sangue = 100;
         public String reino;
         public long ultimoLogin;
         public long divorciadoEm;

@@ -140,6 +140,9 @@
       integracao: renderIntegracao
     };
     if (map[state.view]) map[state.view]();
+    $$('.page-title,.card-title', $('#view-'+state.view)).forEach(title=>{
+      for(const node of title.childNodes)if(node.nodeType===Node.TEXT_NODE)node.textContent=node.textContent.replace(/[\p{Extended_Pictographic}\uFE0F\u200D]/gu,'').trim();
+    });
     updateCompareDock();
   }
 
@@ -504,7 +507,7 @@
           <div class="eyebrow">Sistema Independente de Raça · Troca a cada 3 dias (/origem classe)</div>
           <h1 class="page-title">16 Classes, Habilidades &amp; Talentos</h1>
           <p class="page-desc">
-            Classes <strong>não impõem aparência nem arma</strong>. Libere habilidades evoluindo seu Reino <strong>OU</strong> seu Nível Pessoal (o que vier primeiro).
+            Classes <strong>não impõem aparência nem arma</strong>. As três habilidades ficam disponíveis desde a entrada no mundo; sua vila melhora potência, duração e recarga.
           </p>
         </div>
       </div>
@@ -513,17 +516,17 @@
         <div class="card">
           <div class="eyebrow">Habilidade 1 · 15 s</div>
           <strong>Agachar + Botão Direito</strong>
-          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Com qualquer item na mão. Libera em <strong>Reino nível 2 (Vila)</strong> ou <strong>Nível Pessoal 4</strong>.</p>
+          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Com qualquer item na mão. Disponível desde o início. Recarga base no Acampamento.</p>
         </div>
         <div class="card">
           <div class="eyebrow">Habilidade 2 · 25 s</div>
           <strong>Agachar + F (Trocar mão)</strong>
-          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Libera em <strong>Reino nível 3 (Cidade)</strong> ou <strong>Nível Pessoal 9</strong>.</p>
+          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Disponível desde o início. Evolui com o nível da vila.</p>
         </div>
         <div class="card">
           <div class="eyebrow">Habilidade 3 · 45 s</div>
           <strong>Botão Direito com Arma</strong>
-          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Espada, machado, arco, besta, tridente, maça, lança, vara de blaze ou arma racial. Libera em <strong>Reino nível 5</strong> ou <strong>Nível 15</strong>.</p>
+          <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">Com uma arma compatível. Disponível desde o início; usa as condições próprias de cada habilidade.</p>
         </div>
       </div>
 
@@ -590,8 +593,8 @@
       $("#calcLvVal").textContent = lv;
       $("#calcOffVal").textContent = `${off} h`;
       const pts = Math.floor(lv / 2);
-      const unlocks = lv >= 15 ? "Todas as 3 habilidades" : lv >= 9 ? "Habilidades 1 e 2" : lv >= 4 ? "Habilidade 1" : "Nenhuma só por nível (use Reino nv 2)";
-      $("#calcLvOut").innerHTML = `XP acumulada: <strong style="color:var(--gold);">${xpForLevel(lv)} XP</strong> · Talentos: <strong>${pts} pts</strong><br>Desbloqueia: ${unlocks}${lv >= 10 ? " · <span style='color:var(--emerald);'>Especialização liberada!</span>" : ""}`;
+      const unlocks = "Todas as 3 habilidades disponíveis desde o início";
+      $("#calcLvOut").innerHTML = `XP acumulada: <strong style="color:var(--gold);">${xpForLevel(lv)} XP</strong> · Talentos: <strong>${pts} pts</strong><br>${unlocks}${lv >= 10 ? " · <span style='color:var(--emerald);'>Especialização liberada!</span>" : ""}`;
       $("#calcOffOut").innerHTML = `XP descansada acumulada: <strong style="color:var(--cyan);">${Math.min(240, off * 5)} XP</strong> (teto 240 XP).<br>Dobra o ganho de XP de aventura até consumir o saldo.`;
     }
     $("#calcLv").addEventListener("input", updateXpCalc);
@@ -615,13 +618,18 @@
     const specCost = b.personalLevel >= 10 && b.spec !== "nenhuma" ? 1 : 0;
     const usedPts = b.ritmo + b.alcance + b.controle + specCost;
 
-    const cdRed = b.ritmo * 4 + (b.personalLevel >= 10 && b.spec === "disciplina" ? 5 : 0);
+    const nivelVila = Math.max(1, Math.min(5, b.kingdomLevel));
+    const poderVila = 1 + .10 * (nivelVila - 1);
+    const duracaoVila = 1 + .05 * (nivelVila - 1);
+    const recargaVila = 1 - .05 * (nivelVila - 1);
+    const talentoCd = b.ritmo * 4 + (b.personalLevel >= 10 && b.spec === "disciplina" ? 5 : 0);
+    const cdRed = Number((100 - (100 - talentoCd) * recargaVila).toFixed(1));
     const rngBoost = b.alcance * 5 + (b.personalLevel >= 10 && b.spec === "versatilidade" ? 5 : 0);
-    const durBoost = b.controle * 10 + (b.personalLevel >= 10 && b.spec === "versatilidade" ? 5 : 0);
+    const durBoost = Number((((1 + (b.controle * 10 + (b.personalLevel >= 10 && b.spec === "versatilidade" ? 5 : 0)) / 100) * duracaoVila - 1) * 100).toFixed(1));
 
-    const h1Open = b.kingdomLevel >= 2 || b.personalLevel >= 4;
-    const h2Open = b.kingdomLevel >= 3 || b.personalLevel >= 9;
-    const h3Open = b.kingdomLevel >= 5 || b.personalLevel >= 15;
+    const h1Open = true;
+    const h2Open = true;
+    const h3Open = true;
     const stageIdx = b.weaponStage - 1;
 
     const adjCd = (cd) => fmtNum(Number((cd * (1 - cdRed / 100)).toFixed(1)));
@@ -751,7 +759,7 @@
               <p style="margin:6px 0 0;font-size:0.83rem;color:var(--text-secondary);">${esc(race.arma.estagios[stageIdx])}</p>
             </div>
 
-            <h4 class="detail-section-title">Habilidades de ${esc(cls.nome)} (com Talentos)</h4>
+            <h4 class="detail-section-title">Habilidades de ${esc(cls.nome)} (vila + talentos)</h4><p class="tool-note">Potência pela vila: +${Math.round((poderVila - 1) * 100)}%. As descrições usam os valores base do Acampamento; as recargas abaixo já estão ajustadas. Curva de referência da integração.</p>
             <div class="ability-list">
               <div class="ability-item" style="${!h1Open ? "opacity:0.45;" : ""}">
                 <strong>1. ${esc(cls.h1.nome)} · ${h1Open ? `<span style="color:var(--emerald);">${adjCd(cls.h1.cd)} s</span>` : `<span style="color:var(--rose);">Bloqueada (Vila ou Nv 4)</span>`}</strong>
@@ -797,7 +805,7 @@
           <div class="eyebrow">Evolução por Construção Real · /reino requisitos</div>
           <h1 class="page-title">Reinos, Cidadãos &amp; Obras</h1>
           <p class="page-desc">
-            Os jogadores constroem o próprio reino e o plugin examina casas, oficinas, muralhas, torres e trono automaticamente. Não é possível pular níveis.
+            Os jogadores constroem o próprio reino. Os raios abaixo são os territórios de jogadores da integração atual; reinos NPC usam outra escala. Não é possível pular níveis.
           </p>
         </div>
       </div>
@@ -819,7 +827,7 @@
             <span class="pill pill-gold">Raio ${lvObj.raio} blocos · ${lvObj.cidadaos} cidadãos</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-            <span class="pill pill-cyan">⏱ Tempo real: ${lvObj.dias ? lvObj.dias + " dias (metade se atrás 2+ nv)" : "Imediato"}</span>
+            <span class="pill pill-cyan">⚒ Evolução: ${lvObj.nivel === 1 ? "Fundação" : "Objetivos + obra dos cidadãos"}</span>
             ${lvObj.estoque.length ? lvObj.estoque.map((e) => `<span class="pill pill-live">📦 ${Math.ceil(e.qtd * mult)} ${esc(e.item)}</span>`).join("") : `<span class="pill pill-muted">Sem custo de estoque</span>`}
           </div>
 

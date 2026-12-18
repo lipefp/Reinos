@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="wiki.css">
+  <link rel="stylesheet" href="compendio.css">
 </head>
 <body>
   <div class="bg-grid"></div>
@@ -25,6 +26,7 @@
       <a href="#classes">16 Classes</a>
       <a href="#armas">Armas (4 Estágios)</a>
       <a href="#reinos">Reinos & Cidadãos</a>
+        <a href="#compendio">Receitas & Compêndio</a>
       <a href="#utilidades">Utilidades</a>
       <a href="#comandos">Comandos</a>
     </nav>
@@ -36,10 +38,11 @@
     <section class="hero reveal">
       <div class="eyebrow">⚡ MINECRAFT JAVA 26.3 · PAPER · WIKI INTERATIVA</div>
       <h1>O Guia Definitivo de REINOS</h1>
-      <p class="lead">Fantasia medieval viva com 20 raças jogáveis, 16 classes sem amarras, armas raciais Soulbound em 4 estágios, cidadãos com trocas estilo villager e ferramentas Survival inteligentes.</p>
+      <p class="lead">Fantasia medieval viva com 20 raças jogáveis, 16 classes sem amarras, armas raciais Soulbound em 4 estágios, blocos e decorações 3D de todas as raças, vilas com Mercador, hortas/currais por casa, cota &amp; felicidade, camuflagem, rios de sangue e duelos.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#racas">Explorar as 20 Raças</a>
-        <a class="btn btn-glass" href="#utilidades">Ver Novidades Survival</a>
+        <a class="btn btn-glass" href="#compendio">Receitas, Blocos &amp; Móveis 3D</a>
+        <a class="btn btn-glass" href="#reinos">Economia da Vila</a>
         <a class="btn btn-glass" href="downloads/REINOS-Guia-Visual.pdf" download>⬇ Guia Visual (PDF)</a>
         <a class="btn btn-glass" href="downloads/REINOS-Skins-Java.zip" download>⬇ Pack de Skins</a>
       </div>
@@ -47,19 +50,19 @@
       <div class="stats-grid">
         <div class="glass stat-card">
           <div class="stat-num" data-count="20">0</div>
-          <div class="stat-label">Raças com Skins & Poderes</div>
+          <div class="stat-label">Raças com Skins &amp; Poderes</div>
         </div>
         <div class="glass stat-card">
           <div class="stat-num" data-count="16">0</div>
           <div class="stat-label">Classes (3 Habilidades cada)</div>
         </div>
         <div class="glass stat-card">
-          <div class="stat-num" data-count="4">0</div>
-          <div class="stat-label">Estágios de Armas Soulbound</div>
+          <div class="stat-num" data-count="111">0</div>
+          <div class="stat-label">Itens &amp; 91 Receitas no Compêndio</div>
         </div>
         <div class="glass stat-card">
-          <div class="stat-num" data-count="100" data-suffix="%">0%</div>
-          <div class="stat-label">Survival Equilibrado</div>
+          <div class="stat-num" data-count="59">0</div>
+          <div class="stat-label">Blocos &amp; Móveis 3D Raciais</div>
         </div>
       </div>
     </section>
@@ -92,7 +95,7 @@
         <div class="ctrl-item">
           <span class="ctrl-key">Agachar + Clique Direito</span>
           <h4>Habilidade 1 da Classe</h4>
-          <p>Dispara sua primeira habilidade ativa de classe.</p>
+          <p>Dispara a 1ª habilidade. <strong>Não ativa se estiver segurando bloco</strong> (para construir agachado em paz).</p>
         </div>
         <div class="ctrl-item">
           <span class="ctrl-key">Agachar + F</span>
@@ -102,12 +105,12 @@
         <div class="ctrl-item">
           <span class="ctrl-key">Agachar + Q</span>
           <h4>Habilidade 3 da Classe</h4>
-          <p>Novo atalho dedicado! Nunca dropa o item ao usar.</p>
+          <p>Atalho dedicado! Nunca dropa o item ao usar.</p>
         </div>
         <div class="ctrl-item">
-          <span class="ctrl-key">/poder · Shift+Esq (Ar)</span>
-          <h4>Poder Racial</h4>
-          <p>Ativa o poder único da sua raça. Clique direito livre para armas!</p>
+          <span class="ctrl-key">/poder · Shift+Esq · Pular 2×</span>
+          <h4>Poder Racial &amp; Voo</h4>
+          <p>Ativa o poder racial. <strong>Pular 2×</strong> ativa voo livre das Fadas e Forma de Morcego dos Vampiros.</p>
         </div>
       </div>
 
@@ -152,53 +155,129 @@
       <div class="sec-head">
         <div>
           <div class="eyebrow">🏰 CIVILIZAÇÃO VIVA</div>
-          <h2>Reinos, Cidadãos & Economia</h2>
-          <p class="sec-sub">Construa sua própria cidade no seu ritmo. Os cidadãos só chegam quando você constrói as casas para eles e negociam com você em janelas estilo villager.</p>
+          <h2>Reinos, Cidadãos &amp; Economia</h2>
+          <p class="sec-sub">Construa sua cidade no seu ritmo: cada cidadão constrói horta e curral perto de casa, faz escambo sem coroas, paga impostos e reage à cota que você define — com Mercador próprio na vila!</p>
         </div>
       </div>
       <div class="bento-grid">
         <div class="glass tilt feature-card">
           <div class="feature-icon">🏠</div>
-          <h3>Cidadãos Só Nascem com Casas</h3>
-          <p>Ao usar <code>/reino fundar</code>, nada é construído automaticamente e você vê todos os requisitos na hora.</p>
+          <h3>Casas, Território &amp; Expansão</h3>
+          <p>Ao usar <code>/reino fundar</code> (a 300+ blocos do Spawn), nada é construído sozinho e seu reino já começa com <strong>70 blocos de diâmetro</strong> (35 de raio).</p>
           <ul class="feature-list">
-            <li>0 casas construídas = 0 cidadãos.</li>
-            <li>Cada casa válida (cama + teto + porta a até 7 blocos) atrai <strong>1 cidadão</strong>.</li>
-            <li>Evolua o reino cumprindo <code>/reino requisitos</code> (casas, oficinas, plantações, muralha e missões).</li>
+            <li>Cada casa válida (cama + teto + porta) atrai <strong>1 cidadão</strong>.</li>
+            <li>Delimite onde eles moram com <code>/reino bairro [raio]</code> e proteja sua casa com <code>/reino casaprivada</code>!</li>
+            <li>Expanda manualmente com <code>/reino expandir &lt;blocos&gt;</code> (até 250 de raio).</li>
           </ul>
         </div>
         <div class="glass tilt feature-card">
-          <div class="feature-icon">🤝</div>
-          <h3>Cidadãos Estilo Villagers</h3>
-          <p>Clique com o botão direito em qualquer cidadão para abrir a janela visual de troca.</p>
+          <div class="feature-icon">🌱</div>
+          <h3>Hortas &amp; Currais por Casa + Cota</h3>
+          <p>Cada cidadão monta uma <strong>horta 3×3</strong> e um <strong>curral 4×4 com animais</strong> perto de sua casa (Tritões montam horta submersa de algas).</p>
           <ul class="feature-list">
-            <li>Mostra o <strong>item específico</strong> e a quantidade que ele quer.</li>
-            <li>Botões claros de <strong>✔ Aceitar troca</strong> e <strong>✖ Recusar</strong>.</li>
-            <li>Paga coroas direto no bolso e sobe a lealdade do reino!</li>
+            <li>Mire num baú/barril e use <code>/reino estoque</code>: os trabalhadores guardam <strong>itens reais lá dentro</strong>!</li>
+            <li>Edite a porcentagem em <code>/reino cota</code> (0% a 100%) no painel visual.</li>
+            <li><strong>Cota baixa</strong> sobe a felicidade e a produtividade; <strong>cota alta</strong> derruba a felicidade e os impostos!</li>
           </ul>
         </div>
         <div class="glass tilt feature-card">
-          <div class="feature-icon">🪙</div>
-          <h3>Comércio por Unidade & Itens Específicos</h3>
-          <p>Chega de "alimentos" genéricos ou vender tudo de uma vez sem querer.</p>
+          <div class="feature-icon">⚖️</div>
+          <h3>Mercador da Vila &amp; Escambo</h3>
+          <p>Cidadãos comuns fazem <strong>escambo item por item</strong> (sem dar coroas); as coroas do povo vêm <strong>só dos impostos</strong>.</p>
           <ul class="feature-list">
-            <li>Itens reais: <strong>Tora de Carvalho, Pedregulho, Pão, Couro, Ferro, Ouro e Diamante</strong>.</li>
-            <li><strong>Clique Esquerdo:</strong> compra/vende <strong>1 unidade</strong>.</li>
-            <li><strong>Clique Direito:</strong> 16 unidades · <strong>Shift+Clique:</strong> vende tudo.</li>
+            <li>Toda vila ganha um <strong>Mercador próprio</strong> (posicione com <code>/reino mercador</code>).</li>
+            <li>Compra e vende itens específicos (<strong>1</strong>, <strong>16</strong> ou <strong>tudo</strong>) + <strong>3 Ofertas do Dia</strong>.</li>
+            <li>15% das compras vão para o tesouro da vila; painel de cota/impostos direto no Mercador!</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">🧱</div>
+          <h3>Blocos &amp; Decorações 3D das 20 Raças</h3>
+          <p>Decore sua vila com a identidade da sua raça — incluindo o conjunto <strong>Gótico dos Vampiros</strong> (Pedra Gótica, Tijolo Carmesim, Caixão, Candelabro e Trono).</p>
+          <ul class="feature-list">
+            <li><strong>25 blocos sólidos</strong> de construção e <strong>34 móveis/decorações 3D</strong>.</li>
+            <li>Tronos sentáveis, candelabros/braseiros com luz real e lanterna suspensa.</li>
+            <li>Todas as receitas são liberadas na bancada e consultáveis no <a href="#compendio">Compêndio</a>.</li>
+          </ul>
+        </div>
+        <div class="glass tilt feature-card">
+          <div class="feature-icon">⚔️</div>
+          <h3>Duelos (/duelo), Camuflagem &amp; Defesas</h3>
+          <p>Desafie amigos em paz ou proteja os cofres do seu reino com segredos e armadilhas.</p>
+          <ul class="feature-list">
+            <li><code>/duelo &lt;jogador&gt;</code> (<code>/x1</code>): luta amistosa sem morrer nem perder itens + <code>/perfil top duelos</code>.</li>
+            <li><strong>Guardas da Vila:</strong> villagers armados da sua raça patrulham a vila e atacam <strong>só monstros hostis</strong> (zumbi, esqueleto, creeper...) e <strong>inimigos em guerra</strong>!</li>
+            <li><strong>Lente de Camuflagem:</strong> disfarça baús e blocos preservando todo o conteúdo.</li>
+            <li><strong>Armadilhas</strong> de Laço, Estacas e Selo de Alarme (<code>/reino defesas</code>).</li>
           </ul>
         </div>
         <div class="glass tilt feature-card">
           <div class="feature-icon">🛡️</div>
-          <h3>Proteção, Mercado & Dinastia</h3>
-          <p>Territórios protegidos contra TNT, fogo, lava, pistões e roubo de baús por não-aliados.</p>
+          <h3>Proteção, 300 Coroas &amp; Dinastia</h3>
+          <p>Todo jogador já começa com <strong>300 coroas iniciais</strong> e territórios protegidos contra TNT, fogo, lava e pistões.</p>
           <ul class="feature-list">
-            <li><code>/mercado</code> entre jogadores (taxa vai para o tesouro do reino).</li>
-            <li><code>/casar</code>, herdeiros, espionagem e crônica oficial em livro.</li>
-            <li><code>/recompensa</code> pela cabeça de rivais e <code>/carta</code> offline.</li>
+            <li><strong>Painel visual de Diplomacia:</strong> use <code>/diplomacia</code>, <code>/reino guerra</code> ou <code>/reino aliados</code> para propor aliança, declarar guerra ou selar paz com 1 clique!</li>
+            <li><code>/mercado</code> entre jogadores e <code>/reino tesouro</code> para gerenciar coroas da vila.</li>
+            <li><code>/casar</code>, herdeiros, espionagem, caravanas e crônica oficial em livro.</li>
           </ul>
         </div>
       </div>
     </section>
+
+    <section id="compendio">
+      <div class="sec-head"><div><div class="eyebrow">CONSULTA DE JOGO</div><h2>Compêndio do REINOS</h2><p class="sec-sub">Receitas, ingredientes, blocos de construção, móveis 3D e obtenção extraídos direto dos catálogos do servidor. Clique em qualquer item ou ingrediente para ver a receita.</p><p id="catalogo-numeros" class="catalogo-contador"></p></div></div>
+      <div class="filter-bar" id="compendio-atalhos" style="margin-bottom:14px">
+        <button type="button" class="chip" data-comp-tipo="">Todos</button>
+        <button type="button" class="chip" data-comp-tipo="bloco">🧱 Blocos Raciais (25)</button>
+        <button type="button" class="chip" data-comp-tipo="movel">🪑 Móveis &amp; Decorações 3D (34)</button>
+        <button type="button" class="chip" data-comp-tipo="sistemas">🩸 Sangue &amp; Defesas</button>
+        <button type="button" class="chip" data-comp-tipo="arma">⚔️ Armas</button>
+        <button type="button" class="chip" data-comp-tipo="magia">✨ Magias</button>
+        <button type="button" class="chip" data-comp-busca="celeste">☄️ Itens Celestes</button>
+      </div>
+      <div class="catalogo-ferramentas">
+        <label>Buscar item, ingrediente ou efeito<input id="catalogo-busca" type="search" placeholder="Ex.: gótico, vampiro, celeste, ferro, sangue, tomate…" autocomplete="off"></label>
+        <label>Categoria<select id="catalogo-tipo"><option value="">Todas as categorias</option></select></label>
+        <label>Obtenção<select id="catalogo-modo"><option value="receitas">Fabricáveis na bancada</option><option value="todos">Todos os itens</option><option value="obtencao">Coleta, drops e cultivo</option></select></label>
+      </div>
+      <p id="catalogo-contador" class="catalogo-contador" aria-live="polite"></p>
+      <div id="catalogo-grid" class="catalogo-grid"></div><button id="catalogo-mais" class="catalogo-mais" type="button">Mostrar mais</button>
+      <h3 class="catalogo-subtitulo">Guias de Sistemas: Vila, Construção, Sangue, Defesas e Estrelas</h3>
+      <div class="sistemas-guia">
+        <details><summary>Economia da Vila: Mercador, Hortas/Currais, Cota &amp; Felicidade</summary><p><strong>Escambo vs. Impostos:</strong> cidadãos comuns trocam <strong>item por item</strong> (+4 felicidade nos pedidos <code>❗</code> e +1 nas trocas diárias) e não dão coroas. As coroas vindas do povo entram exclusivamente pelos <strong>impostos</strong> (<code>/reino impostos</code>), escalados pela taxa e pela felicidade.</p><p><strong>Mercador da Vila:</strong> toda vila de jogadores possui um <code>⚖ Mercador</code> que compra e vende itens específicos em coroas (1, 16 ou tudo) e traz 3 ofertas especiais por dia do jogo. Reposicione-o com <code>/reino mercador</code>.</p><p><strong>Hortas e Currais por Casa:</strong> cada cidadão com casa construída monta uma horta 3×3 e um curral 4×4 com animais em terreno natural próximo (Tritões montam horta de algas submersa). A produção é dividida pela <strong>cota da vila</strong> (<code>/reino cota</code>, 0% a 100%): cotas baixas deixam mais recursos com o cidadão e aumentam felicidade/produtividade; cotas acima de 50% reduzem a felicidade e podem baixar impostos e rendimento.</p></details>
+        <details><summary>Blocos de Construção &amp; Decorações 3D das 20 Raças</summary><p>São <strong>25 blocos sólidos</strong> (4× por receita) e <strong>34 móveis/decorações 3D</strong> cobrindo todas as 20 raças — incluindo <strong>Pedra Gótica Escura</strong>, <strong>Tijolo Carmesim Gótico</strong>, <strong>Caixão Gótico</strong>, <strong>Candelabro Gótico</strong> e <strong>Trono Gótico Vampírico</strong> para os Vampiros.</p><p>Todas as receitas já aparecem no livro de receitas da bancada de trabalho. Clique direito no chão para posicionar móveis (ou embaixo de um bloco para pendurar a <strong>Lanterna Feérica</strong>), clique direito nos tronos para sentar e clique esquerdo para desmontar e recolher o item.</p></details>
+        <details><summary>Chuva de Estrelas &amp; Itens de Fragmento Celeste (Raros)</summary><p>Em noites raras acontece a <strong>Chuva de Estrelas</strong>, derrubando <strong>Fragmentos Celestes</strong> pelo mundo. Com eles você fabrica 5 relíquias na bancada de trabalho:</p><p><strong>Espada Celeste</strong> (dano mágico extra, dobrado à noite + marca o alvo com Brilho), <strong>Cajado Estelar</strong> (invoca 3 estrelas cadentes em área), <strong>Amuleto Celeste</strong> (+4 corações de absorção, Resistência, Velocidade e limpa venenos), <strong>Elixir Estelar</strong> (buff completo de combate) e <strong>Orbe de Retorno</strong> (teleporta de volta para sua cama ou Spawn).</p></details>
+        <details><summary>Mascotes Raciais Exclusivos (/pet &amp; /pet mochila — 1 para cada uma das 20 Raças!)</summary><p>Cada uma das <strong>20 raças</strong> possui seu próprio mascote fiel (250 coroas): <em>Cão de Guarda Real</em> (Humano), <em>Golem da Forja</em> (Anão), <em>Lebre das Colinas</em> (Gnomo), <em>Falcão Silvestre</em> (Elfo), <em>Pantera Umbral</em> (Elfo Sombrio), <em>Raposa Ladina</em> (Goblin), <em>Javali de Guerra</em> (Orc), <em>Urso Titânico</em> (Meio-Gigante), <em>Dragãozinho de Brasa</em> (Draconiano), <em>Corcel Espectral</em> (Morto-Vivo), <em>Axolote Atlante</em> (Tritão), <em>Lobo Alfa Sombrio</em> (Licantropo), <em>Abelhinha Feérica</em> (Fada), <em>Camelo das Dunas</em> (Múmia), <em>Morcego Carmesim</em> (Vampiro — reduz -15% gasto de sangue!), <em>Arara do Redemoinho</em> (Saci), <em>Aranhinha Tecelã</em> (Anansi), <em>Raposa Espiritual Branca</em> (Kitsune), <em>Corvo de Odin</em> (Valhalla) e <em>Broto Farejador</em> (Arbóreo).</p><p>Eles <strong>nunca morrem de verdade</strong> (descansam 60s se caírem), sobem do Nível 1 ao 10 com você, concedem bônus sinérgicos com sua raça e abrem uma <strong>Mochila Portátil de 9 slots</strong> (expande para <strong>18 slots no Nv. 5!</strong>).</p></details>
+        <details><summary>Caça ao Tesouro (/tesouro — Mapas Lacrados &amp; Baús Ancestrais)</summary><p>Compre um <strong>Mapa do Tesouro Lacrado</strong> (<code>/tesouro comprar</code> por 120 coroas) ou pesque um em Baús Submersos! Clique direito para revelar um Baú Ancestral enterrado com radar de distância na tela — derrote os 3 Guardiões Esqueletos para saquear coroas, diamantes, netherite e chance de Pedra Rúnica!</p></details>
+        <details><summary>Lojas Físicas com Vitrine 3D (/lojabau)</summary><p>Segure um item na mão, mire num Baú ou Barril na sua vila e use <code>/lojabau &lt;preco&gt; [qtd]</code>. O item fica <strong>girando em 3D acima do baú</strong> com preço flutuante — visitantes compram clicando direito direto no baú mesmo quando você estiver offline!</p></details>
+        <details><summary>Senado dos Reis (/senado — Leis Globais do Servidor)</summary><p>Os soberanos dos reinos votam (1 voto por reino) na <strong>Lei Global</strong> ativa para todo o servidor: <em>Colheita Abundante (+25%)</em>, <em>Expansão Imperial (-30% custo de expandir)</em>, <em>Fronteira Rica (+50% coroas nos Postos)</em> ou <em>Era Arcana (+25% XP de aventura)</em>.</p></details>
+        <details><summary>Cerco Oficial de Guerra (/cerco — 15 min sem destruir bases)</summary><p>Em guerra oficial, use <code>/cerco iniciar &lt;reino&gt;</code> para erguer um <strong>Estandarte de Cerco</strong> na fronteira do defensor por 15 min (meta: 100 pontos dominando a área e abatendo rivais). Quem vence leva indenização de guerra em coroas sem destruir nenhuma construção!</p></details>
+        <details><summary>Torneio de Pesca com Pesos &amp; Peixes Raros (/pesca)</summary><p>Use <code>/pesca abrir</code> para iniciar um torneio de 10 minutos onde cada peixe fisgado rola espécie, raridade e peso (até <strong>Lendário de 28 kg!</strong>), premiando o Top 3 com coroas e uma Pedra Rúnica para o 1º lugar!</p></details>
+        <details><summary>Masmorras Co-op (/masmorra — Ondas &amp; Chefe sem perder itens)</summary><p>Reúna de 1 a 5 jogadores em 3 masmorras instanciadas (<strong>Catacumba Sombria</strong>, <strong>Ruína Atlante</strong> e <strong>Forja Infernal</strong>) em modo <strong>Normal</strong> ou <strong>Difícil (2× recompensa)</strong>.</p><p>Use <code>/masmorra</code> para abrir recrutamento (aliados entram com <code>/masmorra entrar</code> em 30s). Sobrevivam a 4 ondas e ao Chefe para ganhar coroas, diamantes, XP e Pedras Rúnicas — quem cair assiste sem perder nenhum item!</p></details>
+        <details><summary>Relíquias Únicas 1-de-1 (/reliquias — Artefatos Lendários do Servidor)</summary><p>Existem apenas <strong>4 Relíquias Lendárias únicas em todo o servidor</strong>: <strong>🌑 Coroa do Eclipse</strong> (imunidade solar + Visão Noturna + +15% dano noturno), <strong>🩸 Cálice de Sangue Eterno</strong> (roubo de vida + Regeneração + -50% gasto de sangue), <strong>🌊 Orbe das Marés</strong> (Conduto + Golfinho + +20% dano na água/chuva) e <strong>🔨 Martelo Primordial</strong> (Pressa II + Resistência + +12% dano melee).</p><p>Use <code>/reliquias</code> para ver quem está com cada uma e sua região aproximada. Relíquias livres são conquistadas derrotando <strong>Chefes Mundiais</strong> e podem trocar de mãos em PvP!</p></details>
+        <details><summary>Profissões Pessoais &amp; Qualidade de Forja (/profissoes)</summary><p>Independente da sua Classe, suba 4 profissões (Nv. 1–20) jogando normalmente: <strong>⚒ Ferreiro</strong> (forja armas/armaduras <em>Refinadas +5%</em>, <em>Obra-Prima +10%</em> e <em>Lendárias +15%</em>!), <strong>🎣 Pescador</strong> (Baús Submersos com coroas, diamantes e Runas), <strong>⚗ Alquimista &amp; Cozinheiro</strong> (chance de item bônus extra) e <strong>🌾 Mestre Fazendeiro</strong> (colheita extra).</p></details>
+        <details><summary>Rotas Comerciais entre Reinos (/rotas — com Emboscada!)</summary><p>Reinos não inimigos podem abrir uma <strong>Rota Comercial</strong> (<code>/rotas propor &lt;reino&gt;</code> → <code>/rotas aceitar</code>). A cada 15 min uma Caravana física brilhante viaja entre os reinos gerando <strong>+120 coroas e ouro/esmeraldas</strong> para ambos — mas reinos <strong>em guerra</strong> recebem alerta e podem emboscar a carga!</p></details>
+        <details><summary>Bestiário do Aventureiro (/bestiario — +5% Dano &amp; Pontos Extras em /talentos)</summary><p>Derrote criaturas clássicas e Chefes Mundiais para completar maestrias no <code>/bestiario</code>: cada maestria dá <strong>+5% de dano permanente</strong> contra aquele monstro + coroas, e a cada <strong>5 maestrias completas</strong> você ganha <strong>+1 Ponto Bônus permanente na Árvore de Habilidades (/talentos)</strong>!</p></details>
+        <details><summary>Feira Itinerante (/feira), Horda (/eventos) &amp; Festival da Vila (/festival)</summary><p><strong>🎪 Feira Itinerante:</strong> Mercador Viajante aparece no Spawn por 20 min vendendo itens raros e Pedras Rúnicas. <strong>🔥 Invasão de Horda:</strong> defesa cooperativa premiando todos os defensores. <strong>🎆 Festival do Reino:</strong> o soberano usa <code>/festival</code> (150 coroas) para 15 min de festa com fogos, Velocidade + Pressa + Regeneração para visitantes e <strong>+25% de felicidade</strong>!</p></details>
+        <details><summary>Casamento com Benefícios Reais (/casar tp &amp; /casar alianca)</summary><p>Casais podem forjar sua <strong>💍 Aliança de Casamento</strong> (<code>/casar alianca</code>), teleportar até o cônjuge (<code>/casar tp</code>, fora de combate) e, quando exploram ou lutam próximos (até 24 blocos), recebem <strong>+10% XP de aventura</strong> e <strong>Regeneração automática</strong> ao ficarem feridos!</p></details>
+        <details><summary>Estações do Ano (/estacao — Primavera, Verão, Outono e Inverno)</summary><p>Um ciclo automático muda o mundo a cada <strong>4 dias de jogo</strong> (mostrado no painel lateral e em <code>/estacao</code>):</p><p><strong>🌸 Primavera:</strong> plantações crescem 2× mais rápido e grama/colheitas têm chance de soltar sementes raras.</p><p><strong>☀ Verão:</strong> sol mais forte (valoriza Obelisco do Eclipse e Runa do Escudo Solar) e o Mercador da Vila paga <strong>+20%</strong> em vendas!</p><p><strong>🍂 Outono:</strong> <strong>colheita dobrada (2× drops)</strong> em plantações maduras — época ideal para abastecer o Baú de Estoque antes do frio.</p><p><strong>❄ Inverno:</strong> noites mais longas (ótimo para Vampiros, Licantropos e Elfos Sombrios), plantações 50% mais lentas e a vila consome comida extra por dia (sem estoque de comida, a felicidade cai).</p></details>
+        <details><summary>Postos Avançados &amp; Minas Ricas (/posto — Territórios Neutros Disputáveis)</summary><p>4 pontos neutros com <strong>Bandeira de Domínio</strong> (<em>Mina de Oricalco</em>, <em>Ruína Estelar</em>, <em>Porto Antigo</em> e <em>Forja Ancestral</em>) podem ser conquistados por qualquer reino.</p><p>Fique a até <strong>12 blocos</strong> da bandeira por <strong>60 segundos</strong> sem rivais na área para capturar! Enquanto controlar, o posto gera <strong>coroas no tesouro</strong> e <strong>minérios/itens raros (inclusive Pedras Rúnicas)</strong> direto para o seu Baú de Estoque a cada 10 minutos.</p></details>
+        <details><summary>Monumentos da Vila (/monumentos ou /reino monumentos — Buffs Reais)</summary><p>Construa grandes estruturas dentro do seu território para ativar bônus permanentes detectados automaticamente:</p><p><strong>⚔ Quartel:</strong> +2 Guardas da Vila extras, +30% dano e espadas de diamante (2 Rebolos/Suportes de Armadura + 4 Grades/Correntes + 1 Alvo/Sino).</p><p><strong>📚 Grande Biblioteca:</strong> +20% XP de aventura e +25% XP vanilla (15 Estantes + 1 Mesa de Encantamento + 1 Atril).</p><p><strong>⚖ Grande Mercado:</strong> Mercador da Vila paga +15% a mais e traz <strong>5 Ofertas do Dia</strong> (2 Barris/Baús + 1 Sino + 4 Lanternas + 6 Lãs/Tapetes).</p><p><strong>✦ Santuário Sagrado:</strong> Regeneração I dentro do território e proteção extra contra raids (1 Sinalizador/Obsidiana Chorona/Bloco de Ouro + 4 Velas/Lanternas + 8 Quartzo/Prismarinho/Ardósia).</p></details>
+        <details><summary>Chefes Mundiais &amp; Troféus 3D de Sala do Trono (/chefe)</summary><p>3 Chefes Mundiais épicos — <strong>🦇 Lorde Vampiro Ancestral</strong>, <strong>🔱 Leviatã Atlante</strong> e <strong>🔥 Colosso da Forja</strong> — surgem em eventos globais anunciados no chat OU podem ser invocados num <strong>Altar de Invocação</strong> (1 Obsidiana Chorona cercada por 4 Blocos de Ouro em cruz + clique direito com 1 Estrela do Nether).</p><p>Todos que ajudam ganham coroas e XP, e o chefe dropa diamantes, netherite, uma <strong>Pedra Rúnica</strong> e um <strong>🏆 Troféu 3D de Chefe</strong>: use-o para evoluir sua arma ao Estágio 4 (<code>/arma melhorar</code>) OU clique direito num bloco da sua Sala do Trono para exibi-lo girando em 3D!</p></details>
+        <details><summary>Runas Próprias do REINOS (/runas — Forja na Bigorna)</summary><p>6 Pedras Rúnicas raras (obtidas em Chefes Mundiais, Postos Avançados e mineração profunda em Deepslate abaixo de Y=0) podem ser combinadas com equipamentos compatíveis em qualquer <strong>Bigorna</strong> por 8 níveis de XP (até 2 runas por item):</p><p><strong>🩸 Vampirismo</strong> (armas: cura ao bater) · <strong>🌾 Colheita</strong> (enxadas: colhe e replanta 3×3) · <strong>🐾 Passos Silenciosos</strong> (botas: -35% queda) · <strong>☀ Escudo Solar</strong> (elmos: protege raças noturnas do sol) · <strong>🧲 Ímã</strong> (peitorais/picaretas: puxa drops em 6 blocos) · <strong>⚡ Trovão</strong> (armas/arcos: 18% de raio extra).</p></details>
+        <details><summary>Contratos Semanais (/contrato) &amp; Torneio de Duelos (/torneio)</summary><p><strong>📜 Contrato Semanal:</strong> desafio global rotativo entre todos os reinos (Caçada, Colheita, Duelos ou Mineração). O reino líder ao fim da semana ganha <strong>+1.500 coroas no tesouro</strong> e a estrela <strong>★ Reino Campeão</strong>!</p><p><strong>⚔ Torneio de Duelos:</strong> use <code>/torneio abrir</code> para abrir 60s de inscrições (<code>/torneio entrar</code>) numa chave mata-mata automática no Spawn — <strong>ninguém morre nem perde itens</strong>, valendo prêmio em coroas e pontos no Contrato Semanal!</p></details>
+        <details><summary>Árvore de Habilidades Completa (/talentos — 4 Ramos, 212 Nós e Keystones)</summary><p>Abra <code>/talentos</code> (ou <code>/talentos raca|classe|combate|imperio</code>) para montar sua <strong>build exclusiva</strong> num menu visual de 54 slots dividido em 4 ramos:</p><p><strong>1. Ramo da Raça (5 nós exclusivos por raça, todas as 20 raças):</strong> 2 raízes passivas, 1 nó intermediário e <strong>2 Keystones mutuamente exclusivas</strong> que ampliam a fantasia da sua espécie (ex.: Vampiro escolhe entre <em>Asas da Noite</em> para voar gastando bem menos sangue ou <em>Sede Ancestral</em> para roubo de vida; Tritão entre <em>Fúria da Maré</em> ou <em>Muralha Abissal</em>; Fada entre <em>Brisa Etérea</em> ou <em>Pó Estelar</em>; Anão entre <em>Coração da Montanha</em> ou <em>Fúria da Forja</em>).</p><p><strong>2. Ramo da Classe (6 nós exclusivos por classe, todas as 16 classes):</strong> caminhos distintos por papel + <strong>2 Keystones finais</strong> que transformam seu estilo de jogo (ex.: Guerreiro Tanque vs Duelista, Mago Arcano vs Cronomante, Necromante Lich vs Ceifador, Assassino Sombra vs Veneno).</p><p><strong>3. Ramo de Combate (9 nós universais):</strong> 3 trilhas (Ofensiva, Defensiva e Mobilidade/Furtividade) + 3 Keystones finais (<em>Carrasco</em>, <em>Fortaleza Viva</em> e <em>Passo Fantasma</em>).</p><p><strong>4. Ramo de Império &amp; Sobrevivência (7 nós universais):</strong> mineração turbo, chance de minério extra, alcance de construção, XP bônus e coroas por abates + 2 Keystones (<em>Lorde Construtor</em> e <em>Lenda Viva</em>).</p><p><strong>Pontos e Build:</strong> você ganha <code>1 + Nível Pessoal</code> pontos (2 pontos no Nível 1 até 21 pontos no Nível 20), obrigando escolhas reais e criando builds bem diferentes entre jogadores. Fora de combate, clique no botão de <strong>Redistribuir (Rebolo)</strong> para testar novas builds grátis! Os talentos clássicos de recarga/alcance/duração continuam acessíveis pelo botão <em>Talentos Clássicos</em> dentro da tela.</p></details>
+        <details><summary>Obelisco do Eclipse: Noite ou Chuva só na sua área (proteção contra o sol)</summary><p>Fabrique o <strong>Obelisco do Eclipse</strong> na bancada de trabalho (4 Obsidianas nos cantos + 4 Fragmentos de Ametista nos lados + 1 Relógio no centro) e coloque no chão.</p><p>Clique direito no Obelisco para alternar entre <strong>Noite Local (Eclipse)</strong>, <strong>Chuva Local (Nuvem)</strong> ou <strong>Noite + Chuva Local</strong> dentro do raio (padrão 36 blocos; ajuste com <code>/reino eclipse raio &lt;10-64&gt;</code>).</p><p>Dentro da área, jogadores (Vampiros, Mortos-vivos, Múmias e Elfos Sombrios), cidadãos e até criaturas noturnas <strong>não queimam no sol</strong> — e o resto do servidor continua no horário e clima normais!</p></details>
+        <details><summary>Vampiros: alimentação e forma de morcego</summary><p>A reserva cai enquanto você joga. Agache ao causar dano corpo a corpo a uma criatura viva para beber sangue. Com frasco ou balde na mão secundária, o sangue vai para o recipiente.</p><p>Mortos-vivos, construtos e criaturas invocadas não fornecem sangue. Cada vítima tem reserva limitada e se recupera em 30 minutos. Dano negado pelas regras de PvP não dá sangue.</p><p>O frasco leva 25 e o balde leva 100. Beba olhando para o ar; cada gole repõe até 25. Agache com balde de sangue na mão e frasco vazio na secundária, e clique para separar um frasco.</p><p>Use <code>/poder morcego</code> ou <strong>pulo duplo (Espaço 2×)</strong> para voar — funciona inclusive em combate, com velocidade aprimorada, podendo atacar e colocar blocos. A vida máxima fica reduzida a <strong>4 corações</strong> enquanto transformado. O consumo de voo foi suavizado (<strong>0,20/s à noite</strong> e <strong>0,35/s de dia</strong>; sob um Obelisco do Eclipse conta como noite!). <strong>O sol continua queimando sem proteção</strong> fora de um Obelisco.</p></details>
+        <details><summary>Construir um rio de sangue</summary><p>Um balde cheio coloca uma fonte ao clicar num bloco. É água de verdade, com correnteza e física vanilla, coberta por textura vermelha animada apenas nas células identificadas como sangue.</p><p>A água comum permanece intacta. Recolha apenas as fontes; frascos retiram até 25 e o balde recolhe o restante. Correntezas não geram sangue infinito.</p><p>Limites padrão: 256 células por dono e 2.048 no servidor. Não atravessa territórios de terceiros nem transforma um oceano inteiro. A névoa e os efeitos submersos continuam os do cliente vanilla.</p></details>
+        <details><summary>Camuflagem e armadilhas</summary><p>Fabrique a <strong>Lente de Camuflagem</strong>. Segure o bloco de aparência na mão secundária e clique no bloco a esconder dentro do seu reino. O bloco real, seu inventário (ex.: itens do baú) e seus dados continuam intactos; a colisão também continua a original.</p><p><strong>Armadilha de Laço</strong> prende por 2 segundos; <strong>Armadilha de Estacas</strong> causa 4 de dano; <strong>Selo de Alarme</strong> avisa membros online. Instale num piso sólido do seu reino (recarga de 10 segundos por armadilha).</p><p>Moradores e aliados não são alvos. Jogadores neutros continuam protegidos pelas regras de guerra. <code>/reino defesas</code> mostra os pontos só para você; <code>/reino defesas remover</code> e <code>/reino camuflagem remover</code> removem o componente mirado sem quebrar o bloco.</p></details>
+        <details><summary>Cidadãos, habitats e invocações</summary><p>Raças que queimam no sol (Vampiros e Mortos-vivos) procuram abrigo de dia; Elfos Sombrios sofrem ofuscamento. Tritões navegam e trabalham submersos (marque o cultivo com <code>/reino cultivo</code>).</p><p>Moradores usam casas reais, constroem hortas e currais próprios e trocam itens (escambo) renovados ao amanhecer do Minecraft. Construções, objetivos e obra dos cidadãos substituem a espera por dias reais.</p><p>Invocados de classes e armas têm modelos e texturas próprios, nome do dono, duração limitada e nenhum drop/experiência. Mantêm o mob real como IA e hitbox; as regras de aliados continuam valendo.</p></details>
+      </div>
+      <h3 class="catalogo-subtitulo">Cultivos</h3><div id="cultivos-grid" class="catalogo-grid"></div>
+      <h3 class="catalogo-subtitulo">Criaturas e seus materiais</h3><p class="sec-sub">Abra uma criatura para consultar os biomas, horários e possíveis drops do catálogo.</p><div id="criaturas-grid" class="criaturas-grid"></div>
+      <h3 class="catalogo-subtitulo">Biomas próprios</h3><div id="biomas-grid" class="catalogo-grid"></div>
+    </section>
+    <dialog id="catalogo-detalhe" class="catalogo-detalhe" aria-labelledby="catalogo-detalhe-titulo"><button type="button" class="catalogo-fechar" data-fechar>Fechar</button><div class="catalogo-detalhe-corpo"></div></dialog>
 
     <!-- UTILIDADES SURVIVAL -->
     <section id="utilidades" class="reveal">
@@ -274,10 +353,12 @@
   <div class="toast" id="toast">Copiado!</div>
 
   <footer>
-    <strong>REINOS v0.5.0</strong> · Minecraft Java 26.3 (Paper) · Wiki Oficial com Glassmorphism &amp; Dados Sincronizados do Plugin
+    <strong>REINOS v0.5.0</strong> · Minecraft Java 26.3 (Paper) · Guia do servidor e catálogo de receitas
   </footer>
 
   <script src="data-races.js"></script>
+  <script src="data-conteudo.js"></script>
+  <script src="compendio.js"></script>
   <script src="wiki.js"></script>
 </body>
 </html>

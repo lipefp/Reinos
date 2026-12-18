@@ -100,3 +100,16 @@ poligonal. As outras raças permanecem na v3; saves construídos não migram. Pa
 vistas técnicas dos cinco estágios, use `scripts/renderizar-plantas.py --humanos-v4`
 após a compilação. A adaptação ao terreno e a inspeção real no Minecraft continuam
 pendentes; não interpretar essas vistas como capturas do jogo.
+
+## Progressão, cidadãos e cultivos — frente de desenvolvimento
+
+A evolução do reino passa a exigir construções, objetivo da etapa, população/lealdade,
+materiais e trabalho presencial dos cidadãos, sem bloqueio por dias reais. O pedido,
+o pagamento e o progresso ficam salvos. `/reino requisitos` e `/reino obras` mostram
+as condições; repetir `/reino evoluir` não acelera o trabalho.
+
+As trocas têm uma cota por jogador e cidadão a cada dia do Minecraft, renovada ao
+amanhecer. Vampiros procuram abrigo e queimam se expostos; Tritões recebem navegação
+submersa e colhem algas em cultivo marcado com `/reino cultivo`. O pack Mundo corrige
+as chaves dos displays e o atlas das plantações sem substituir a arte existente.
+Detalhes e limites de validação: [CULTIVOS-CIDADAOS-PROGRESSAO.md](docs/CULTIVOS-CIDADAOS-PROGRESSAO.md).

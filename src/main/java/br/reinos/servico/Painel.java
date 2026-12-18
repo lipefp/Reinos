@@ -110,13 +110,19 @@ public final class Painel implements Listener {
             l.add(Component.text("Sem reino", NamedTextColor.GRAY));
             l.add(Component.text("/reino fundar <nome>", NamedTextColor.DARK_GRAY));
         } else {
-            l.add(Component.text(r.nome, NamedTextColor.GOLD));
+            String estrela = (p.contratos != null && p.contratos.ehCampeaoSemanal(r)) ? "★ " : "";
+            l.add(Component.text(estrela + r.nome, NamedTextColor.GOLD));
             l.add(par("Nível ", r.nivel + " · " + Regras.nomeNivel(r.nivel)));
             l.add(par("Tesouro ", formatar(r.tesouro) + " coroas"));
             l.add(par("Cidadãos ", r.cidadaos() + " · lealdade " + r.lealdade + "%"));
         }
         if (j != null) l.add(par("Suas coroas ", formatar(j.coroas)));
-        l.add(Component.text(" "));
+        if (p.estacoes != null) {
+            var es = p.estacoes.atual();
+            l.add(Component.text(es.icone + " " + es.nome + " (Dia " + p.estacoes.diaNaEstacao() + "/" + p.estacoes.diasPorEstacao() + ")", es.cor));
+        } else {
+            l.add(Component.text(" "));
+        }
         l.add(Component.text("Você está em", NamedTextColor.GRAY));
         l.add(aqui(pl.getLocation(), r));
         return l;

@@ -1,0 +1,329 @@
+{
+  "SKELETON": [
+    {
+      "modelo": "invocados/skeleton/cabeca",
+      "centro": [
+        0,
+        1.75,
+        0
+      ],
+      "papel": "cabeca"
+    },
+    {
+      "modelo": "invocados/skeleton/corpo",
+      "centro": [
+        0,
+        1.125,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/skeleton/braco_e",
+      "centro": [
+        -0.375,
+        1.125,
+        0
+      ],
+      "papel": "braco_e"
+    },
+    {
+      "modelo": "invocados/skeleton/braco_d",
+      "centro": [
+        0.375,
+        1.125,
+        0
+      ],
+      "papel": "braco_d"
+    },
+    {
+      "modelo": "invocados/skeleton/perna_e",
+      "centro": [
+        -0.125,
+        0.375,
+        0
+      ],
+      "papel": "perna_e"
+    },
+    {
+      "modelo": "invocados/skeleton/perna_d",
+      "centro": [
+        0.125,
+        0.375,
+        0
+      ],
+      "papel": "perna_d"
+    }
+  ],
+  "ZOMBIE": [
+    {
+      "modelo": "invocados/zombie/cabeca",
+      "centro": [
+        0,
+        1.75,
+        0
+      ],
+      "papel": "cabeca"
+    },
+    {
+      "modelo": "invocados/zombie/corpo",
+      "centro": [
+        0,
+        1.125,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/zombie/braco_e",
+      "centro": [
+        -0.375,
+        1.125,
+        0
+      ],
+      "papel": "braco_e"
+    },
+    {
+      "modelo": "invocados/zombie/braco_d",
+      "centro": [
+        0.375,
+        1.125,
+        0
+      ],
+      "papel": "braco_d"
+    },
+    {
+      "modelo": "invocados/zombie/perna_e",
+      "centro": [
+        -0.125,
+        0.375,
+        0
+      ],
+      "papel": "perna_e"
+    },
+    {
+      "modelo": "invocados/zombie/perna_d",
+      "centro": [
+        0.125,
+        0.375,
+        0
+      ],
+      "papel": "perna_d"
+    }
+  ],
+  "WOLF": [
+    {
+      "modelo": "invocados/wolf/corpo",
+      "centro": [
+        0,
+        0.55,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/wolf/cabeca",
+      "centro": [
+        0,
+        0.8,
+        0.55
+      ],
+      "papel": "cabeca"
+    },
+    {
+      "modelo": "invocados/wolf/focinho",
+      "centro": [
+        0,
+        0.7,
+        0.85
+      ],
+      "papel": "focinho"
+    },
+    {
+      "modelo": "invocados/wolf/cauda",
+      "centro": [
+        0,
+        0.8,
+        -0.6
+      ],
+      "papel": "cauda"
+    },
+    {
+      "modelo": "invocados/wolf/perna_e0",
+      "centro": [
+        -0.18,
+        0.2,
+        -0.3
+      ],
+      "papel": "perna_e0"
+    },
+    {
+      "modelo": "invocados/wolf/perna_d0",
+      "centro": [
+        0.18,
+        0.2,
+        -0.3
+      ],
+      "papel": "perna_d0"
+    },
+    {
+      "modelo": "invocados/wolf/perna_e1",
+      "centro": [
+        -0.18,
+        0.2,
+        0.3
+      ],
+      "papel": "perna_e1"
+    },
+    {
+      "modelo": "invocados/wolf/perna_d1",
+      "centro": [
+        0.18,
+        0.2,
+        0.3
+      ],
+      "papel": "perna_d1"
+    }
+  ],
+  "BEE": [
+    {
+      "modelo": "invocados/bee/corpo",
+      "centro": [
+        0,
+        0.3,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/bee/asa_e",
+      "centro": [
+        -0.4,
+        0.6,
+        0
+      ],
+      "papel": "asa_e"
+    },
+    {
+      "modelo": "invocados/bee/asa_d",
+      "centro": [
+        0.4,
+        0.6,
+        0
+      ],
+      "papel": "asa_d"
+    }
+  ],
+  "SNOW_GOLEM": [
+    {
+      "modelo": "invocados/snow_golem/corpo",
+      "centro": [
+        0,
+        0.35,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/snow_golem/torre",
+      "centro": [
+        0,
+        0.9,
+        0
+      ],
+      "papel": "torre"
+    },
+    {
+      "modelo": "invocados/snow_golem/cabeca",
+      "centro": [
+        0,
+        1.4,
+        0
+      ],
+      "papel": "cabeca"
+    },
+    {
+      "modelo": "invocados/snow_golem/braco_e",
+      "centro": [
+        -0.5,
+        0.9,
+        0
+      ],
+      "papel": "braco_e"
+    },
+    {
+      "modelo": "invocados/snow_golem/braco_d",
+      "centro": [
+        0.5,
+        0.9,
+        0
+      ],
+      "papel": "braco_d"
+    }
+  ],
+  "HORSE": [
+    {
+      "modelo": "invocados/horse/corpo",
+      "centro": [
+        0,
+        1.1,
+        0
+      ],
+      "papel": "corpo"
+    },
+    {
+      "modelo": "invocados/horse/cabeca",
+      "centro": [
+        0,
+        1.55,
+        0.8
+      ],
+      "papel": "cabeca"
+    },
+    {
+      "modelo": "invocados/horse/pescoco",
+      "centro": [
+        0,
+        1.3,
+        0.55
+      ],
+      "papel": "pescoco"
+    },
+    {
+      "modelo": "invocados/horse/perna_e0",
+      "centro": [
+        -0.25,
+        0.4,
+        -0.4
+      ],
+      "papel": "perna_e0"
+    },
+    {
+      "modelo": "invocados/horse/perna_d0",
+      "centro": [
+        0.25,
+        0.4,
+        -0.4
+      ],
+      "papel": "perna_d0"
+    },
+    {
+      "modelo": "invocados/horse/perna_e1",
+      "centro": [
+        -0.25,
+        0.4,
+        0.4
+      ],
+      "papel": "perna_e1"
+    },
+    {
+      "modelo": "invocados/horse/perna_d1",
+      "centro": [
+        0.25,
+        0.4,
+        0.4
+      ],
+      "papel": "perna_d1"
+    }
+  ]
+}

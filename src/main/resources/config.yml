@@ -44,6 +44,10 @@ cidadaos:
   exigir-casa: true
   # cidadãos trabalham de verdade (cortam árvores naturais, colhem, cavam a pedreira marcada, caçam excedente)
   trabalho-real: true
+  # cada cidadão com casa construída monta uma pequena horta e curral perto de sua casa (parte para ele, parte para a vila)
+  fazendas-proprias: true
+  # quantos guardas ("policiais" villagers armados da raça) patrulham a vila no nível 1 (sobe até 4 conforme o nível)
+  guardas-minimo: 2
   # cidadãos e reis aparecem com o corpo e a skin da raça (manequins), em vez de cara de aldeão
   corpo-da-raca: true
   # rotina dos moradores:
@@ -145,7 +149,7 @@ reinos:
   uma-raca-por-reino: true
   # expansão manual com /reino expandir <blocos> (custo em coroas por bloco de raio adicionado; 0 = grátis)
   expansao-custo-por-bloco: 10
-  raio-maximo: 200
+  raio-maximo: 250
 
 construcoes:
   # false = os jogadores constroem o próprio reino (os reinos NPC continuam com aldeia automática)
@@ -239,3 +243,17 @@ utilidades:
 # Economia inicial: coroas entregues automaticamente a todos os jogadores novos (e uma vez aos existentes)
 economia:
   coroas-iniciais: 300
+
+# Reserva cai somente durante jogo ativo, não offline. Voo acrescenta 0,20/s à noite e 0,35/s de dia.
+sangue:
+  reserva-minutos: 20
+  rio-maximo-por-dono: 256
+  rio-maximo-global: 2048
+# Armadilhas e camuflagens por reino; não atingem neutros/aliados fora das regras de guerra.
+defesas:
+  maximo-por-reino: 64
+  contra-monstros: true
+# Obelisco do Eclipse: dispositivo de noite/chuva local que protege criaturas e raças do sol na área.
+eclipse:
+  raio-padrao: 36
+  maximo-por-jogador: 4

@@ -1,5 +1,6 @@
 // ============================================================================
 // REINOS & REINOS Mundo — Classes, Reinos, Biomas, Bestiário, Receitas e Comandos
+// Atualização: comandos da main 9b700c5; progressão/territórios de jogadores da integração 5d67472.
 // ============================================================================
 
 window.REINOS_SERVER = {
@@ -137,14 +138,14 @@ window.REINOS_CLASSES = [
 
 window.REINOS_KINGDOM_LEVELS = [
   {
-    nivel: 1, nome: "Acampamento", raio: 16, cidadaos: 3, dias: 0,
+    nivel: 1, nome: "Acampamento", raio: 35, cidadaos: 3, dias: 0,
     estoque: [],
     construcoes: ["Fundar o reino entre 400 e 1.500 blocos do spawn (/reino fundar <nome>)"],
     missao: "Nenhuma — estágio inicial",
-    desbloqueios: ["Território protegido (raio 16)", "Profissões: Lenhador e Coletor", "Arma Racial Tier I (via Salão das Origens)"]
+    desbloqueios: ["Território de jogadores: raio 35 (70 blocos de diâmetro)", "Profissões: Lenhador e Coletor", "Arma Racial Tier I (via Salão das Origens)"]
   },
   {
-    nivel: 2, nome: "Vila", raio: 24, cidadaos: 6, dias: 3,
+    nivel: 2, nome: "Vila", raio: 45, cidadaos: 6, dias: 0,
     estoque: [{ item: "Comida", qtd: 64 }, { item: "Madeira", qtd: 128 }],
     construcoes: [
       "4 casas (cama com teto + porta a até 7 blocos)",
@@ -153,13 +154,13 @@ window.REINOS_KINGDOM_LEVELS = [
     ],
     missao: "Atender 3 pedidos dos cidadãos (/reino pedidos)",
     desbloqueios: [
-      "1ª Habilidade de Classe (ou Nível Pessoal 4)",
+      "Habilidades já disponíveis: potência +10%, duração +5%, recarga −5%",
       "Profissões: Fazendeiro, Caçador e Guarda",
       "Capuzes de proteção solar total (Compêndio)"
     ]
   },
   {
-    nivel: 3, nome: "Cidade", raio: 32, cidadaos: 12, dias: 5,
+    nivel: 3, nome: "Cidade", raio: 55, cidadaos: 12, dias: 0,
     estoque: [{ item: "Pedra", qtd: 256 }, { item: "Ferro", qtd: 32 }],
     construcoes: [
       "6 casas",
@@ -167,16 +168,16 @@ window.REINOS_KINGDOM_LEVELS = [
       "1 trono (bloco de ouro + estandarte próximo)",
       "20 pontos de luz"
     ],
-    missao: "Negociar com uma caravana NPC ou firmar acordo/aliança",
+    missao: "Negociar na etapa atual ou manter acordo/aliança",
     desbloqueios: [
-      "2ª Habilidade de Classe (ou Nível Pessoal 9)",
+      "Habilidades já disponíveis: potência +20%, duração +10%, recarga −10%",
       "Arma Racial Tier II (/arma melhorar: 1 netherite + 8 diamantes)",
       "Profissões: Minerador (/reino pedreira) e Ferreiro",
       "Casamento com Nobre NPC (/casar nobre) e Capitão da Guarda (+20% contrainformação)"
     ]
   },
   {
-    nivel: 4, nome: "Fortaleza", raio: 48, cidadaos: 20, dias: 7,
+    nivel: 4, nome: "Fortaleza", raio: 70, cidadaos: 20, dias: 0,
     estoque: [{ item: "Pedra", qtd: 512 }, { item: "Ferro", qtd: 64 }],
     construcoes: [
       "8 casas",
@@ -184,11 +185,11 @@ window.REINOS_KINGDOM_LEVELS = [
       "2 torres com 12+ blocos de altura",
       "1 portão na muralha"
     ],
-    missao: "Defender o reino: vencer 1 invasão (raid) ou derrotar 5 salteadores",
-    desbloqueios: ["Título: Senhor da Fortaleza", "Território expandido para raio 48", "Até 20 cidadãos produzindo"]
+    missao: "Defesa: 5 patrulhas dos guardas, vencer uma invasão nesta etapa ou derrotar 5 salteadores",
+    desbloqueios: ["Título: Senhor da Fortaleza", "Território de jogadores expandido para raio 70", "Até 20 cidadãos produzindo"]
   },
   {
-    nivel: 5, nome: "Reino", raio: 64, cidadaos: 30, dias: 10,
+    nivel: 5, nome: "Reino", raio: 85, cidadaos: 30, dias: 0,
     estoque: [{ item: "Ouro", qtd: 32 }, { item: "Diamante", qtd: 4 }],
     construcoes: [
       "10 casas",
@@ -198,13 +199,13 @@ window.REINOS_KINGDOM_LEVELS = [
     ],
     missao: "Ter 2 aliados ao mesmo tempo OU escoltar 3 caravanas",
     desbloqueios: [
-      "3ª Habilidade de Classe (ou Nível Pessoal 15)",
+      "Habilidades já disponíveis: potência +40%, duração +20%, recarga −20%",
       "Arma Racial Tier III (/arma melhorar: 2 netherites + 1 troféu de chefe)",
       "Título: Grande Monarca"
     ]
   },
   {
-    nivel: 6, nome: "Império (6+)", raio: 80, cidadaos: 35, dias: 14,
+    nivel: 6, nome: "Império (6+)", raio: 100, cidadaos: 35, dias: 0,
     estoque: [{ item: "Ouro", qtd: 64 }, { item: "Diamante", qtd: 8 }, { item: "Esmeralda", qtd: 16 }],
     construcoes: [
       "12+ casas (10 + 2 × (nv − 5))",
@@ -212,7 +213,7 @@ window.REINOS_KINGDOM_LEVELS = [
       "5+ torres (4 + (nv − 5))"
     ],
     missao: "Ter 2 aliados ao mesmo tempo",
-    desbloqueios: ["Raio +16 blocos por nível acima de 5", "+5 cidadãos por nível acima de 5", "Evolução contínua: Império I, II, III..."]
+    desbloqueios: ["Raio de jogadores +15 blocos por nível acima de 5", "+5 cidadãos por nível acima de 5", "Evolução contínua: Império I, II, III..."]
   }
 ];
 
@@ -346,7 +347,7 @@ window.REINOS_COMMANDS = [
   { cat: "Origem & Classe", cmd: "/origem", desc: "Abre o Salão das Origens (raça, aparência e classe)." },
   { cat: "Origem & Classe", cmd: "/origem classe", desc: "Troca sua classe jogável (recarga de 3 dias reais; mantém talentos salvos)." },
   { cat: "Origem & Classe", cmd: "/origem skin propria", desc: "Alterna para a sua skin pessoal (/origem skin raca volta para a da raça)." },
-  { cat: "Origem & Classe", cmd: "/habilidades", desc: "Exibe as 3 habilidades da sua classe, atalhos e requisitos de liberação." },
+  { cat: "Origem & Classe", cmd: "/habilidades", desc: "Exibe as 3 habilidades da classe e seus atalhos. Na progressão da integração, já estão disponíveis desde o início." },
   { cat: "Origem & Classe", cmd: "/poder", desc: "Ativa seu poder racial (ou agachar + clique esquerdo no ar). /poder info consulta; Vampiro usa /poder morcego." },
   { cat: "Origem & Classe", cmd: "/arma", desc: "Mostra os 3 tiers da arma racial. Use /arma melhorar (segurando) ou /arma recuperar." },
   { cat: "Origem & Classe", cmd: "/nivel", desc: "Mostra nível pessoal (1–20), XP acumulada, XP descansada e pontos de talento." },
@@ -357,16 +358,17 @@ window.REINOS_COMMANDS = [
   { cat: "Reino & Obras", cmd: "/reino fundar <nome>", desc: "Funda seu reino no local atual (entre 400 e 1.500 blocos do spawn; 1 reino por raça)." },
   { cat: "Reino & Obras", cmd: "/reino info", desc: "Painel completo de estoque, produção, cidadãos, tesouro e lealdade." },
   { cat: "Reino & Obras", cmd: "/reino requisitos", desc: "Examina automaticamente suas construções, estoque e missão para evoluir." },
-  { cat: "Reino & Obras", cmd: "/reino evoluir", desc: "Sobe o reino para o próximo estágio (Acampamento → Vila → Cidade → Fortaleza → Reino → Império)." },
+  { cat: "Reino & Obras", cmd: "/reino evoluir", desc: "Solicita a ampliação: construções, objetivo da etapa, população/lealdade, materiais e obra dos cidadãos. Sem dias fixos de espera." },
   { cat: "Reino & Obras", cmd: "/reino obra <estradas|luzes|palicada|fazenda|parar>", desc: "Aciona os trabalhadores para construir infraestrutura sem quebrar blocos dos jogadores." },
   { cat: "Reino & Obras", cmd: "/reino molde <canto1|canto2|salvar|construir|lista>", desc: "Salva uma construção sua (até 21×32×21) para trabalhadores replicarem." },
   { cat: "Reino & Obras", cmd: "/reino ajudantes <bau|ligar|desligar>", desc: "Trabalhadores entregam 32 tábuas e 32 pedregulhos/min no baú + Pressa I no território." },
+  { cat: "Reino & Obras", cmd: "/reino cultivo", desc: "Marca cultivo marinho de algas 9×9 para fazendeiros e coletores Tritões." },
   { cat: "Reino & Obras", cmd: "/reino pedreira", desc: "Marca a área 7×7×12 onde os Mineradores (nível 3+) podem escavar." },
   { cat: "Reino & Obras", cmd: "/reino casa", desc: "Teleporta para o centro do seu reino após 5 s parado (recarga 5 min)." },
   { cat: "Reino & Obras", cmd: "/reino painel", desc: "Liga ou desliga o placar lateral na tela." },
   { cat: "Reino & Obras", cmd: "/reino ranking [nivel|populacao|riqueza]", desc: "Exibe o ranking geral dos reinos do servidor." },
   { cat: "Reino & Obras", cmd: "/reino convidar <jogador>", desc: "Convida alguém para o reino (/reino entrar <reino> confirmar muda a raça para a do reino)." },
-  { cat: "Reino & Obras", cmd: "/reino pedidos", desc: "Lista os pedidos diários dos cidadãos (até 3/dia, dão coroas e lealdade)." },
+  { cat: "Reino & Obras", cmd: "/reino pedidos", desc: "Lista os pedidos diários dos cidadãos (até 3 por dia do jogo, dão coroas e lealdade)." },
   { cat: "Reino & Obras", cmd: "/reino festa", desc: "Promove uma festa para elevar a lealdade do povo." },
   { cat: "Reino & Obras", cmd: "/reino impostos <0,5 a 2,0>", desc: "Ajusta a taxa de impostos do reino (impacta receita e humor do povo)." },
   { cat: "Reino & Obras", cmd: "/reino cronica [reino]", desc: "Gera o livro escrito com toda a história registrada do reino." },
@@ -386,6 +388,7 @@ window.REINOS_COMMANDS = [
   { cat: "Economia & Social", cmd: "/perfil [jogador|top <pvp|monstros|tempo|vendas>]", desc: "Estatísticas pessoais e rankings do servidor." },
   { cat: "Economia & Social", cmd: "/carta <jogador> <mensagem>", desc: "Envia correio mesmo se o jogador estiver offline (/cartas lê)." },
   { cat: "Economia & Social", cmd: "/rc [mensagem] · /ac [mensagem]", desc: "Chat exclusivo do reino (/rc) ou com reinos aliados (/ac)." },
+  { cat: "Economia & Social", cmd: "/cartas [limpar]", desc: "Lê as cartas recebidas ou limpa sua caixa de entrada. Referência confirmada na main." },
   // REINOS Mundo
   { cat: "REINOS Mundo", cmd: "/spawn", desc: "Volta para a praça protegida do spawn após 5 s parado." },
   { cat: "REINOS Mundo", cmd: "/mundo guia", desc: "Resumo rápido no chat de biomas, criaturas, montarias, magia, plantas e Rei Lich." },

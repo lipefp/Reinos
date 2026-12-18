@@ -78,6 +78,7 @@ public final class ReinosPlugin
     public Trabalho trabalho;
     public Salao salao;
     public br.reinos.servico.Aventura aventura;
+    public br.reinos.servico.ArvoreService arvore;
     public br.reinos.servico.Poderes poderes;
     public br.reinos.servico.Combate combate;
     public br.reinos.servico.Duelos duelos;
@@ -86,10 +87,40 @@ public final class ReinosPlugin
     public br.reinos.servico.PassivasArmas passivasArmas;
     public br.reinos.servico.TritaoBlocos tritaoBlocos;
     public br.reinos.servico.FormaMorcego morcego;
+    public br.reinos.servico.ItensSistemas itensSistemas;
+    public br.reinos.servico.Sangue sangue;
+    public br.reinos.servico.RiosSangue riosSangue;
+    public br.reinos.servico.Defesas defesas;
+    public br.reinos.servico.Invocacoes invocacoes;
     public br.reinos.servico.VooFada vooFada;
 
     public br.reinos.servico.Eventos eventos;
     public br.reinos.servico.Rotina rotina;
+    public br.reinos.servico.MercadorVila mercadorVila;
+    public br.reinos.servico.FazendaCidadao fazendas;
+    public br.reinos.servico.ClimaLocal climaLocal;
+    public br.reinos.servico.DiplomaciaGui diplomaciaGui;
+    public br.reinos.servico.EstoqueBau estoqueBau;
+    public br.reinos.servico.GuardasVila guardas;
+    public br.reinos.servico.Estacoes estacoes;
+    public br.reinos.servico.PostosAvancados postos;
+    public br.reinos.servico.Monumentos monumentos;
+    public br.reinos.servico.ChefesMundiais chefes;
+    public br.reinos.servico.Runas runas;
+    public br.reinos.servico.ContratosTorneio contratos;
+    public br.reinos.servico.Masmorras masmorras;
+    public br.reinos.servico.Reliquias reliquias;
+    public br.reinos.servico.MaestriaForja maestriaForja;
+    public br.reinos.servico.RotasComerciais rotasComerciais;
+    public br.reinos.servico.Bestiario bestiario;
+    public br.reinos.servico.EventosMundo eventosMundo;
+    public br.reinos.servico.CasamentoBuffs casamentoBuffs;
+    public br.reinos.servico.Pets pets;
+    public br.reinos.servico.CacaTesouro cacaTesouro;
+    public br.reinos.servico.LojaBau lojaBau;
+    public br.reinos.servico.Senado senado;
+    public br.reinos.servico.Cerco cerco;
+    public br.reinos.servico.TorneioPesca torneioPesca;
     public br.reinos.servico.Evolucao evolucao;
     public br.reinos.servico.Exposicao exposicao;
     public br.reinos.servico.PixQr pixQr;
@@ -100,6 +131,8 @@ public final class ReinosPlugin
     public void onEnable() {
         try {
             br.reinos.dados.Migracao.preparar(this.getDataFolder());
+            br.reinos.dados.Migracao.prepararCultivosCidadaos(this.getDataFolder());
+            br.reinos.dados.Migracao.prepararSangueDefesas(this.getDataFolder());
         } catch (java.io.IOException e) {
             throw new IllegalStateException("Backup da migração falhou; os dados não serão alterados.", e);
         }
@@ -145,7 +178,19 @@ public final class ReinosPlugin
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.RegrasPvp(this), this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.ProtecaoTerritorio(this), this);
         this.aventura = new br.reinos.servico.Aventura(this);
+        this.arvore = new br.reinos.servico.ArvoreService(this);
+        this.arvore.iniciar();
         this.poderes = new br.reinos.servico.Poderes(this);
+        this.itensSistemas = new br.reinos.servico.ItensSistemas(this);
+        this.sangue = new br.reinos.servico.Sangue(this);
+        this.riosSangue = new br.reinos.servico.RiosSangue(this);
+        this.defesas = new br.reinos.servico.Defesas(this);
+        this.invocacoes = new br.reinos.servico.Invocacoes(this);
+        for(org.bukkit.event.Listener listener:java.util.List.of(itensSistemas,sangue,riosSangue,defesas,invocacoes))Bukkit.getPluginManager().registerEvents(listener,this);
+        Bukkit.getScheduler().runTaskTimer(this,sangue::tique,20L,20L);
+        Bukkit.getScheduler().runTaskTimer(this,riosSangue::tique,5L,5L);
+        Bukkit.getScheduler().runTaskTimer(this,defesas::tique,10L,10L);
+        Bukkit.getScheduler().runTaskTimer(this,invocacoes::tique,2L,2L);
         this.morcego = new br.reinos.servico.FormaMorcego(this);
         Bukkit.getPluginManager().registerEvents(this.morcego, this);
         Bukkit.getScheduler().runTaskTimer(this, this.morcego::tique, 2L, 2L);
@@ -195,6 +240,78 @@ public final class ReinosPlugin
 
         this.eventos = new br.reinos.servico.Eventos(this);
         this.eventos.iniciar();
+        this.mercadorVila = new br.reinos.servico.MercadorVila(this);
+        Bukkit.getPluginManager().registerEvents(this.mercadorVila, this);
+        this.fazendas = new br.reinos.servico.FazendaCidadao(this);
+        this.fazendas.iniciar();
+        this.climaLocal = new br.reinos.servico.ClimaLocal(this);
+        this.climaLocal.iniciar();
+        this.diplomaciaGui = new br.reinos.servico.DiplomaciaGui(this);
+        Bukkit.getPluginManager().registerEvents(this.diplomaciaGui, this);
+        this.estoqueBau = new br.reinos.servico.EstoqueBau(this);
+        this.estoqueBau.iniciar();
+        this.intrigas.estoqueBau = this.estoqueBau;
+        this.guardas = new br.reinos.servico.GuardasVila(this);
+        this.guardas.iniciar();
+        this.runas = new br.reinos.servico.Runas(this);
+        this.runas.iniciar();
+        this.monumentos = new br.reinos.servico.Monumentos(this);
+        this.monumentos.iniciar();
+        this.estacoes = new br.reinos.servico.Estacoes(this);
+        this.estacoes.iniciar();
+        this.postos = new br.reinos.servico.PostosAvancados(this);
+        this.postos.iniciar();
+        this.chefes = new br.reinos.servico.ChefesMundiais(this);
+        this.chefes.iniciar();
+        this.contratos = new br.reinos.servico.ContratosTorneio(this);
+        this.contratos.iniciar();
+        this.masmorras = new br.reinos.servico.Masmorras(this);
+        this.masmorras.iniciar();
+        this.reliquias = new br.reinos.servico.Reliquias(this);
+        this.reliquias.iniciar();
+        this.maestriaForja = new br.reinos.servico.MaestriaForja(this);
+        this.maestriaForja.iniciar();
+        this.rotasComerciais = new br.reinos.servico.RotasComerciais(this);
+        this.rotasComerciais.iniciar();
+        this.bestiario = new br.reinos.servico.Bestiario(this);
+        this.bestiario.iniciar();
+        this.eventosMundo = new br.reinos.servico.EventosMundo(this);
+        this.eventosMundo.iniciar();
+        this.casamentoBuffs = new br.reinos.servico.CasamentoBuffs(this);
+        this.casamentoBuffs.iniciar();
+        this.pets = new br.reinos.servico.Pets(this);
+        this.pets.iniciar();
+        this.cacaTesouro = new br.reinos.servico.CacaTesouro(this);
+        this.cacaTesouro.iniciar();
+        this.lojaBau = new br.reinos.servico.LojaBau(this);
+        this.lojaBau.iniciar();
+        this.senado = new br.reinos.servico.Senado(this);
+        this.senado.iniciar();
+        this.cerco = new br.reinos.servico.Cerco(this);
+        this.cerco.iniciar();
+        this.torneioPesca = new br.reinos.servico.TorneioPesca(this);
+        this.torneioPesca.iniciar();
+        if (this.getCommand("estacao") != null) { this.getCommand("estacao").setExecutor(this.estacoes); this.getCommand("estacao").setTabCompleter(this.estacoes); }
+        if (this.getCommand("posto") != null) { this.getCommand("posto").setExecutor(this.postos); this.getCommand("posto").setTabCompleter(this.postos); }
+        if (this.getCommand("monumentos") != null) { this.getCommand("monumentos").setExecutor(this.monumentos); }
+        if (this.getCommand("chefe") != null) { this.getCommand("chefe").setExecutor(this.chefes); this.getCommand("chefe").setTabCompleter(this.chefes); }
+        if (this.getCommand("runas") != null) { this.getCommand("runas").setExecutor(this.runas); this.getCommand("runas").setTabCompleter(this.runas); }
+        if (this.getCommand("contrato") != null) { this.getCommand("contrato").setExecutor(this.contratos); this.getCommand("contrato").setTabCompleter(this.contratos); }
+        if (this.getCommand("torneio") != null) { this.getCommand("torneio").setExecutor(this.contratos); this.getCommand("torneio").setTabCompleter(this.contratos); }
+        if (this.getCommand("masmorra") != null) { this.getCommand("masmorra").setExecutor(this.masmorras); this.getCommand("masmorra").setTabCompleter(this.masmorras); }
+        if (this.getCommand("reliquias") != null) { this.getCommand("reliquias").setExecutor(this.reliquias); this.getCommand("reliquias").setTabCompleter(this.reliquias); }
+        if (this.getCommand("profissoes") != null) { this.getCommand("profissoes").setExecutor(this.maestriaForja); }
+        if (this.getCommand("rotas") != null) { this.getCommand("rotas").setExecutor(this.rotasComerciais); this.getCommand("rotas").setTabCompleter(this.rotasComerciais); }
+        if (this.getCommand("bestiario") != null) { this.getCommand("bestiario").setExecutor(this.bestiario); }
+        if (this.getCommand("feira") != null) { this.getCommand("feira").setExecutor(this.eventosMundo); this.getCommand("feira").setTabCompleter(this.eventosMundo); }
+        if (this.getCommand("festival") != null) { this.getCommand("festival").setExecutor(this.eventosMundo); }
+        if (this.getCommand("eventos") != null) { this.getCommand("eventos").setExecutor(this.eventosMundo); this.getCommand("eventos").setTabCompleter(this.eventosMundo); }
+        if (this.getCommand("pet") != null) { this.getCommand("pet").setExecutor(this.pets); this.getCommand("pet").setTabCompleter(this.pets); }
+        if (this.getCommand("tesouro") != null) { this.getCommand("tesouro").setExecutor(this.cacaTesouro); this.getCommand("tesouro").setTabCompleter(this.cacaTesouro); }
+        if (this.getCommand("lojabau") != null) { this.getCommand("lojabau").setExecutor(this.lojaBau); this.getCommand("lojabau").setTabCompleter(this.lojaBau); }
+        if (this.getCommand("senado") != null) { this.getCommand("senado").setExecutor(this.senado); this.getCommand("senado").setTabCompleter(this.senado); }
+        if (this.getCommand("cerco") != null) { this.getCommand("cerco").setExecutor(this.cerco); this.getCommand("cerco").setTabCompleter(this.cerco); }
+        if (this.getCommand("pesca") != null) { this.getCommand("pesca").setExecutor(this.torneioPesca); this.getCommand("pesca").setTabCompleter(this.torneioPesca); }
         this.rotina = new br.reinos.servico.Rotina(this);
         this.rotina.iniciar();
         Bukkit.getPluginManager().registerEvents(this.salao, this);
@@ -259,6 +376,9 @@ public final class ReinosPlugin
 
     @Override
     public void onDisable() {
+        if(this.riosSangue!=null)this.riosSangue.desligar();
+        if(this.defesas!=null)this.defesas.desligar();
+        if(this.invocacoes!=null)this.invocacoes.limpar();
         if (this.perfil != null)
             this.perfil.encerrar();
         if (this.aventura != null)
@@ -276,6 +396,10 @@ public final class ReinosPlugin
             this.salao.fechar();
         if (this.eventos != null)
             this.eventos.desligar();
+        if (this.fazendas != null)
+            this.fazendas.salvar();
+        if (this.climaLocal != null)
+            this.climaLocal.desligar();
         if (this.evolucao != null)
             this.evolucao.pararTudo();
         if (this.rotina != null)

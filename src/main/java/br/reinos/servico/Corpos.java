@@ -106,6 +106,15 @@ implements Listener {
             String string = acessorio = "rei".equals(papel) ? "coroa_real" : raca.acessorio;
             if (acessorio != null) {
                 mm.getEquipment().setHelmet(this.p.racas.itemAcessorio(acessorio));
+            } else if ("guarda".equals(papel)) {
+                mm.getEquipment().setHelmet(new ItemStack(r.nivel >= 4 ? org.bukkit.Material.DIAMOND_HELMET : org.bukkit.Material.IRON_HELMET));
+            }
+            if ("guarda".equals(papel)) {
+                boolean elite = r.nivel >= 4;
+                mm.getEquipment().setChestplate(new ItemStack(elite ? org.bukkit.Material.DIAMOND_CHESTPLATE : org.bukkit.Material.IRON_CHESTPLATE));
+                mm.getEquipment().setLeggings(new ItemStack(elite ? org.bukkit.Material.DIAMOND_LEGGINGS : org.bukkit.Material.IRON_LEGGINGS));
+                mm.getEquipment().setBoots(new ItemStack(elite ? org.bukkit.Material.DIAMOND_BOOTS : org.bukkit.Material.IRON_BOOTS));
+                mm.getEquipment().setItemInOffHand(new ItemStack(org.bukkit.Material.SHIELD));
             }
         });
         aldeao.setInvisible(true);
@@ -166,6 +175,7 @@ implements Listener {
             if (Math.abs(yaw - lc.getYaw()) > 0.5f || Math.abs(pitch - lc.getPitch()) > 0.5f) m.setRotation(yaw, pitch);
             m.setBodyYaw(Corpos.aproximar(m.getBodyYaw(), viva.getBodyYaw(), 20.0f));
             boolean dorme = a instanceof Villager && (v = (Villager)a).isSleeping();
+            m.setFireTicks(a.getFireTicks());
             boolean nada = !dorme && this.p.rotina != null && this.p.rotina.nadando(a);
             Pose pose = dorme ? Pose.SLEEPING : (nada ? Pose.SWIMMING : Pose.STANDING);
             if (m.getPose() != pose) {

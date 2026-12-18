@@ -269,6 +269,9 @@ def main():
         png(f"assets/{NS}/textures/{grupo}/{ident}.png", img)
         js(f"assets/{NS}/models/{grupo}/{ident}.json", modelo_cubos(caixas, f"{grupo}/{ident}", uvs))
         js(f"assets/{NS}/items/{grupo}_{ident}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:{grupo}/{ident}"}})
+        # ItemDisplay usa a chave com barra (planta/tomate_0). Conservar a chave
+        # antiga com underscore para itens e displays já existentes.
+        js(f"assets/{NS}/items/{grupo}/{ident}.json", {"model": {"type": "minecraft:model", "model": f"{NS}:{grupo}/{ident}"}})
 
     semente = 1
     ossos_meta = {}
@@ -289,6 +292,13 @@ def main():
     for ident, pl in PLANTAS.items():
         for k, cx in enumerate(pl["estagios"]):
             criar_modelo("planta", f"{ident}_{k}", cx, semente); semente += 1
+
+    # O atlas vanilla só inclui block/ e item/. Os modelos 3D usam pastas
+    # próprias; sem registrá-las os PNG existem, mas o cliente pinta roxo/preto.
+    js("assets/minecraft/atlases/blocks.json", {"sources": [
+        {"type": "minecraft:directory", "source": pasta, "prefix": pasta + "/"}
+        for pasta in ("criatura", "movel", "planta", "rig")
+    ]})
 
     # blocos novos (estados de note_block com instrument=custom_head)
     for ident, (nome, nota, pintor, luz, receita, qtd) in BLOCOS.items():

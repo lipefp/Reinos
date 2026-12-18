@@ -94,7 +94,17 @@ public final class Reinos {
 
     public void produzir(Dados.Reino r) {
         long t = this.a.agora();
-        Regras.producao(r.nivel, r.cidadaos(), r.ultimaProducao, t).forEach((k, v) -> r.producao.merge((String)k, (Double)v, Double::sum));
+        double prodMult = r.npc ? 1.0 : br.reinos.regras.EconomiaVila.multiplicadorProdutividade(r.lealdade);
+        int cota = r.npc ? 100 : br.reinos.regras.EconomiaVila.limitarCota(r.cotaVila);
+        Regras.producao(r.nivel, r.cidadaos(), r.ultimaProducao, t).forEach((k, v) -> {
+            double total = v * prodMult;
+            var div = br.reinos.regras.EconomiaVila.dividir(total, cota);
+            r.producao.merge((String)k, div.paraVila(), Double::sum);
+            int pCid = (int) Math.floor(div.paraCidadao());
+            if (!r.npc && pCid > 0) {
+                r.reservaCidadaos.merge((String)k, pCid, Integer::sum);
+            }
+        });
         Map<String, Double> teto = Regras.producao(r.nivel, r.cidadaos(), 0L, 172800000L);
         r.producao.replaceAll((k, v) -> Math.min(v, teto.getOrDefault(k, (Double)v)));
         r.ultimaProducao = t;
@@ -102,7 +112,10 @@ public final class Reinos {
             r.ultimoImposto = t;
         }
         long dt = Math.max(0L, Math.min(t - r.ultimoImposto, 172800000L));
-        r.tesouro += Mundo.impostoPorHora(r.cidadaos(), r.nivel) * (double)dt / 3600000.0;
+        double taxaHora = r.npc
+                ? Mundo.impostoPorHora(r.cidadaos(), r.nivel)
+                : br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+        r.tesouro += taxaHora * (double)dt / 3600000.0;
         r.ultimoImposto = t;
     }
 
@@ -132,6 +145,10 @@ public final class Reinos {
     }
 
     public R evoluir(Dados.Reino r) {
+        if (!r.npc) {
+            if (!br.reinos.regras.Ampliacao.concluir(r, a.agora())) return R.erro("A ampliação precisa ser concluída pelos cidadãos. Use /reino evoluir e /reino requisitos.");
+            return R.ok(r.nome + " agora é " + Regras.nomeNivel(r.nivel) + "!");
+        }
         this.recolherParaEstoque(r);
         Regras.Avaliacao av = Regras.avaliarEvolucao(r.nivel, r.nivelDesde, this.a.agora(), this.a.maiorNivel(), r.estoque);
         int alvo = r.nivel + 1;

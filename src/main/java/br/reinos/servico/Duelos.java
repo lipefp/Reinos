@@ -167,6 +167,10 @@ public final class Duelos implements CommandExecutor, Listener {
         }
         Bukkit.broadcast(Component.text("⚔ Fim do duelo: " + motivo + (vencedor == null ? " (empate)." : "."), NamedTextColor.GOLD));
         if (vencedor != null && p.perfil != null) p.perfil.somar(vencedor, Perfil.Stat.DUELOS, 1);
+        if (vencedor != null && p.contratos != null) {
+            Player pv = Bukkit.getPlayer(vencedor);
+            if (pv != null) p.contratos.registrarProgresso(pv, ContratosTorneio.TipoContrato.DUELOS, 1);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)

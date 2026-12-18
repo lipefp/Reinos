@@ -10,9 +10,6 @@ import org.bukkit.block.Block;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Villager;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.Vector;
 
 /**
  * Rotina dos cidadãos (0.4.2): decide o que cada morador faz agora.
@@ -42,44 +39,37 @@ public final class Rotina {
     private final ReinosPlugin p;
     private final Random rnd = new Random();
     private final Map<UUID, Estado> estados = new HashMap<>();
-    /** Tritões nadando agora: sem a IA vanilla (que faz boiar), guiados tique a tique. */
-    private final Set<UUID> semIA = new HashSet<>();
+    private final HabitatCidadao habitat;
 
-    public Rotina(ReinosPlugin p) { this.p = p; }
-
+    public Rotina(ReinosPlugin p) { this.p = p; this.habitat = new HabitatCidadao(p); }
     public void iniciar() {
         Bukkit.getScheduler().runTaskTimer(p, this::tique, 60L, 20L);
-        Bukkit.getScheduler().runTaskTimer(p, this::tiqueNado, 61L, 1L);
+        Bukkit.getScheduler().runTaskTimer(p, habitat::tiqueNado, 61L, 1L);
     }
-
-    /** Devolve a IA a quem estava nadando (ao sair da água, trocar de atividade ou desligar o plugin). */
     private void devolverIA(Entity e) {
-        if (semIA.remove(e.getUniqueId()) && e instanceof Mob m && m.isValid()) m.setAware(true);
+        Dados.Reino r = reinoDe(e);
+        if (e instanceof Mob m && (r == null || p.vida.racaDo(r) != Raca.TRITAO)) m.setAware(true);
     }
-
-    public void desligar() {
-        for (UUID u : new ArrayList<>(semIA)) { Entity e = Bukkit.getEntity(u); if (e instanceof Mob m) m.setAware(true); }
-        semIA.clear();
+    public void desligar() { habitat.desligar(); }
+    public void preparar(Villager v,Raca raca) { habitat.atributos(v,raca);v.setHealth(v.getAttribute(org.bukkit.attribute.Attribute.MAX_HEALTH).getValue()); }
+    public Location localSubmerso(Dados.Reino r, Location perto) { return habitat.localSubmerso(r, perto); }
+    public Location nascimento(Dados.Reino r, Location normal) {
+        Raca raça = p.vida.racaDo(r);
+        if (raça == Raca.TRITAO) return habitat.localSubmerso(r, p.vida.centro(r));
+        if (HabitatCidadao.temeSol(raça) && HabitatCidadao.diaSolar(normal.getWorld()))
+            return habitat.localAbrigo(r, normal);
+        return normal;
     }
-
-    private void tiqueNado() {
-        for (UUID u : new ArrayList<>(semIA)) {
-            Entity e = Bukkit.getEntity(u);
-            Estado s = estados.get(u);
-            if (!(e instanceof Villager v) || !v.isValid() || s == null || s.atividade != Atividade.NADAR || !v.isInWater()) {
-                if (e != null) devolverIA(e); else semIA.remove(u);
-                continue;
-            }
-            Vector rumo = s.alvo.toVector().subtract(v.getLocation().toVector());
-            double d = rumo.length();
-            Vector vel = d < 1.2 ? new Vector(0, -0.01, 0) : rumo.multiply(0.09 / d);
-            v.setVelocity(v.getVelocity().multiply(0.6).add(vel.multiply(0.4 / 0.4)));
-            if (d >= 1.2) {
-                float yaw = (float) Math.toDegrees(Math.atan2(-rumo.getX(), rumo.getZ()));
-                v.setRotation(yaw, (float) Math.toDegrees(-Math.atan2(rumo.getY(), Math.hypot(rumo.getX(), rumo.getZ()))));
-            }
+    public boolean moverNaAgua(Mob m, Location alvo) { return habitat.irNaAgua(m, alvo); }
+    public boolean moverEmObra(Dados.Reino r, Mob m, Location alvo) {
+        if (!podeTrabalhar(m)) return false;
+        if (p.vida.racaDo(r) == Raca.TRITAO) {
+            Location destino = habitat.localSubmerso(r,alvo);
+            return destino != null && habitat.irNaAgua(m,destino);
         }
+        return m.getPathfinder().moveTo(alvo,.65);
     }
+    public void pararNaAgua(Mob m) { habitat.pararNado(m); }
 
     public boolean ativa() { return !"desligada".equalsIgnoreCase(p.getConfig().getString("cidadaos.rotina", "horario")); }
     private boolean livre() { return "livre".equalsIgnoreCase(p.getConfig().getString("cidadaos.rotina", "horario")); }
@@ -127,6 +117,7 @@ public final class Rotina {
 
     /** Trabalho só manda trabalhar quem está no expediente. */
     public boolean podeTrabalhar(Entity e) {
+        if (!habitat.podeTrabalhar(e)) return false;
         if (!ativa() || !"cidadao".equals(p.vida.papel(e))) return true;
         Dados.Reino r = reinoDe(e);
         if (r == null) return true;
@@ -151,7 +142,6 @@ public final class Rotina {
     // ------------------------------------------------------------------ ciclo
 
     private void tique() {
-        if (!ativa()) return;
         long agora = System.currentTimeMillis();
         Set<UUID> vistos = new HashSet<>();
         for (Dados.Reino r : p.armazem.reinos.values()) {
@@ -162,7 +152,8 @@ public final class Rotina {
             for (Entity e : cid) {
                 if (!(e instanceof Villager v)) continue;
                 vistos.add(v.getUniqueId());
-                cuidarDaRaca(v, raca);
+                if (habitat.priorizar(r, v, raca)) { estados.remove(v.getUniqueId()); continue; }
+                if (!ativa()) continue;
                 if (p.construtor.ocupadoEmObra(v.getUniqueId())) { devolverIA(v); estados.remove(v.getUniqueId()); continue; }
                 Fase f = fase(v, raca);
                 if (noturno(raca) && v.isSleeping() && f != Fase.CASA) v.wakeup();
@@ -188,15 +179,6 @@ public final class Rotina {
         };
     }
 
-    private void cuidarDaRaca(Villager v, Raca raca) {
-        if (raca == Raca.TRITAO) {
-            if (!v.hasPotionEffect(PotionEffectType.WATER_BREATHING))
-                v.addPotionEffect(new PotionEffect(PotionEffectType.WATER_BREATHING, PotionEffect.INFINITE_DURATION, 0, false, false));
-            if (!v.hasPotionEffect(PotionEffectType.DOLPHINS_GRACE))
-                v.addPotionEffect(new PotionEffect(PotionEffectType.DOLPHINS_GRACE, PotionEffect.INFINITE_DURATION, 0, false, false));
-        }
-    }
-
     /** Escolhe atividade e destino conforme a fase e a raça. */
     private Estado planejar(Dados.Reino r, Raca raca, Villager v, Fase f, List<Entity> cid) {
         Estado s = new Estado();
@@ -204,6 +186,12 @@ public final class Rotina {
         World w = c.getWorld();
         long agora = System.currentTimeMillis();
         int indice = v.getPersistentDataContainer().getOrDefault(p.vida.kIndice, org.bukkit.persistence.PersistentDataType.INTEGER, 0);
+        if (raca == Raca.TRITAO) {
+            s.atividade = Atividade.NADAR;
+            s.alvo = habitat.localSubmerso(r, v.getLocation().clone().add(rnd.nextInt(13)-6, -2, rnd.nextInt(13)-6));
+            s.permanencia = 15000;
+            return s;
+        }
         switch (f) {
             case CASA -> {
                 s.atividade = Atividade.DESCANSAR;
@@ -246,14 +234,14 @@ public final class Rotina {
     }
 
     private Location casa(Dados.Reino r, int indice) {
-        int casas = Math.max(1, r.casasConstruidas > 0 ? r.casasConstruidas : Construtor.casasPara(r.nivel));
-        int[] xz = PlantaAldeia.casa(Math.floorMod(indice, casas));
-        World w = Bukkit.getWorld(r.mundo);
-        if (w == null) return null;
-        Location l = new Location(w, r.x + xz[0] + 0.5, r.y + 1, r.z + xz[1] + 0.5);
-        // dentro da casa (piso no nível do centro); se ali não couber, usa o chão mais próximo
-        if (l.getBlock().isPassable() && l.clone().add(0, 1, 0).getBlock().isPassable()) return l;
-        return perto(w, l, 2);
+        List<Location> portas=p.evolucao.locaisDeObra(r);
+        if(portas.isEmpty()){p.evolucao.examinar(r,ex->{});return p.vida.centro(r);}
+        Location porta=portas.get(Math.floorMod(indice,portas.size()));
+        for(int[] delta:new int[][]{{0,1},{1,0},{0,-1},{-1,0}}){
+            Location l=porta.clone().add(delta[0],0,delta[1]);
+            if(l.getBlock().isPassable()&&l.clone().add(0,1,0).getBlock().isPassable()&&l.clone().subtract(0,1,0).getBlock().getType().isSolid())return l;
+        }
+        return porta;
     }
 
     private Location perto(World w, Location c, int raio) {
@@ -366,6 +354,7 @@ public final class Rotina {
         if (d <= chegada) {
             if (!s.chegou) { s.chegou = true; s.ate = agora + s.permanencia; }
             v.getPathfinder().stopPathfinding();
+            if (raca == Raca.TRITAO) habitat.pararNado(v);
             if (s.atividade == Atividade.CONVERSAR && s.parceiro != null) {
                 Entity o = Bukkit.getEntity(s.parceiro);
                 if (o instanceof Mob om) {
@@ -381,7 +370,7 @@ public final class Rotina {
         }
         if (d < s.melhor - 0.5) { s.melhor = d; s.ultimoProgresso = agora; }
         if (s.atividade == Atividade.NADAR && v.isInWater()) {
-            if (semIA.add(v.getUniqueId())) { v.getPathfinder().stopPathfinding(); v.setAware(false); }
+            habitat.irNaAgua(v, s.alvo);
         } else {
             v.getPathfinder().moveTo(s.alvo, s.atividade == Atividade.CONVERSAR ? 0.55 : 0.5);
         }

@@ -3592,6 +3592,316 @@
         "#8fd8ff",
         "#ffffff"
       ]
+    },
+    "pedra_gotica": {
+      "nome": "Pedra Gótica Esculpida",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 8,
+      "luz": false,
+      "descricao": "Construção racial · Vampiro"
+    },
+    "tijolo_carmesim": {
+      "nome": "Tijolo Carmesim Vampírico",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 9,
+      "luz": false,
+      "descricao": "Construção racial · Vampiro"
+    },
+    "pedra_imperial": {
+      "nome": "Pedra Imperial Real",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 10,
+      "luz": false,
+      "descricao": "Construção racial · Humano"
+    },
+    "engrenagem_gnomica": {
+      "nome": "Painel de Engrenagens Gnômicas",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 11,
+      "luz": false,
+      "descricao": "Construção racial · Gnomo"
+    },
+    "obsidiana_drow": {
+      "nome": "Pedra Umbral Drow",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 12,
+      "luz": true,
+      "descricao": "Construção racial · Elfo Sombrio"
+    },
+    "sucata_goblin": {
+      "nome": "Chapa de Sucata Goblin",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 13,
+      "luz": false,
+      "descricao": "Construção racial · Goblin"
+    },
+    "madeira_guerra_orc": {
+      "nome": "Madeira Reforçada Orc",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 14,
+      "luz": false,
+      "descricao": "Construção racial · Orc"
+    },
+    "megalito_gigante": {
+      "nome": "Megalito Ancestral",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 15,
+      "luz": false,
+      "descricao": "Construção racial · Meio-Gigante"
+    },
+    "mosaico_atlante": {
+      "nome": "Mosaico Atlante",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 16,
+      "luz": true,
+      "descricao": "Construção racial · Tritão"
+    },
+    "madeira_lunar": {
+      "nome": "Madeira Lunar Prateada",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 17,
+      "luz": false,
+      "descricao": "Construção racial · Licantropo"
+    },
+    "madeira_feica": {
+      "nome": "Madeira Feérica Florida",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 18,
+      "luz": true,
+      "descricao": "Construção racial · Fada"
+    },
+    "arenito_farao": {
+      "nome": "Arenito Hieroglífico",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 19,
+      "luz": false,
+      "descricao": "Construção racial · Múmia"
+    },
+    "taipa_saci": {
+      "nome": "Bambu Trançado do Saci",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 20,
+      "luz": false,
+      "descricao": "Construção racial · Saci"
+    },
+    "seda_anansi": {
+      "nome": "Pedra Tecida de Anansi",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 21,
+      "luz": false,
+      "descricao": "Construção racial · Aracnídeo de Anansi"
+    },
+    "shoji_kitsune": {
+      "nome": "Painel Shoji da Kitsune",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 22,
+      "luz": true,
+      "descricao": "Construção racial · Kitsune"
+    },
+    "pedra_valhalla": {
+      "nome": "Mármore Dourado de Valhalla",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 23,
+      "luz": false,
+      "descricao": "Construção racial · Escolhidos de Valhalla"
+    },
+    "casca_viva": {
+      "nome": "Casca Viva Ancestral",
+      "tipo": "bloco",
+      "base": "PAPER",
+      "nota": 24,
+      "luz": true,
+      "descricao": "Construção racial · Arbóreo"
+    },
+    "caixao_vampiro": {
+      "nome": "Caixão Gótico",
+      "tipo": "movel",
+      "base": "DARK_OAK_PLANKS",
+      "modelo": "caixao_vampiro",
+      "descricao": "Decoração 3D · Vampiro"
+    },
+    "candelabro_gotico": {
+      "nome": "Candelabro Gótico",
+      "tipo": "movel",
+      "base": "IRON_INGOT",
+      "modelo": "candelabro_gotico",
+      "luz": 14,
+      "descricao": "Decoração 3D · Vampiro · luz 14"
+    },
+    "trono_gotico": {
+      "nome": "Trono Gótico Vampírico",
+      "tipo": "movel",
+      "base": "DARK_OAK_STAIRS",
+      "modelo": "trono_gotico",
+      "sentar": 0.5,
+      "descricao": "Decoração 3D · Vampiro (sentável)"
+    },
+    "estandarte_real": {
+      "nome": "Brasão Real de Pedestal",
+      "tipo": "movel",
+      "base": "GOLD_INGOT",
+      "modelo": "estandarte_real",
+      "descricao": "Decoração 3D · Humano"
+    },
+    "forja_ana": {
+      "nome": "Braseiro Rúnico Anão",
+      "tipo": "movel",
+      "base": "IRON_BLOCK",
+      "modelo": "forja_ana",
+      "luz": 14,
+      "descricao": "Decoração 3D · Anão · luz 14"
+    },
+    "relogio_gnomico": {
+      "nome": "Relógio Mecânico Gnômico",
+      "tipo": "movel",
+      "base": "COPPER_INGOT",
+      "modelo": "relogio_gnomico",
+      "luz": 8,
+      "descricao": "Decoração 3D · Gnomo · luz 8"
+    },
+    "harpa_elfica": {
+      "nome": "Harpa Élfica Dourada",
+      "tipo": "movel",
+      "base": "GOLD_INGOT",
+      "modelo": "harpa_elfica",
+      "descricao": "Decoração 3D · Elfo"
+    },
+    "braseiro_umbral": {
+      "nome": "Braseiro Umbral",
+      "tipo": "movel",
+      "base": "OBSIDIAN",
+      "modelo": "braseiro_umbral",
+      "luz": 13,
+      "descricao": "Decoração 3D · Elfo Sombrio · luz 13"
+    },
+    "bau_tesouro_goblin": {
+      "nome": "Pilha de Tesouro Goblin",
+      "tipo": "movel",
+      "base": "GOLD_INGOT",
+      "modelo": "bau_tesouro_goblin",
+      "luz": 6,
+      "descricao": "Decoração 3D · Goblin · luz 6"
+    },
+    "totem_guerra_orc": {
+      "nome": "Totem de Guerra Orc",
+      "tipo": "movel",
+      "base": "DARK_OAK_LOG",
+      "modelo": "totem_guerra_orc",
+      "descricao": "Decoração 3D · Orc"
+    },
+    "pedra_runica_gigante": {
+      "nome": "Monólito dos Gigantes",
+      "tipo": "movel",
+      "base": "SMOOTH_STONE",
+      "modelo": "pedra_runica_gigante",
+      "luz": 10,
+      "descricao": "Decoração 3D · Meio-Gigante · luz 10"
+    },
+    "altar_chama_dragao": {
+      "nome": "Pedestal de Chama Dracônica",
+      "tipo": "movel",
+      "base": "BASALT",
+      "modelo": "altar_chama_dragao",
+      "luz": 15,
+      "descricao": "Decoração 3D · Draconiano · luz 15"
+    },
+    "lapide_cripta": {
+      "nome": "Lápide de Cripta",
+      "tipo": "movel",
+      "base": "COBBLESTONE",
+      "modelo": "lapide_cripta",
+      "luz": 8,
+      "descricao": "Decoração 3D · Morto-vivo · luz 8"
+    },
+    "concha_atlante": {
+      "nome": "Concha Pérola Atlante",
+      "tipo": "movel",
+      "base": "PRISMARINE",
+      "modelo": "concha_atlante",
+      "luz": 14,
+      "descricao": "Decoração 3D · Tritão · luz 14"
+    },
+    "totem_lua_lobo": {
+      "nome": "Totem da Lua Cheia",
+      "tipo": "movel",
+      "base": "SPRUCE_LOG",
+      "modelo": "totem_lua_lobo",
+      "luz": 11,
+      "descricao": "Decoração 3D · Licantropo · luz 11"
+    },
+    "lanterna_feica": {
+      "nome": "Lanterna Feérica Suspensa",
+      "tipo": "movel",
+      "base": "GLOWSTONE_DUST",
+      "modelo": "lanterna_feica",
+      "luz": 15,
+      "teto": true,
+      "descricao": "Decoração 3D · Fada · luz 15"
+    },
+    "altar_faraonico": {
+      "nome": "Altar Faraônico",
+      "tipo": "movel",
+      "base": "SANDSTONE",
+      "modelo": "altar_faraonico",
+      "luz": 10,
+      "descricao": "Decoração 3D · Múmia · luz 10"
+    },
+    "braseiro_saci": {
+      "nome": "Braseiro da Mata do Saci",
+      "tipo": "movel",
+      "base": "BAMBOO",
+      "modelo": "braseiro_saci",
+      "luz": 12,
+      "descricao": "Decoração 3D · Saci · luz 12"
+    },
+    "tear_anansi": {
+      "nome": "Tear Sagrado de Anansi",
+      "tipo": "movel",
+      "base": "DARK_OAK_PLANKS",
+      "modelo": "tear_anansi",
+      "luz": 9,
+      "descricao": "Decoração 3D · Aracnídeo de Anansi · luz 9"
+    },
+    "lanterna_torii": {
+      "nome": "Lanterna de Pedra Kitsune",
+      "tipo": "movel",
+      "base": "STONE",
+      "modelo": "lanterna_torii",
+      "luz": 15,
+      "descricao": "Decoração 3D · Kitsune · luz 15"
+    },
+    "trono_valhalla": {
+      "nome": "Trono Dourado de Valhalla",
+      "tipo": "movel",
+      "base": "QUARTZ_STAIRS",
+      "modelo": "trono_valhalla",
+      "luz": 10,
+      "sentar": 0.5,
+      "descricao": "Decoração 3D · Escolhidos de Valhalla (sentável) · luz 10"
+    },
+    "fonte_seiva": {
+      "nome": "Santuário de Seiva Viva",
+      "tipo": "movel",
+      "base": "OAK_LOG",
+      "modelo": "fonte_seiva",
+      "luz": 14,
+      "descricao": "Decoração 3D · Arbóreo · luz 14"
     }
   },
   "plantas": {
@@ -4206,6 +4516,478 @@
         "F": "fragmento_celeste",
         "P": "ENDER_PEARL",
         "E": "essencia_arcana"
+      },
+      "quantidade": 1
+    },
+    "pedra_gotica": {
+      "forma": [
+        "DD ",
+        "DR ",
+        "   "
+      ],
+      "legenda": {
+        "D": "DEEPSLATE_BRICKS",
+        "R": "REDSTONE"
+      },
+      "quantidade": 4
+    },
+    "tijolo_carmesim": {
+      "forma": [
+        "NN ",
+        "NG ",
+        "   "
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "N": "NETHER_BRICKS"
+      },
+      "quantidade": 4
+    },
+    "pedra_imperial": {
+      "forma": [
+        "SS ",
+        "SI ",
+        "   "
+      ],
+      "legenda": {
+        "S": "STONE_BRICKS",
+        "I": "IRON_NUGGET"
+      },
+      "quantidade": 4
+    },
+    "engrenagem_gnomica": {
+      "forma": [
+        "CC ",
+        "CR ",
+        "   "
+      ],
+      "legenda": {
+        "C": "COPPER_INGOT",
+        "R": "REDSTONE"
+      },
+      "quantidade": 4
+    },
+    "obsidiana_drow": {
+      "forma": [
+        "DD ",
+        "DA ",
+        "   "
+      ],
+      "legenda": {
+        "D": "DEEPSLATE",
+        "A": "AMETHYST_SHARD"
+      },
+      "quantidade": 4
+    },
+    "sucata_goblin": {
+      "forma": [
+        "CC ",
+        "CI ",
+        "   "
+      ],
+      "legenda": {
+        "C": "COBBLESTONE",
+        "I": "IRON_INGOT"
+      },
+      "quantidade": 4
+    },
+    "madeira_guerra_orc": {
+      "forma": [
+        "WW ",
+        "WI ",
+        "   "
+      ],
+      "legenda": {
+        "W": "DARK_OAK_PLANKS",
+        "I": "IRON_INGOT"
+      },
+      "quantidade": 4
+    },
+    "megalito_gigante": {
+      "forma": [
+        "SS ",
+        "SC ",
+        "   "
+      ],
+      "legenda": {
+        "S": "SMOOTH_STONE",
+        "C": "COBBLESTONE"
+      },
+      "quantidade": 4
+    },
+    "mosaico_atlante": {
+      "forma": [
+        "PP ",
+        "PG ",
+        "   "
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "P": "PRISMARINE"
+      },
+      "quantidade": 4
+    },
+    "madeira_lunar": {
+      "forma": [
+        "WW ",
+        "WB ",
+        "   "
+      ],
+      "legenda": {
+        "W": "SPRUCE_PLANKS",
+        "B": "BONE_MEAL"
+      },
+      "quantidade": 4
+    },
+    "madeira_feica": {
+      "forma": [
+        "WW ",
+        "WG ",
+        "   "
+      ],
+      "legenda": {
+        "W": "BIRCH_PLANKS",
+        "G": "GLOWSTONE_DUST"
+      },
+      "quantidade": 4
+    },
+    "arenito_farao": {
+      "forma": [
+        "SS ",
+        "SL ",
+        "   "
+      ],
+      "legenda": {
+        "S": "SANDSTONE",
+        "L": "LAPIS_LAZULI"
+      },
+      "quantidade": 4
+    },
+    "taipa_saci": {
+      "forma": [
+        "BB ",
+        "BD ",
+        "   "
+      ],
+      "legenda": {
+        "D": "DIRT",
+        "B": "BAMBOO"
+      },
+      "quantidade": 4
+    },
+    "seda_anansi": {
+      "forma": [
+        "DD ",
+        "DS ",
+        "   "
+      ],
+      "legenda": {
+        "S": "STRING",
+        "D": "DEEPSLATE"
+      },
+      "quantidade": 4
+    },
+    "shoji_kitsune": {
+      "forma": [
+        "PP ",
+        "PS ",
+        "   "
+      ],
+      "legenda": {
+        "S": "STICK",
+        "P": "PAPER"
+      },
+      "quantidade": 4
+    },
+    "pedra_valhalla": {
+      "forma": [
+        "QQ ",
+        "QG ",
+        "   "
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "Q": "QUARTZ_BLOCK"
+      },
+      "quantidade": 4
+    },
+    "casca_viva": {
+      "forma": [
+        "LL ",
+        "LM ",
+        "   "
+      ],
+      "legenda": {
+        "L": "OAK_LOG",
+        "M": "MOSS_BLOCK"
+      },
+      "quantidade": 4
+    },
+    "caixao_vampiro": {
+      "forma": [
+        "DDD",
+        "DRD",
+        "DDD"
+      ],
+      "legenda": {
+        "D": "DARK_OAK_PLANKS",
+        "R": "RED_WOOL"
+      },
+      "quantidade": 1
+    },
+    "candelabro_gotico": {
+      "forma": [
+        "T T",
+        "III",
+        " I "
+      ],
+      "legenda": {
+        "T": "TORCH",
+        "I": "IRON_INGOT"
+      },
+      "quantidade": 1
+    },
+    "trono_gotico": {
+      "forma": [
+        "D D",
+        "DRD",
+        "D D"
+      ],
+      "legenda": {
+        "D": "DEEPSLATE_BRICKS",
+        "R": "RED_WOOL"
+      },
+      "quantidade": 1
+    },
+    "estandarte_real": {
+      "forma": [
+        " B ",
+        " G ",
+        " S "
+      ],
+      "legenda": {
+        "G": "GOLD_INGOT",
+        "B": "BLUE_WOOL",
+        "S": "STONE_BRICKS"
+      },
+      "quantidade": 1
+    },
+    "forja_ana": {
+      "forma": [
+        "I I",
+        "ICI",
+        "GGG"
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "I": "IRON_INGOT",
+        "C": "COAL"
+      },
+      "quantidade": 1
+    },
+    "relogio_gnomico": {
+      "forma": [
+        " C ",
+        "CRC",
+        " C "
+      ],
+      "legenda": {
+        "C": "COPPER_INGOT",
+        "R": "CLOCK"
+      },
+      "quantidade": 1
+    },
+    "harpa_elfica": {
+      "forma": [
+        "GG ",
+        "GSG",
+        "GG "
+      ],
+      "legenda": {
+        "G": "GOLD_INGOT",
+        "S": "STRING"
+      },
+      "quantidade": 1
+    },
+    "braseiro_umbral": {
+      "forma": [
+        "D D",
+        "DAD",
+        "DDD"
+      ],
+      "legenda": {
+        "D": "DEEPSLATE",
+        "A": "AMETHYST_SHARD"
+      },
+      "quantidade": 1
+    },
+    "bau_tesouro_goblin": {
+      "forma": [
+        " G ",
+        "GEG",
+        "GGG"
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "E": "EMERALD"
+      },
+      "quantidade": 1
+    },
+    "totem_guerra_orc": {
+      "forma": [
+        " B ",
+        " W ",
+        " W "
+      ],
+      "legenda": {
+        "W": "DARK_OAK_LOG",
+        "B": "BONE"
+      },
+      "quantidade": 1
+    },
+    "pedra_runica_gigante": {
+      "forma": [
+        " S ",
+        "SLS",
+        " S "
+      ],
+      "legenda": {
+        "S": "STONE",
+        "L": "LAPIS_LAZULI"
+      },
+      "quantidade": 1
+    },
+    "altar_chama_dragao": {
+      "forma": [
+        " F ",
+        " B ",
+        "BBB"
+      ],
+      "legenda": {
+        "B": "BASALT",
+        "F": "BLAZE_POWDER"
+      },
+      "quantidade": 1
+    },
+    "lapide_cripta": {
+      "forma": [
+        " S ",
+        "SSS",
+        "SMS"
+      ],
+      "legenda": {
+        "S": "COBBLESTONE",
+        "M": "MOSS_BLOCK"
+      },
+      "quantidade": 1
+    },
+    "concha_atlante": {
+      "forma": [
+        " G ",
+        " P ",
+        "PPP"
+      ],
+      "legenda": {
+        "G": "GLOW_INK_SAC",
+        "P": "PRISMARINE"
+      },
+      "quantidade": 1
+    },
+    "totem_lua_lobo": {
+      "forma": [
+        " Q ",
+        " W ",
+        " W "
+      ],
+      "legenda": {
+        "W": "SPRUCE_LOG",
+        "Q": "QUARTZ"
+      },
+      "quantidade": 1
+    },
+    "lanterna_feica": {
+      "forma": [
+        " G ",
+        "PGP",
+        " G "
+      ],
+      "legenda": {
+        "G": "GOLD_NUGGET",
+        "P": "GLOWSTONE_DUST"
+      },
+      "quantidade": 1
+    },
+    "altar_faraonico": {
+      "forma": [
+        " L ",
+        " G ",
+        "SSS"
+      ],
+      "legenda": {
+        "L": "LAPIS_LAZULI",
+        "G": "GOLD_INGOT",
+        "S": "SANDSTONE"
+      },
+      "quantidade": 1
+    },
+    "braseiro_saci": {
+      "forma": [
+        "B B",
+        "BCB",
+        "BBB"
+      ],
+      "legenda": {
+        "C": "COAL",
+        "B": "BAMBOO"
+      },
+      "quantidade": 1
+    },
+    "tear_anansi": {
+      "forma": [
+        "WSW",
+        "WSW",
+        "WWW"
+      ],
+      "legenda": {
+        "W": "DARK_OAK_PLANKS",
+        "S": "STRING"
+      },
+      "quantidade": 1
+    },
+    "lanterna_torii": {
+      "forma": [
+        " R ",
+        "STS",
+        " S "
+      ],
+      "legenda": {
+        "R": "RED_CONCRETE",
+        "S": "STONE",
+        "T": "SOUL_TORCH"
+      },
+      "quantidade": 1
+    },
+    "trono_valhalla": {
+      "forma": [
+        "Q Q",
+        "QGQ",
+        "Q Q"
+      ],
+      "legenda": {
+        "G": "GOLD_INGOT",
+        "Q": "QUARTZ_BLOCK"
+      },
+      "quantidade": 1
+    },
+    "fonte_seiva": {
+      "forma": [
+        " M ",
+        " L ",
+        "LLL"
+      ],
+      "legenda": {
+        "L": "OAK_LOG",
+        "M": "MOSS_BLOCK"
       },
       "quantidade": 1
     }

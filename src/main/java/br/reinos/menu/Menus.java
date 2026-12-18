@@ -495,6 +495,9 @@ implements Listener {
             this.fechandoPorTroca.remove(pl.getUniqueId());
             pl.closeInventory();
             this.p.concluirOrigem(pl, primeiraVez);
+            if (this.p.arvore != null) {
+                this.p.arvore.aplicarAtributos(pl);
+            }
             return;
         }
         finally {

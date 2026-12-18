@@ -174,9 +174,8 @@ TabCompleter {
                 int raioSpawn = this.p.raioSpawnProtegido();
                 if (raioSpawn > 0 && !pl.hasPermission("reinos.admin.territorio") && l.getWorld().getEnvironment() == org.bukkit.World.Environment.NORMAL && !l.getWorld().getName().equals(br.reinos.servico.Salao.MUNDO)) {
                     int distSpawn = this.p.distanciaDoSpawn(l);
-                    int minDist = raioSpawn + br.reinos.regras.Regras.raioTerritorio(1);
-                    if (distSpawn < minDist) {
-                        Comandos.msg(pl, new Reinos.R(false, "Muito perto do Spawn! Afaste-se pelo menos " + minDist + " blocos do Spawn para fundar um reino (você está a " + distSpawn + ")."));
+                    if (distSpawn < raioSpawn) {
+                        Comandos.msg(pl, new Reinos.R(false, "Muito perto do Spawn! Afaste-se pelo menos " + raioSpawn + " blocos do Spawn para fundar um reino (você está a " + distSpawn + ")."));
                         break;
                     }
                 }
@@ -201,7 +200,12 @@ TabCompleter {
                 this.p.reinos.produzir(r);
                 Comandos.info(pl, "\u2014 " + r.nome + " \u00b7 " + Regras.nomeNivel(r.nivel) + " \u2014");
                 pl.sendMessage(Component.text("Cidad\u00e3os: " + r.cidadaos() + " \u00b7 Territ\u00f3rio: " + r.raio() + " blocos" + (r.raioExtra > 0 ? " (+" + r.raioExtra + " manual)" : "") + " \u00b7 Membros: " + r.membros.size(), (TextColor)NamedTextColor.YELLOW));
-                pl.sendMessage(Component.text("Estoque: " + String.valueOf(r.estoque), (TextColor)NamedTextColor.GRAY));
+                if (this.p.estoqueBau != null && r.bauEstoque != null) {
+                    Map<String, Integer> noBau = this.p.estoqueBau.conteudoBau(r);
+                    pl.sendMessage(Component.text("Ba\u00fa de Estoque (" + r.bauEstoque + "): " + noBau + (r.estoque.isEmpty() ? "" : " \u00b7 pendente: " + r.estoque), (TextColor)NamedTextColor.GRAY));
+                } else {
+                    pl.sendMessage(Component.text("Estoque (use /reino estoque mirando num ba\u00fa!): " + String.valueOf(r.estoque), (TextColor)NamedTextColor.GRAY));
+                }
                 LinkedHashMap pronta = new LinkedHashMap();
                 r.producao.forEach((k, v) -> {
                     if (v >= 1.0) {
@@ -209,16 +213,14 @@ TabCompleter {
                     }
                 });
                 pl.sendMessage(Component.text("Produ\u00e7\u00e3o pronta (use /reino recolher): " + String.valueOf(pronta), (TextColor)NamedTextColor.GRAY));
-                Regras.Avaliacao av = Regras.avaliarEvolucao(r.nivel, r.nivelDesde, this.p.armazem.agora(), this.p.armazem.maiorNivel(), r.estoque);
-                String prox = switch (av.bloqueio()) {
-                    default -> throw new MatchException(null, null);
-                    case Regras.Bloqueio.OK -> "pronto para evoluir! /reino evoluir";
-                    case Regras.Bloqueio.TEMPO -> "falta " + Regras.duracao(av.faltaMs()) + (String)(av.faltaRecursos().isEmpty() ? "" : " e " + String.valueOf(av.faltaRecursos()));
-                    case Regras.Bloqueio.RECURSOS -> "faltam " + String.valueOf(av.faltaRecursos());
-                };
-                pl.sendMessage(Component.text("Pr\u00f3ximo n\u00edvel (" + Regras.nomeNivel(r.nivel + 1) + "): " + prox, (TextColor)NamedTextColor.AQUA));
+                pl.sendMessage(Component.text("Próximo nível (" + Regras.nomeNivel(r.nivel + 1) + "): " + p.materiais.estado(r), NamedTextColor.AQUA));
                 this.p.intrigas.povo(r);
-                pl.sendMessage(Component.text("Povo: lealdade " + r.lealdade + " (" + Intriga.humor(r.lealdade) + ", tende a " + this.p.intrigas.alvoLealdade(r) + ") \u00b7 impostos " + r.taxa + "x \u00b7 comida para " + r.estoque.getOrDefault("comida", 0) / Math.max(1, r.cidadaos()) + " dias", (TextColor)NamedTextColor.LIGHT_PURPLE));
+                double impEf = br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+                pl.sendMessage(Component.text("Povo: felicidade " + r.lealdade + "% (" + Intriga.humor(r.lealdade) + ", tende a " + this.p.intrigas.alvoLealdade(r) + "%) \u00b7 cota " + r.cotaVila + "% vila/" + (100 - r.cotaVila) + "% cidad\u00e3o \u00b7 impostos " + r.taxa + "x (" + Diplomacia.fmt(impEf) + " coroas/h)", (TextColor)NamedTextColor.LIGHT_PURPLE));
+                if (this.p.fazendas != null) {
+                    int[] hc = this.p.fazendas.contarEstruturas(r);
+                    pl.sendMessage(Component.text("Casas dos cidad\u00e3os: " + hc[0] + " horta(s), " + hc[1] + " curral(is) \u00b7 reserva pessoal: " + (r.reservaCidadaos.isEmpty() ? "{}" : r.reservaCidadaos.toString()), (TextColor)NamedTextColor.GRAY));
+                }
                 Map<String, Integer> feito = this.p.trabalho.feito.get(r.id);
                 if (feito != null && !feito.isEmpty()) {
                     pl.sendMessage(Component.text("Trabalho dos cidad\u00e3os desde que o servidor ligou: " + String.valueOf(feito), (TextColor)NamedTextColor.GRAY));
@@ -239,12 +241,36 @@ TabCompleter {
                 Comandos.info(pl, "Cidad\u00e3os de " + r.nome + ": " + String.valueOf(cont));
                 break;
             }
+            case "estoque": {
+                if (this.p.estoqueBau != null) this.p.estoqueBau.comando(pl, r, a);
+                break;
+            }
+            case "monumentos":
+            case "monumento": {
+                if (this.p.monumentos != null) this.p.monumentos.abrir(pl);
+                break;
+            }
+            case "festival":
+            case "banquete": {
+                if (this.p.eventosMundo != null) this.p.eventosMundo.iniciarFestival(pl);
+                break;
+            }
+            case "diplomacia":
+            case "guerra":
+            case "aliados": {
+                if (this.p.diplomaciaGui != null) this.p.diplomaciaGui.abrirLista(pl);
+                break;
+            }
             case "recolher": {
                 if (r == null) {
                     Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
                     return;
                 }
-                Comandos.msg(pl, new Reinos.R(true, "Entrou no estoque do reino: " + String.valueOf(this.p.reinos.recolherParaEstoque(r))));
+                Map<String, Integer> entrou = this.p.reinos.recolherParaEstoque(r);
+                int noBau = this.p.estoqueBau != null && r.bauEstoque != null ? this.p.estoqueBau.despejarPendentes(r) : 0;
+                Comandos.msg(pl, new Reinos.R(true, (r.bauEstoque != null
+                        ? "Produ\u00e7\u00e3o enviada ao Ba\u00fa de Estoque (" + noBau + " itens): " + entrou
+                        : "Entrou no estoque do reino: " + entrou + " (mire num ba\u00fa e use /reino estoque)")));
                 break;
             }
             case "depositar": {
@@ -256,11 +282,15 @@ TabCompleter {
                 for (ItemStack it : pl.getInventory().getStorageContents()) {
                     String cat;
                     if (it == null || (cat = Regras.categoria(it.getType().name())) == null) continue;
-                    this.p.reinos.depositar(r, cat, it.getAmount());
+                    if (this.p.estoqueBau != null && r.bauEstoque != null) {
+                        this.p.estoqueBau.depositar(r, cat, it.getAmount());
+                    } else {
+                        this.p.reinos.depositar(r, cat, it.getAmount());
+                    }
                     entrou.merge(cat, it.getAmount(), Integer::sum);
                     it.setAmount(0);
                 }
-                Comandos.msg(pl, new Reinos.R(!entrou.isEmpty(), (String)(entrou.isEmpty() ? "Nada no invent\u00e1rio serve ao reino (madeira, pedra, comida, ferro, ouro...)." : "Depositado: " + String.valueOf(entrou))));
+                Comandos.msg(pl, new Reinos.R(!entrou.isEmpty(), (String)(entrou.isEmpty() ? "Nada no invent\u00e1rio serve ao reino (madeira, pedra, comida, ferro, ouro...)." : "Depositado" + (r.bauEstoque != null ? " no Ba\u00fa de Estoque: " : ": ") + String.valueOf(entrou))));
                 break;
             }
             case "retirar": {
@@ -274,7 +304,10 @@ TabCompleter {
                     Comandos.info(pl, "Categorias: " + String.valueOf(Regras.ITEM_DA_CATEGORIA.keySet()));
                     return;
                 }
-                int qtd = this.p.reinos.retirar(r, cat, Math.max(0, Integer.parseInt(a[2])));
+                int pedidoQtd = Math.max(0, Integer.parseInt(a[2]));
+                int qtd = this.p.estoqueBau != null && r.bauEstoque != null
+                        ? this.p.estoqueBau.retirar(r, cat, pedidoQtd)
+                        : this.p.reinos.retirar(r, cat, pedidoQtd);
                 if (qtd > 0) {
                     pl.getInventory().addItem(new ItemStack(Material.valueOf(mat), qtd)).values().forEach(sobra -> pl.getWorld().dropItem(pl.getLocation(), (ItemStack)sobra));
                 }
@@ -320,7 +353,8 @@ TabCompleter {
                         j.coroas += v2;
                     }
                 }
-                Comandos.info(pl, "Tesouro de " + r.nome + ": " + Diplomacia.fmt(r.tesouro) + " coroas (impostos: " + Diplomacia.fmt(Mundo.impostoPorHora(r.cidadaos(), r.nivel)) + "/hora). Suas: " + Diplomacia.fmt(j.coroas));
+                double impHora = br.reinos.regras.EconomiaVila.impostoEfetivoPorHora(r.cidadaos(), r.nivel, r.taxa, r.lealdade);
+                Comandos.info(pl, "Tesouro de " + r.nome + ": " + Diplomacia.fmt(r.tesouro) + " coroas (impostos: " + Diplomacia.fmt(impHora) + "/hora com taxa " + r.taxa + "x). Suas: " + Diplomacia.fmt(j.coroas));
                 break;
             }
             case "vender": 
@@ -355,16 +389,56 @@ TabCompleter {
                 break;
             }
             case "impostos": {
-                if (r == null || !pl.getUniqueId().equals(r.dono) || a.length < 2) {
-                    Comandos.info(pl, "Use /reino impostos <0,5 a 2,0> (s\u00f3 o soberano).");
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano ajusta os impostos (/reino impostos [0,5 a 2,0]).");
+                    return;
+                }
+                if (a.length < 2) {
+                    if (this.p.mercadorVila != null) this.p.mercadorVila.abrirGestao(pl, r);
                     return;
                 }
                 try {
                     Comandos.msg(pl, this.p.intrigas.taxa(r, Double.parseDouble(a[1].replace(',', '.'))));
                 }
                 catch (NumberFormatException e) {
-                    Comandos.info(pl, "Valor inv\u00e1lido.");
+                    Comandos.info(pl, "Valor inv\u00e1lido. Use /reino impostos <0,5 a 2,0> ou /reino impostos para abrir o painel.");
                 }
+                break;
+            }
+            case "cota": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano ajusta a cota de recursos da vila (/reino cota [0 a 100]).");
+                    return;
+                }
+                if (a.length < 2) {
+                    if (this.p.mercadorVila != null) this.p.mercadorVila.abrirGestao(pl, r);
+                    return;
+                }
+                try {
+                    int pct = Integer.parseInt(a[1].replace("%", "").trim());
+                    Comandos.msg(pl, this.p.intrigas.cota(r, pct));
+                }
+                catch (NumberFormatException e) {
+                    Comandos.info(pl, "Informe um n\u00famero de 0 a 100 (ex.: /reino cota 40) ou /reino cota para abrir o painel.");
+                }
+                break;
+            }
+            case "mercador": {
+                if (r == null) {
+                    Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
+                    return;
+                }
+                if (!pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "Procure o Mercador de " + r.nome + " na vila (s\u00f3 o soberano pode reposicion\u00e1-lo com /reino mercador).");
+                    return;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro do territ\u00f3rio de " + r.nome + " para posicionar o Mercador da Vila.");
+                    return;
+                }
+                this.p.vida.posicionarMercador(r, l);
+                Comandos.info(pl, "Mercador de " + r.nome + " posicionado aqui! Clique direito nele para negociar ou ajustar cota/impostos.");
                 break;
             }
             case "investigar": {
@@ -401,6 +475,101 @@ TabCompleter {
                 }
                 break;
             }
+            case "defesas":
+            case "camuflagem": {
+                this.p.defesas.comando(pl,sub,a.length>1?a[1]:"");break;
+            }
+            case "eclipse": {
+                if (this.p.climaLocal != null) this.p.climaLocal.comando(pl, a);
+                break;
+            }
+            case "bairro": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano delimita o bairro dos cidad\u00e3os (/reino bairro [raio|limpar]).");
+                    return;
+                }
+                if (a.length > 1 && a[1].equalsIgnoreCase("limpar")) {
+                    r.bairroCidadaos = null;
+                    this.p.armazem.salvar();
+                    if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                    Comandos.info(pl, "Restri\u00e7\u00e3o de bairro removida: os cidad\u00e3os podem morar em qualquer casa do territ\u00f3rio (exceto casas privadas).");
+                    break;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro do territ\u00f3rio de " + r.nome + " para marcar o bairro dos cidad\u00e3os.");
+                    return;
+                }
+                int raioBairro = 20;
+                if (a.length > 1) {
+                    try { raioBairro = Math.max(6, Math.min(80, Integer.parseInt(a[1]))); }
+                    catch (NumberFormatException ex) { Comandos.info(pl, "Use /reino bairro <6 a 80> ou /reino bairro limpar."); return; }
+                }
+                r.bairroCidadaos = l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + "," + raioBairro;
+                this.p.armazem.salvar();
+                if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                // Mostra contorno com partículas
+                for (int ang = 0; ang < 36; ang++) {
+                    double rad = ang * (Math.PI * 2.0 / 36.0);
+                    Location pt = new Location(l.getWorld(), l.getX() + Math.cos(rad) * raioBairro, l.getY() + 1.2, l.getZ() + Math.sin(rad) * raioBairro);
+                    pl.spawnParticle(org.bukkit.Particle.HAPPY_VILLAGER, pt, 2, 0.1, 0.2, 0.1);
+                }
+                Comandos.info(pl, "Bairro dos cidad\u00e3os marcado aqui com raio de " + raioBairro + " blocos! Os villagers s\u00f3 v\u00e3o morar em casas dentro desta \u00e1rea. (/reino bairro limpar para desfazer)");
+                break;
+            }
+            case "casaprivada":
+            case "minhacasa": {
+                if (r == null) {
+                    Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
+                    return;
+                }
+                if (a.length > 1 && a[1].equalsIgnoreCase("limpar")) {
+                    if (!pl.getUniqueId().equals(r.dono)) {
+                        Comandos.info(pl, "S\u00f3 o soberano pode limpar todas as casas privadas.");
+                        return;
+                    }
+                    r.casasPrivadas.clear();
+                    this.p.armazem.salvar();
+                    if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                    Comandos.info(pl, "Todas as zonas de casa privada de " + r.nome + " foram limpas.");
+                    break;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro da sua casa no territ\u00f3rio de " + r.nome + ".");
+                    return;
+                }
+                int raioCasa = 10;
+                if (a.length > 1) {
+                    try { raioCasa = Math.max(4, Math.min(30, Integer.parseInt(a[1]))); }
+                    catch (NumberFormatException ex) { Comandos.info(pl, "Use /reino casaprivada <4 a 30> ou /reino casaprivada limpar."); return; }
+                }
+                if (r.casasPrivadas.size() >= 12) {
+                    Comandos.info(pl, "Limite de 12 casas privadas por reino. Use /reino casaprivada limpar.");
+                    return;
+                }
+                r.casasPrivadas.add(l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + "," + raioCasa);
+                this.p.armazem.salvar();
+                if (this.p.evolucao != null) this.p.evolucao.invalidarExame(r);
+                for (int ang = 0; ang < 24; ang++) {
+                    double rad = ang * (Math.PI * 2.0 / 24.0);
+                    Location pt = new Location(l.getWorld(), l.getX() + Math.cos(rad) * raioCasa, l.getY() + 1.2, l.getZ() + Math.sin(rad) * raioCasa);
+                    pl.spawnParticle(org.bukkit.Particle.END_ROD, pt, 1, 0.05, 0.1, 0.05, 0.0);
+                }
+                Comandos.info(pl, "Casa privada marcada (raio " + raioCasa + " blocos)! Nenhum cidad\u00e3o vai morar, dormir nem fazer horta/curral aqui dentro.");
+                break;
+            }
+            case "cultivo": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) { Comandos.info(pl, "Só o soberano marca o cultivo marinho."); return; }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r || !br.reinos.servico.HabitatCidadao.submerso(l)) {
+                    Comandos.info(pl, "Marque o cultivo dentro da água e do seu território."); return;
+                }
+                r.cultivoMarinho = l.getBlockX()+","+l.getBlockY()+","+l.getBlockZ();
+                p.armazem.salvar();
+                Comandos.info(pl, "Cultivo marinho marcado: 9×9, até 6 blocos acima/abaixo. Plante algas; fazendeiros e coletores Tritões colhem o topo e preservam a base.");
+                break;
+            }
             case "pedreira": {
                 if (r == null || !pl.getUniqueId().equals(r.dono)) {
                     Comandos.info(pl, "S\u00f3 o soberano marca a pedreira.");
@@ -421,10 +590,11 @@ TabCompleter {
                     Comandos.info(pl, "Voc\u00ea n\u00e3o tem reino.");
                     return;
                 }
-                double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0);
-                int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 200);
+                double custoPorBloco = this.p.getConfig().getDouble("reinos.expansao-custo-por-bloco", 10.0)
+                        * (this.p.senado != null ? this.p.senado.multCustoExpansao() : 1.0);
+                int raioMax = this.p.getConfig().getInt("reinos.raio-maximo", 250);
                 if (a.length < 2) {
-                    Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + Regras.raioTerritorio(r.nivel) + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");
+                    Comandos.info(pl, "Raio atual de " + r.nome + ": " + r.raio() + " blocos (base " + r.raioBase() + " + " + r.raioExtra + " manual · m\u00e1x. " + raioMax + ").");
                     pl.sendMessage(Component.text("Use /reino expandir <blocos> (" + Diplomacia.fmt(custoPorBloco) + " coroas por bloco de raio; ex.: /reino expandir 10).", NamedTextColor.YELLOW));
                     return;
                 }
@@ -472,8 +642,8 @@ TabCompleter {
                     return;
                 }
                 this.p.materiais.solicitar(r,true);
-                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " sozinho quando tudo abaixo estiver pronto."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
-                Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando materiais e tempo estiverem prontos.");
+                if (!this.p.materiais.automatica(r)) { Comandos.info(pl,"Pedido de evolução salvo: o reino sobe para " + br.reinos.regras.Regras.nomeNivel(r.nivel + 1) + " após cumprir os requisitos e os cidadãos concluírem a obra."); this.p.evolucao.comando(pl, r, "requisitos", a); break; }
+                Comandos.info(pl,this.p.materiais.estado(r)+" O pedido fica salvo e começa quando os requisitos estiverem prontos e os cidadãos concluírem o trabalho.");
                 break;
             }
             case "convidar": {
@@ -678,6 +848,12 @@ TabCompleter {
     }
 
     private void diplomacia(Player pl, String[] a) {
+        if (a.length == 0 || a[0].equalsIgnoreCase("menu")) {
+            if (this.p.diplomaciaGui != null) {
+                this.p.diplomaciaGui.abrirLista(pl);
+                return;
+            }
+        }
         Dados.Reino alvo;
         Diplomacia d = this.p.diplomacia;
         Dados.Reino meu = this.p.armazem.reinoDe(pl.getUniqueId());
@@ -744,6 +920,8 @@ TabCompleter {
         if(r.ok()&&sub.equals("missao")&&a.length>2&&a[2].equalsIgnoreCase("cumprir"))this.p.aventura.evento(pl,"encomenda");
         if (r.ok() && (sub.equals("guerra") || sub.equals("aceitar") || sub.equals("romper") || sub.equals("aliar") && alvo.npc)) {
             Bukkit.broadcast(Component.text("\u00bb " + r.msg(), (TextColor)(sub.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GOLD)));
+        } else if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz")) && this.p.diplomaciaGui != null) {
+            this.p.diplomaciaGui.notificarProposta(meu, alvo, sub.equals("paz") ? "paz" : "alianca");
         }
         if (r.ok() && !alvo.npc && (sub.equals("aliar") || sub.equals("paz"))) {
             Player outro;
@@ -839,6 +1017,15 @@ TabCompleter {
                     nova = c.intrigasB;
                 }
                 Comandos.info(pl, "Voc\u00ea " + (nova ? "ligou" : "desligou") + " as intrigas de casamento. " + (c.intrigasLigadas() ? "Est\u00e3o ativas: casos secretos com nobres NPC s\u00e3o poss\u00edveis." : "S\u00f3 ficam ativas quando os dois c\u00f4njuges ligarem."));
+                break;
+            }
+            case "tp": {
+                if (this.p.casamentoBuffs != null) this.p.casamentoBuffs.teleportarConjuge(pl);
+                break;
+            }
+            case "alianca":
+            case "alian\u00e7a": {
+                if (this.p.casamentoBuffs != null) this.p.casamentoBuffs.entregarAlianca(pl);
                 break;
             }
             default: {
@@ -1018,6 +1205,15 @@ TabCompleter {
             if (a[0].equalsIgnoreCase("base")) {
                 return List.of("anterior","proxima","confirmar","cancelar").stream().filter(x->x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
             }
+            if (a[0].equalsIgnoreCase("estoque")) {
+                return List.of("definir", "remover").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (a[0].equalsIgnoreCase("eclipse")) {
+                return List.of("listar", "modo", "raio").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
+            if (a[0].equalsIgnoreCase("bairro") || a[0].equalsIgnoreCase("casaprivada") || a[0].equalsIgnoreCase("minhacasa")) {
+                return List.of("10", "20", "30", "limpar").stream().filter(x -> x.startsWith(a[1].toLowerCase(Locale.ROOT))).toList();
+            }
             String ult = a[1].toLowerCase(Locale.ROOT);
             List<String> l = br.reinos.servico.Evolucao.sugestoes(a[0].toLowerCase(Locale.ROOT), 1);
             if (!l.isEmpty()) return l.stream().filter(x -> x.startsWith(ult)).toList();
@@ -1029,11 +1225,11 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "investigar", "espiao", "rumores", "pedreira");
+            case "reino" -> List.of("fundar", "info", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
-            case "diplomacia" -> List.of("lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
+            case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");
-            case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "info");
+            case "casar" -> List.of("pedir", "aceitar", "recusar", "nobre", "divorciar", "herdeiro", "intrigas", "caso", "terminar", "legitimar", "tp", "alianca", "info");
             case "reinos" -> List.of("verificar", "autoteste", "testevida", "tempo", "resetar", "salvar", "recarregar", "npc", "raid", "tique", "sincronizar", "pack", "reconstruir", "caravana", "pedidos", "testerotina", "pix");
             case "origem" -> List.of("classe", "skin", "salao", "sair");
             case "titulo" -> s instanceof Player x ? this.p.eventos.titulosTab(x) : List.of();

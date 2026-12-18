@@ -14,6 +14,8 @@ public final class Progresso {
     public final Map<String,Integer> contadores=new HashMap<>(), repeticoes=new HashMap<>();
     public final Map<String,int[]> talentos=new HashMap<>();
     public final Map<String,String> especializacoes=new HashMap<>();
+    public final Map<String,Integer> nosArvore=new LinkedHashMap<>();
+    public int pontosBonusArvore;
     public final Map<String,Long> recargasClasse=new HashMap<>();
 
     public static int limiar(int nivel) {
@@ -34,6 +36,12 @@ public final class Progresso {
     public double recarga(Classe c){return 1-0.04*arvore(c)[0]-("disciplina".equals(especializacoes.get(c.name()))?.05:0);}
     public double alcance(Classe c){return 1+0.05*arvore(c)[1]+("versatilidade".equals(especializacoes.get(c.name()))?.05:0);}
     public double duracao(Classe c){return 1+0.10*arvore(c)[2]+("versatilidade".equals(especializacoes.get(c.name()))?.05:0);}
+    /** Pontos totais da Árvore Expandida de Habilidades (2 no nível 1 até 21 no nível 20 + bônus do Bestiário). */
+    public int pontosArvoreTotais(){return 1+nivel()+Math.max(0,pontosBonusArvore);}
+    public int pontosArvoreGastos(){int s=0;for(int v:nosArvore.values())s+=Math.max(0,v);return s;}
+    public int pontosArvoreLivres(){return Math.max(0,pontosArvoreTotais()-pontosArvoreGastos());}
+    public int nivelNo(String id){return nosArvore.getOrDefault(id,0);}
+    public void limparArvore(){nosArvore.clear();}
     public void entrar(long agora){
         if(saiuEm>0&&agora>saiuEm)descanso=(int)Math.min(240L,descanso+Math.min(48L,(agora-saiuEm)/HORA)*5L);
         saiuEm=0;

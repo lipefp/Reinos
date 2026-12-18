@@ -175,7 +175,8 @@ public final class Construtor implements org.bukkit.event.Listener {
                 if(indice[0]<fila.size()&&indice[0]>0&&p.getServer().getCurrentTick()%20<periodo){
                     var op=fila.get(indice[0]-1);var alvo=new org.bukkit.Location(w,r.x+op.x()+0.5,r.y+1,r.z+op.z()+0.5);
                     for(UUID id:equipe)if(Bukkit.getEntity(id) instanceof org.bukkit.entity.Mob mob){
-                        mob.getPathfinder().moveTo(alvo,0.65);mob.getEquipment().setItemInMainHand(new org.bukkit.inventory.ItemStack(Material.IRON_AXE));
+                        if(p.rotina!=null&&!p.rotina.moverEmObra(r,mob,alvo))continue;
+                        mob.getEquipment().setItemInMainHand(new org.bukkit.inventory.ItemStack(Material.IRON_AXE));
                         if(mob.getLocation().distanceSquared(alvo)<100){mob.swingMainHand();p.corpos.balancar(mob);}
                     }
                 }
@@ -201,6 +202,15 @@ public final class Construtor implements org.bukkit.event.Listener {
             int x=pes.getX(),z=pes.getZ();
             int y=w.getHighestBlockYAt(x,z,HeightMap.MOTION_BLOCKING_NO_LEAVES)+1;
             org.bukkit.Location alvo=new org.bukkit.Location(w,x+.5,y,z+.5,le.getLocation().getYaw(),le.getLocation().getPitch());
+            if(!(e instanceof org.bukkit.entity.Player)&&p.rotina!=null){
+                Dados.Reino dono=p.armazem.reinos.get(p.vida.reinoDe(e));
+                if(dono!=null){
+                    org.bukkit.Location habitat=p.rotina.nascimento(dono,alvo);
+                    if(habitat==null&&p.vida.racaDo(dono)==Raca.TRITAO)habitat=p.rotina.localSubmerso(dono,le.getLocation());
+                    if(habitat!=null)alvo=habitat;
+                    else if(p.vida.racaDo(dono)==Raca.TRITAO)continue;
+                }
+            }
             le.teleport(alvo);
             if(e instanceof org.bukkit.entity.Player pl)pl.sendActionBar(net.kyori.adventure.text.Component.text("Cuidado: obra em andamento em "+r.nome+"!"));
         }
