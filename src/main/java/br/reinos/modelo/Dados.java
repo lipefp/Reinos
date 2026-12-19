@@ -139,6 +139,7 @@ public final class Dados {
         public String mercadorPos;
         public String bauEstoque;
         public String bairroCidadaos;
+        public String rocaComunitaria;
         public final List<String> casasPrivadas = new ArrayList<String>();
         public long ultimaLealdade;
         public long ultimoConsumo;
