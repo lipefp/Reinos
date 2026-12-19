@@ -273,6 +273,12 @@ public final class Evolucao implements Listener {
         Exame ex = new Exame();
         ex.raio = R - 4;
         int Rt = R - 4;
+        // Raças pequenas (fada, gnomo, anão) usam alçapão como porta pequena: contamos alçapão como porta de casa.
+        Dados.Jogador donoJ = r.dono == null ? null : this.p.armazem.jogadores.get(r.dono);
+        br.reinos.modelo.Raca racaReino = r.npc ? r.racaNpc : (donoJ == null ? null : donoJ.raca);
+        boolean racaPequena = racaReino == br.reinos.modelo.Raca.FADA
+                || racaReino == br.reinos.modelo.Raca.GNOMO
+                || racaReino == br.reinos.modelo.Raca.ANAO;
         int casas = 0, oficinas = 0, plantas = 0, luzes = 0;
         Set<Material> tipos = EnumSet.noneOf(Material.class);
         List<int[]> camas = new ArrayList<>(), portas = new ArrayList<>(), ouros = new ArrayList<>(), bandeiras = new ArrayList<>();
@@ -300,6 +306,7 @@ public final class Evolucao implements Listener {
                         }
                     }
                     if (m.name().endsWith("_DOOR")) { BlockData bd = s.getBlockData(lx, yy, lz); if (bd instanceof Door dr && dr.getHalf() == org.bukkit.block.data.Bisected.Half.BOTTOM) portas.add(new int[]{x, yy, z}); }
+                    else if (racaPequena && m.name().endsWith("_TRAPDOOR")) portas.add(new int[]{x, yy, z});   // porta pequena das raças baixas
                     if (d <= Rt + 3 && d >= Rt * 0.55 && (m.name().endsWith("_DOOR") || m.name().endsWith("_FENCE_GATE"))) portao[0] = true;
                     if (OFICINAS.contains(m) && d <= Rt) { oficinas++; tipos.add(m); }
                     if (PLANTAS.contains(m) && d <= Rt) plantas++;
