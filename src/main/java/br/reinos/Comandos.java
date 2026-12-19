@@ -147,6 +147,7 @@ TabCompleter {
             case "painel": { this.p.painel.alternar(pl); break; }
             case "ranking": { this.p.painel.ranking(pl, a); break; }
             case "casa": { this.p.casa.voltar(pl); break; }
+            case "borda": case "fronteira": { this.p.borda.comando(pl, a); break; }
             case "projeto":
             case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.materiais.estado(r)); break; }
             case "requisitos":
@@ -730,7 +731,7 @@ TabCompleter {
                 break;
             }
             default: {
-                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira");
+                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda");
             }
         }
     }
@@ -1239,7 +1240,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "necessidades", "reunir", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "necessidades", "reunir", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "borda", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

@@ -62,6 +62,7 @@ public final class ReinosPlugin
     public Reinos reinos;
     public br.reinos.servico.Painel painel;
     public br.reinos.servico.Casa casa;
+    public br.reinos.servico.BordaReino borda;
     public br.reinos.servico.Perfil perfil;
     public Racas racas;
     public Skins skins;
@@ -222,6 +223,11 @@ public final class ReinosPlugin
         Bukkit.getPluginManager().registerEvents(this.painel, this);
         Bukkit.getPluginManager().registerEvents(new br.reinos.servico.Discord(this), this);
         this.casa = new br.reinos.servico.Casa(this);
+        // aviso ao cruzar território (título + relação) e /reino borda
+        Bukkit.getPluginManager().registerEvents(new Fronteiras(this), this);
+        this.borda = new br.reinos.servico.BordaReino(this);
+        Bukkit.getPluginManager().registerEvents(this.borda, this);
+        Bukkit.getScheduler().runTaskTimer(this, this.borda::tique, 20L, 10L);
         this.perfil = new br.reinos.servico.Perfil(this);
         this.getCommand("perfil").setExecutor(this.perfil);
         this.getCommand("recompensa").setExecutor(this.perfil);

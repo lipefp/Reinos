@@ -143,6 +143,11 @@ territorio:
   intervalo-aviso-segundos: 12
   mostrar-nivel: true
   mostrar-combate: true
+  # /reino borda: parede de partículas na borda dos territórios (só quem ligou vê)
+  borda:
+    alcance: 32       # mostra os trechos de borda a até N blocos do jogador
+    altura: 4         # blocos de altura da parede
+    espacamento: 1.0  # distância entre colunas
 
 reinos:
   # cada raça tem um só reino de jogadores; quem entra num reino passa a ser da raça dele
