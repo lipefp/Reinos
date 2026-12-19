@@ -291,11 +291,13 @@ public final class ArmasRaciais implements Listener, CommandExecutor {
             if (r == Raca.ELFO && t >= 4)
                 m.addEnchant(Enchantment.INFINITY, 1, true);
         });
-        // O arco élfico preserva animações vanilla; estágios 1–4 mapeiam nos modelos
-        // 1–3 do pack.
-        int modeloTier = n <= 2 ? 1 : n - 1;
+        // Cada estágio muda o visual: 1–3 usam os modelos 1–3 do pack e o 4 é o modelo 3 com brilho.
+        // O arco élfico preserva animações vanilla e escolhe o modelo por outro caminho.
+        int modeloTier = Math.min(Math.max(n, 1), 3);
         if (r != Raca.ELFO)
             it.setData(DataComponentTypes.ITEM_MODEL, Key.key("reinos", "armas/" + r.chave() + "_" + modeloTier));
+        if (n >= 4)
+            it.setData(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
         return it;
     }
 
