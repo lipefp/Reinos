@@ -512,13 +512,14 @@ BASE = 1.15
 GRANDES = {'meio_gigante': 1.35, 'orc': 1.3, 'morto_vivo': 1.3, 'tritao': 1.3, 'anao': 1.25, 'valhalla': 1.3, 'arboreo': 1.25, 'saci': 1.2}
 
 def display(raca):
-    # Os modelos são feitos em pé (cabo embaixo, ponta em cima). Os números da mão são os da espada vanilla,
-    # que é desenhada na diagonal, menos 45° no eixo z: assim a arma fica na mão igual à vanilla.
+    # Os modelos são feitos em pé (cabo embaixo, ponta em cima); a espada vanilla é desenhada na diagonal.
+    # Calibrado no jogo (teste com 4 variantes): 3ª pessoa = vanilla −45° no z, 1ª pessoa = vanilla +45° no z.
+    # A mão esquerda é o espelho da direita (y e z com sinal trocado).
     k = GRANDES.get(raca, BASE); s = lambda v: [round(v * k, 3)] * 3
     return {
         'thirdperson_righthand': {'rotation': [0, -90, 10], 'translation': [0, 4, .5], 'scale': s(.85)},
-        'thirdperson_lefthand': {'rotation': [0, 90, -100], 'translation': [0, 4, .5], 'scale': s(.85)},
-        'firstperson_righthand': {'rotation': [0, -90, -20], 'translation': [1.13, 3.2, 1.13], 'scale': s(.68)},
+        'thirdperson_lefthand': {'rotation': [0, 90, -10], 'translation': [0, 4, .5], 'scale': s(.85)},
+        'firstperson_righthand': {'rotation': [0, -90, 70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.68)},
         'firstperson_lefthand': {'rotation': [0, 90, -70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.68)},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': s(.5)},
         'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1, 1, 1]},
@@ -649,8 +650,8 @@ def desenho_arco(t, puxada):
 
 ARCO_DISPLAY = {
     'thirdperson_righthand': {'rotation': [-80, 260, -85], 'translation': [-1, -2, 2.5], 'scale': [1.05] * 3},
-    'thirdperson_lefthand': {'rotation': [-80, -280, -5], 'translation': [-1, -2, 2.5], 'scale': [1.05] * 3},
-    'firstperson_righthand': {'rotation': [0, -90, -20], 'translation': [1.13, 3.2, 1.13], 'scale': [.8] * 3},
+    'thirdperson_lefthand': {'rotation': [-80, -280, 85], 'translation': [-1, -2, 2.5], 'scale': [1.05] * 3},
+    'firstperson_righthand': {'rotation': [0, -90, 70], 'translation': [1.13, 3.2, 1.13], 'scale': [.8] * 3},
     'firstperson_lefthand': {'rotation': [0, 90, -70], 'translation': [1.13, 3.2, 1.13], 'scale': [.8] * 3},
     'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': [.5] * 3},
     'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1] * 3},
@@ -747,7 +748,7 @@ def main():
                 maos = modelo_ref(k)
                 if raca == 'tritao':   # tridente: ao carregar o arremesso a ponta vira para a frente
                     mt = dict(m0); disp = json.loads(json.dumps(m0['display']))
-                    disp['thirdperson_righthand']['rotation'] = [0, -90, -170]; disp['thirdperson_lefthand']['rotation'] = [0, 90, 80]
+                    disp['thirdperson_righthand']['rotation'] = [0, -90, -170]; disp['thirdperson_lefthand']['rotation'] = [0, 90, 170]
                     mt['display'] = disp
                     data[f'{base}models/item/armas/{k}_carregando.json'] = json.dumps(mt, separators=(',', ':')).encode()
                     maos = {'type': 'minecraft:condition', 'property': 'minecraft:using_item', 'on_false': modelo_ref(k), 'on_true': modelo_ref(f'{k}_carregando')}
