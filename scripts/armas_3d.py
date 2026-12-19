@@ -511,17 +511,28 @@ def materiais(arma):
 BASE = 1.15
 GRANDES = {'meio_gigante': 1.35, 'orc': 1.3, 'morto_vivo': 1.3, 'tritao': 1.3, 'anao': 1.25, 'valhalla': 1.3, 'arboreo': 1.25, 'saci': 1.2}
 
-def display(raca):
+def lado_do_fio(m):
+    """Média do deslocamento em x das peças fora do cabo: < −0,3 quer dizer lâmina/cabeça no lado −x."""
+    sx = sv = 0
+    for el in m['elements']:
+        (x0, y0, z0), (x1, y1, z1) = el['from'], el['to']
+        if x1 - x0 <= 2.3 and abs((x0 + x1) / 2 - 8) < .6: continue
+        v = (x1 - x0) * (y1 - y0) * (z1 - z0); sx += v * ((x0 + x1) / 2 - 8); sv += v
+    return sx / sv if sv else 0
+
+def display(raca, fio_neg=False):
     # Os modelos são feitos em pé (cabo embaixo, ponta em cima); a espada vanilla é desenhada na diagonal.
     # Calibrado no jogo: 1ª pessoa [0, 90, 70] (Teste F, fio para a frente) e menor para ficar menos colada;
     # 3ª pessoa com o mesmo giro de 180° no eixo da lâmina.
     # A mão esquerda é o espelho da direita (y e z com sinal trocado).
     k = GRANDES.get(raca, BASE); s = lambda v: [round(v * k, 3)] * 3
+    g = 90 if fio_neg else -90
     return {
-        'thirdperson_righthand': {'rotation': [0, 90, 10], 'translation': [0, 4, .5], 'scale': s(.85)},
-        'thirdperson_lefthand': {'rotation': [0, -90, -10], 'translation': [0, 4, .5], 'scale': s(.85)},
-        'firstperson_righthand': {'rotation': [0, 90, 70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.56)},
-        'firstperson_lefthand': {'rotation': [0, -90, -70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.56)},
+        # lâmina no lado −x (machados, khopesh): gira 180° no eixo do cabo para o fio ficar para a frente
+        'thirdperson_righthand': {'rotation': [0, -g, 10], 'translation': [0, 4, .5], 'scale': s(.85)},
+        'thirdperson_lefthand': {'rotation': [0, g, -10], 'translation': [0, 4, .5], 'scale': s(.85)},
+        'firstperson_righthand': {'rotation': [0, -g, 70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.56)},
+        'firstperson_lefthand': {'rotation': [0, g, -70], 'translation': [1.13, 3.2, 1.13], 'scale': s(.56)},
         'ground': {'rotation': [0, 0, 0], 'translation': [0, 2, 0], 'scale': s(.5)},
         'head': {'rotation': [0, 180, 0], 'translation': [0, 13, 7], 'scale': [1, 1, 1]},
         'fixed': {'rotation': [0, 180, 0], 'translation': [0, 0, 0], 'scale': [1, 1, 1]},
@@ -743,7 +754,7 @@ def main():
             else:
                 arma = desenho(raca, t); tex = textura(raca, t, materiais(arma)[len(LADRILHOS):])
                 gravar_png(data, f'{base}textures/item/armas/{k}.png', tex)
-                m0 = modelo(k, arma, t); m0['display'] = display(raca)
+                m0 = modelo(k, arma, t); m0['display'] = display(raca, lado_do_fio(m0) < -.3)
                 data[f'{base}models/item/armas/{k}.json'] = json.dumps(m0, separators=(',', ':')).encode()
                 gerados.append((k, len(m0['elements'])))
                 maos = modelo_ref(k)
