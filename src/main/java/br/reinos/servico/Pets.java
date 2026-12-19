@@ -31,6 +31,7 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 import org.bukkit.util.Transformation;
 import org.joml.AxisAngle4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 /**
@@ -145,6 +146,8 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
     private final Map<UUID, UUID> entidadeAtiva = new HashMap<>();
     /** pet -> ItemDisplay com o modelo 3D (reinos:pets/<raça>) que anda no lugar do bicho invisível. */
     private final Map<UUID, UUID> visual = new HashMap<>();
+    private final Map<UUID, TipoPet> visualTipo = new HashMap<>();
+    private final Map<UUID, double[]> anim = new HashMap<>();   // x, z da última posição e fase da animação
     private final Map<UUID, Long> descansoAte = new HashMap<>();
     private final Map<UUID, Long> cdVampiro = new HashMap<>();
 
@@ -321,10 +324,12 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
         pet.setInvisible(true);
         pet.setSilent(false);
         visual.put(pet.getUniqueId(), d.getUniqueId());
+        visualTipo.put(pet.getUniqueId(), tipo);
     }
 
     private void removerVisual(UUID petId) {
         UUID vid = visual.remove(petId);
+        visualTipo.remove(petId); anim.remove(petId);
         if (vid == null) return;
         Entity v = Bukkit.getEntity(vid);
         if (v != null) v.remove();
@@ -341,8 +346,10 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             if (pet == null || !pet.isValid() || v == null || !v.isValid()) {
                 if (v != null) v.remove();
                 itv.remove();
+                visualTipo.remove(en.getKey()); anim.remove(en.getKey());
                 continue;
             }
+            if (v instanceof ItemDisplay d && p.getConfig().getBoolean("pets.animacao", true)) animar(d, pet, visualTipo.get(en.getKey()));
             Location l = pet.getLocation();
             float yaw = pet instanceof LivingEntity le ? le.getBodyYaw() : l.getYaw();
             l.setYaw(yaw + giro);
@@ -350,6 +357,42 @@ public final class Pets implements Listener, CommandExecutor, TabCompleter {
             if (!v.getWorld().equals(l.getWorld()) || v.getLocation().distanceSquared(l) > 0.0004
                     || Math.abs(v.getLocation().getYaw() - l.getYaw()) > 0.5f) v.teleport(l);
         }
+    }
+
+    private static boolean voa(TipoPet t) {
+        return t == TipoPet.DRACONIANO || t == TipoPet.ELFO || t == TipoPet.FADA || t == TipoPet.VAMPIRO;
+    }
+
+    /**
+     * O modelo é uma peça só, então a animação é do corpo inteiro: quem voa flutua e balança;
+     * quem anda dá pulinhos e ginga enquanto se mexe e "respira" parado. A interpolação de 2 ticks
+     * do ItemDisplay deixa o movimento liso no cliente.
+     */
+    private void animar(ItemDisplay d, Entity pet, TipoPet tipo) {
+        if (tipo == null) return;
+        float s = escalaModelo(tipo);
+        Location l = pet.getLocation();
+        double[] a = anim.computeIfAbsent(pet.getUniqueId(), k -> new double[]{l.getX(), l.getZ(), Math.random() * 6});
+        double andou = Math.hypot(l.getX() - a[0], l.getZ() - a[1]);
+        a[0] = l.getX(); a[1] = l.getZ();
+        boolean andando = andou > 0.03;
+        a[2] += voa(tipo) ? (andando ? 0.55 : 0.35) : (andando ? 0.9 : 0.22);
+        double f = a[2];
+        float dy = 0f, giro = 0f, sx = 1f, sy = 1f;
+        if (voa(tipo)) {
+            dy = (float) (0.09 * s * Math.sin(f * 0.5) + 0.05 * s);
+            giro = (float) Math.toRadians(7 * Math.sin(f * 0.5 + 1.2));
+        } else if (andando) {
+            dy = (float) (0.07 * s * Math.abs(Math.sin(f)));
+            giro = (float) Math.toRadians(5 * Math.sin(f));
+        } else {
+            sy = (float) (1 + 0.025 * Math.sin(f * 0.6));
+            sx = (float) (1 - 0.012 * Math.sin(f * 0.6));
+        }
+        d.setInterpolationDelay(0);
+        d.setInterpolationDuration(2);
+        d.setTransformation(new Transformation(new Vector3f(0f, 0.5f * s * sy + dy, 0f), new Quaternionf().rotateZ(giro),
+                new Vector3f(s * sx, s * sy, s * sx), new Quaternionf()));
     }
 
     public void dispensarEntidade(UUID donoId) {
