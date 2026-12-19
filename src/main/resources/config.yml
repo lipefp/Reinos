@@ -257,3 +257,9 @@ defesas:
 eclipse:
   raio-padrao: 36
   maximo-por-jogador: 4
+
+# mascotes raciais (/pet): modelo 3D do pack (reinos:pets/<raça>) no lugar do bicho do jogo
+pets:
+  modelo-3d: true
+  # o item_display vem girado 180°; se o pet andar de costas no jogo, troque para 0
+  modelo-giro: 180
