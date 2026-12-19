@@ -138,7 +138,7 @@ public final class FazendaCidadao {
                             y.set(secPath + ".donoIndice", indice);
                             salvar();
                             if (!tritao) v.getPathfinder().moveTo(loc.clone().add(1.5, 1, 1.5), 0.65);
-                            notificar(r, "🌱 " + nomeCid + " construiu uma pequena horta perto de sua casa!");
+                            notificar(r, "🌱 " + nomeCid + (zonaRoca(r) != null && !tritao ? " plantou uma horta na roça comunitária!" : " construiu uma pequena horta perto de sua casa!"));
                             construidosNesteTique++;
                             continue;
                         }
@@ -152,7 +152,7 @@ public final class FazendaCidadao {
                             y.set(secPath + ".animal", ANIMAIS[tipoIdx].name());
                             salvar();
                             v.getPathfinder().moveTo(loc.clone().add(2, 1, 2), 0.65);
-                            notificar(r, "🐾 " + nomeCid + " montou um curral com " + NOMES_ANIMAIS[tipoIdx] + " perto de sua casa!");
+                            notificar(r, "🐾 " + nomeCid + " montou um curral com " + NOMES_ANIMAIS[tipoIdx] + (zonaRoca(r) != null ? " na roça comunitária!" : " perto de sua casa!"));
                             construidosNesteTique++;
                             continue;
                         }
@@ -278,19 +278,25 @@ public final class FazendaCidadao {
         Location centro = p.vida.centro(r);
         if (centro == null) return null;
         int raioLim = Math.max(8, r.raio() - 4);
+        // Roça comunitária (/reino roca): com ela marcada, hortas e currais novos só nascem lá dentro
+        int[] roca = zonaRoca(r);
+        Location origem = roca == null ? porta : new Location(w, roca[0], roca[1], roca[2]);
+        int distMin = roca == null ? 4 : 0, distMax = roca == null ? 13 : Math.max(0, roca[3] - (tam + 1) / 2);
+        int passo = roca == null ? 2 : 1, angulos = roca == null ? 8 : 16;
 
-        for (int dist = 4; dist <= 13; dist += 2) {
-            for (int ang = 0; ang < 8; ang++) {
-                double rad = ang * (Math.PI / 4.0) + (dist * 0.35);
-                int bx = porta.getBlockX() + (int) Math.round(Math.cos(rad) * dist);
-                int bz = porta.getBlockZ() + (int) Math.round(Math.sin(rad) * dist);
+        for (int dist = distMin; dist <= distMax; dist += passo) {
+            for (int ang = 0; ang < (dist == 0 ? 1 : angulos); ang++) {
+                double rad = ang * (Math.PI * 2.0 / angulos) + (dist * 0.35);
+                int bx = origem.getBlockX() + (int) Math.round(Math.cos(rad) * dist) - (roca == null ? 0 : tam / 2);
+                int bz = origem.getBlockZ() + (int) Math.round(Math.sin(rad) * dist) - (roca == null ? 0 : tam / 2);
                 if (Math.hypot(bx + tam / 2.0 - centro.getX(), bz + tam / 2.0 - centro.getZ()) > raioLim) continue;
+                if (roca != null && !cabeNaRoca(roca, bx, bz, tam)) continue;
                 if (Evolucao.dentroDeCasaPrivada(r, bx + tam / 2, bz + tam / 2)) continue;
                 if (!longeDeExistentes(r, bx, bz, tam, evitar)) continue;
                 if (!w.isChunkLoaded(bx >> 4, bz >> 4) || !w.isChunkLoaded((bx + tam) >> 4, (bz + tam) >> 4)) continue;
 
                 int yRef = w.getHighestBlockYAt(bx, bz, HeightMap.MOTION_BLOCKING_NO_LEAVES);
-                if (Math.abs(yRef - porta.getBlockY()) > 4) continue;
+                if (Math.abs(yRef - origem.getBlockY()) > 4) continue;
 
                 boolean ok = true;
                 // Checa margem de 1 bloco ao redor para não colar em paredes/portas de casas
@@ -317,6 +323,37 @@ public final class FazendaCidadao {
             }
         }
         return null;
+    }
+
+    /** Lê r.rocaComunitaria ("x,y,z,raio"); null quando não há roça marcada. */
+    static int[] zonaRoca(Dados.Reino r) {
+        if (r.rocaComunitaria == null || r.rocaComunitaria.isBlank()) return null;
+        String[] pts = r.rocaComunitaria.split(",");
+        if (pts.length < 4) return null;
+        try {
+            return new int[]{Integer.parseInt(pts[0].trim()), Integer.parseInt(pts[1].trim()), Integer.parseInt(pts[2].trim()), Math.max(3, Integer.parseInt(pts[3].trim()))};
+        } catch (NumberFormatException e) { return null; }
+    }
+
+    /** O lote inteiro (tam × tam a partir de bx,bz) precisa caber no círculo da roça. */
+    static boolean cabeNaRoca(int[] roca, int bx, int bz, int tam) {
+        for (int[] c : new int[][]{{bx, bz}, {bx + tam - 1, bz}, {bx, bz + tam - 1}, {bx + tam - 1, bz + tam - 1}})
+            if (Math.hypot(c[0] + .5 - (roca[0] + .5), c[1] + .5 - (roca[2] + .5)) > roca[3]) return false;
+        return true;
+    }
+
+    /** Esquece as hortas e currais registrados do reino para os cidadãos montarem novos (na roça, se houver). Os blocos antigos ficam no mundo. */
+    public int esquecerFazendas(Dados.Reino r) {
+        ConfigurationSection sec = y.getConfigurationSection("reinos." + r.id);
+        int n = 0;
+        if (sec != null) for (String ck : sec.getKeys(false)) {
+            if (sec.contains(ck + ".horta")) n++;
+            if (sec.contains(ck + ".curral")) n++;
+        }
+        y.set("reinos." + r.id, null);
+        proximaTentativaCasa.keySet().removeIf(k -> k.startsWith(r.id + ":"));
+        salvar();
+        return n;
     }
 
     private Location acharEspacoSubmerso(Dados.Reino r, Location porta, int tam) {

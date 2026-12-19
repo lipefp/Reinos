@@ -148,6 +148,7 @@ TabCompleter {
             case "ranking": { this.p.painel.ranking(pl, a); break; }
             case "casa": { this.p.casa.voltar(pl); break; }
             case "borda": case "fronteira": { this.p.borda.comando(pl, a); break; }
+            case "mapa": { this.p.borda.mapa(pl); break; }
             case "projeto":
             case "obras": { Comandos.info(pl, r == null ? "Você não tem reino." : "Obras de "+r.nome+": "+this.p.materiais.estado(r)); break; }
             case "requisitos":
@@ -532,6 +533,45 @@ TabCompleter {
                 Comandos.info(pl, "Bairro dos cidad\u00e3os marcado aqui com raio de " + raioBairro + " blocos! Os villagers s\u00f3 v\u00e3o morar em casas dentro desta \u00e1rea. (/reino bairro limpar para desfazer)");
                 break;
             }
+            case "roca":
+            case "fazendacomunitaria": {
+                if (r == null || !pl.getUniqueId().equals(r.dono)) {
+                    Comandos.info(pl, "S\u00f3 o soberano marca a ro\u00e7a comunit\u00e1ria (/reino roca [raio|realocar|limpar]).");
+                    return;
+                }
+                String op = a.length > 1 ? a[1].toLowerCase(Locale.ROOT) : "";
+                if (op.equals("limpar")) {
+                    r.rocaComunitaria = null;
+                    this.p.armazem.salvar();
+                    Comandos.info(pl, "Ro\u00e7a comunit\u00e1ria desmarcada: as hortas e currais novos voltam a nascer perto de cada casa.");
+                    break;
+                }
+                if (op.equals("realocar")) {
+                    if (r.rocaComunitaria == null) { Comandos.info(pl, "Marque a ro\u00e7a primeiro com /reino roca [raio]."); return; }
+                    int n = this.p.fazendas == null ? 0 : this.p.fazendas.esquecerFazendas(r);
+                    Comandos.info(pl, "Os cidad\u00e3os v\u00e3o montar " + (n == 0 ? "as hortas e currais" : "de novo " + n + " hortas/currais") + " na ro\u00e7a, um de cada vez. Os antigos ficam no lugar: quebre se quiser (os animais tamb\u00e9m s\u00e3o seus).");
+                    break;
+                }
+                Location l = pl.getLocation();
+                if (this.p.reinos.reinoEm(l.getWorld().getName(), l.getBlockX(), l.getBlockZ()) != r) {
+                    Comandos.info(pl, "Fique dentro do territ\u00f3rio de " + r.nome + " para marcar a ro\u00e7a.");
+                    return;
+                }
+                int raioRoca = 12;
+                if (!op.isEmpty()) {
+                    try { raioRoca = Math.max(5, Math.min(30, Integer.parseInt(op))); }
+                    catch (NumberFormatException ex) { Comandos.info(pl, "Use /reino roca <5 a 30>, /reino roca realocar ou /reino roca limpar."); return; }
+                }
+                r.rocaComunitaria = l.getBlockX() + "," + l.getBlockY() + "," + l.getBlockZ() + "," + raioRoca;
+                this.p.armazem.salvar();
+                for (int ang = 0; ang < 36; ang++) {
+                    double rad = ang * (Math.PI * 2.0 / 36.0);
+                    Location pt = new Location(l.getWorld(), l.getX() + Math.cos(rad) * raioRoca, l.getY() + 1.2, l.getZ() + Math.sin(rad) * raioRoca);
+                    pl.spawnParticle(org.bukkit.Particle.COMPOSTER, pt, 3, 0.1, 0.2, 0.1);
+                }
+                Comandos.info(pl, "Ro\u00e7a comunit\u00e1ria marcada aqui (raio " + raioRoca + ")! Hortas e currais novos dos cidad\u00e3os s\u00f3 nascem dentro dela, em ch\u00e3o de grama plano. Para mudar as que j\u00e1 existem: /reino roca realocar.");
+                break;
+            }
             case "casaprivada":
             case "minhacasa": {
                 if (r == null) {
@@ -731,7 +771,7 @@ TabCompleter {
                 break;
             }
             default: {
-                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda");
+                Comandos.info(pl, "/reino fundar|info|requisitos|obra|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca");
             }
         }
     }
@@ -1240,7 +1280,7 @@ TabCompleter {
             return null;
         }
         List<String> op = switch (cmd.getName().toLowerCase(Locale.ROOT)) {
-            case "reino" -> List.of("fundar", "info", "necessidades", "reunir", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "borda", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
+            case "reino" -> List.of("fundar", "info", "necessidades", "reunir", "estoque", "monumentos", "festival", "diplomacia", "guerra", "aliados", "expandir", "painel", "ranking", "casa", "requisitos", "obra", "molde", "ajudantes", "projeto", "pedidos", "cronica", "obras", "construir", "base", "cidadaos", "recolher", "depositar", "retirar", "tesouro", "vender", "comprar", "evoluir", "convidar", "entrar", "sair", "lista", "traidor", "festa", "impostos", "cota", "mercador", "bairro", "borda", "mapa", "roca", "casaprivada", "minhacasa", "eclipse", "investigar", "espiao", "rumores", "pedreira", "cultivo", "defesas", "camuflagem");
             case "espiao" -> List.of("enviar", "lista");
             case "diplomacia" -> List.of("menu", "lista", "aliar", "guerra", "paz", "aceitar", "romper", "presente", "missao");
             case "coroas" -> List.of("pagar", "dar");

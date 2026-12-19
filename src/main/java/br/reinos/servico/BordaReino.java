@@ -107,6 +107,55 @@ public final class BordaReino implements Listener {
         }
     }
 
+    /** /reino mapa: mapa em texto no chat, como o /f map do Factions. Norte para cima, você no meio. */
+    public void mapa(Player pl) {
+        Location l = pl.getLocation();
+        World w = l.getWorld();
+        if (w == null) return;
+        int cel = Math.max(2, Math.min(32, p.getConfig().getInt("territorio.mapa.blocos-por-quadrado", 8)));
+        int cols = 33, lins = 11;
+        int pcx = Math.floorDiv(l.getBlockX(), cel), pcz = Math.floorDiv(l.getBlockZ(), cel);
+        Dados.Reino meu = p.armazem.reinoDe(pl.getUniqueId());
+        java.util.Map<Dados.Reino, NamedTextColor> vistos = new java.util.LinkedHashMap<>();
+        pl.sendMessage(Component.text("—— Mapa dos reinos · " + cel + " blocos por quadrado · Norte ↑ ——", NamedTextColor.GOLD));
+        for (int lz = 0; lz < lins; lz++) {
+            net.kyori.adventure.text.TextComponent.Builder linha = Component.text();
+            StringBuilder trecho = new StringBuilder();
+            NamedTextColor corTrecho = null;
+            for (int cx = 0; cx < cols; cx++) {
+                int gx = pcx + cx - cols / 2, gz = pcz + lz - lins / 2;
+                int bx = gx * cel + cel / 2, bz = gz * cel + cel / 2;
+                char ch; NamedTextColor c;
+                Dados.Reino r = p.reinos.reinoEm(w.getName(), bx, bz);
+                Dados.Reino comCentro = null;
+                for (Dados.Reino o : p.armazem.reinos.values())
+                    if (w.getName().equals(o.mundo) && Math.floorDiv(o.x, cel) == gx && Math.floorDiv(o.z, cel) == gz) { comCentro = o; break; }
+                if (gx == pcx && gz == pcz) { ch = 'X'; c = NamedTextColor.WHITE; }
+                else if (comCentro != null) { ch = '+'; c = corNome(meu, comCentro); vistos.put(comCentro, c); }
+                else if (r != null) { ch = '#'; c = corNome(meu, r); vistos.put(r, c); }
+                else { ch = '-'; c = NamedTextColor.DARK_GRAY; }
+                if (c != corTrecho && trecho.length() > 0) { linha.append(Component.text(trecho.toString(), corTrecho)); trecho.setLength(0); }
+                corTrecho = c; trecho.append(ch);
+            }
+            if (trecho.length() > 0) linha.append(Component.text(trecho.toString(), corTrecho));
+            pl.sendMessage(linha.build());
+        }
+        net.kyori.adventure.text.TextComponent.Builder leg = Component.text().append(Component.text("X você  + centro  ", NamedTextColor.GRAY));
+        if (vistos.isEmpty()) leg.append(Component.text("Nenhum reino por perto.", NamedTextColor.DARK_GRAY));
+        for (var e : vistos.entrySet()) leg.append(Component.text("# " + e.getKey().nome + "  ", e.getValue()));
+        pl.sendMessage(leg.build());
+    }
+
+    private NamedTextColor corNome(Dados.Reino meu, Dados.Reino r) {
+        Mundo.Relacao tratado = meu == null ? Mundo.Relacao.NEUTRO : p.armazem.relacao(meu.id, r.id);
+        return switch (Fronteiras.relacao(meu == r, p.reinos.aliados(meu, r), tratado)) {
+            case "Seu reino" -> NamedTextColor.GREEN;
+            case "Aliado" -> NamedTextColor.AQUA;
+            case "Inimigo" -> NamedTextColor.RED;
+            default -> NamedTextColor.YELLOW;
+        };
+    }
+
     private Color cor(Dados.Reino meu, Dados.Reino r) {
         Mundo.Relacao tratado = meu == null ? Mundo.Relacao.NEUTRO : p.armazem.relacao(meu.id, r.id);
         return switch (Fronteiras.relacao(meu == r, p.reinos.aliados(meu, r), tratado)) {

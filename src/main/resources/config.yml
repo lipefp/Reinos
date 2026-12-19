@@ -148,6 +148,8 @@ territorio:
     alcance: 32       # mostra os trechos de borda a até N blocos do jogador
     altura: 4         # blocos de altura da parede
     espacamento: 1.0  # distância entre colunas
+  mapa:
+    blocos-por-quadrado: 8   # /reino mapa
 
 reinos:
   # cada raça tem um só reino de jogadores; quem entra num reino passa a ser da raça dele
