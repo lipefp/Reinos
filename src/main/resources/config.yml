@@ -143,6 +143,7 @@ territorio:
   intervalo-aviso-segundos: 12
   mostrar-nivel: true
   mostrar-combate: true
+  som-entrada: true    # buzina de ataque ao entrar em reino inimigo, sininho nos outros
   # /reino borda: parede de partículas na borda dos territórios (só quem ligou vê)
   borda:
     alcance: 32       # mostra os trechos de borda a até N blocos do jogador

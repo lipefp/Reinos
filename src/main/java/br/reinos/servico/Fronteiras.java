@@ -79,6 +79,9 @@ public final class Fronteiras implements Listener {
         pl.showTitle(Title.title(Component.text(r.nome, NamedTextColor.GOLD), Component.text(subtitulo, cor),
             Title.Times.times(Duration.ofMillis(350), Duration.ofSeconds(4), Duration.ofMillis(700))));
         if (p.getConfig().getBoolean("territorio.mostrar-combate", true)) pl.sendActionBar(Component.text(combate(pl, r), cor));
+        if (p.getConfig().getBoolean("territorio.som-entrada", true))
+            pl.playSound(pl.getLocation(), rel.equals("Inimigo") ? org.bukkit.Sound.EVENT_RAID_HORN : org.bukkit.Sound.BLOCK_NOTE_BLOCK_CHIME,
+                rel.equals("Inimigo") ? 0.6f : 0.5f, rel.equals("Inimigo") ? 1.0f : 1.4f);
     }
 
     @EventHandler(priority=EventPriority.MONITOR, ignoreCancelled=true)

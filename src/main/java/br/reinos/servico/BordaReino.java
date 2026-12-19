@@ -25,6 +25,8 @@ import org.bukkit.event.player.PlayerQuitEvent;
 public final class BordaReino implements Listener {
     private final ReinosPlugin p;
     private final Set<UUID> ligados = new HashSet<>();
+    private final java.util.Map<UUID, String> dentroDe = new java.util.HashMap<>();
+    private final java.util.Map<UUID, Long> entrouEm = new java.util.HashMap<>();
     private long tiques;
 
     public BordaReino(ReinosPlugin p) { this.p = p; }
@@ -99,7 +101,11 @@ public final class BordaReino implements Listener {
                     pl.spawnParticle(Particle.DUST, x, base + 0.3 + k, z, 1, 0, 0, 0, 0, cor);
             }
         }
-        if (maisPerto != null && distBorda <= alcance * 2 && tiques % 2 == 0) {
+        // não cobre o aviso de entrada (título + combate) logo depois de cruzar a borda
+        String idDentro = dentro == null ? "" : dentro.id;
+        if (!idDentro.equals(dentroDe.put(pl.getUniqueId(), idDentro))) entrouEm.put(pl.getUniqueId(), System.currentTimeMillis());
+        boolean recente = System.currentTimeMillis() - entrouEm.getOrDefault(pl.getUniqueId(), 0L) < 4000;
+        if (!recente && maisPerto != null && distBorda <= alcance * 2 && tiques % 2 == 0) {
             String txt = dentro == maisPerto
                 ? "Borda de " + maisPerto.nome + " a " + (int) Math.round(distBorda) + " blocos"
                 : maisPerto.nome + " começa a " + (int) Math.round(distBorda) + " blocos";
@@ -166,5 +172,7 @@ public final class BordaReino implements Listener {
         };
     }
 
-    @EventHandler public void sair(PlayerQuitEvent e) { ligados.remove(e.getPlayer().getUniqueId()); }
+    @EventHandler public void sair(PlayerQuitEvent e) {
+        UUID id = e.getPlayer().getUniqueId(); ligados.remove(id); dentroDe.remove(id); entrouEm.remove(id);
+    }
 }
