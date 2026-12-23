@@ -3,6 +3,8 @@ on:
   push:
     branches:
       - "codex/refatoracao-base-testes"
+      - "dev"
+      - "testes"
   pull_request:
   workflow_dispatch:
 permissions:
