@@ -272,3 +272,7 @@ pets:
   # o item_display vem girado 180°; se o pet andar de costas no jogo, troque para 0
   modelo-giro: 180
   animacao: true      # flutuar/balançar quem voa, pulinhos ao andar e respiração parado
+
+# Piloto: cada soberano ainda precisa usar /colonia ativar.
+colonia:
+  ativa: false
