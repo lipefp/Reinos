@@ -5,6 +5,9 @@ api-version: '26.3'
 description: Reinos, raças, classes, cidadãos e dinastias para o servidor REINOS.
 authors: [Miguel]
 commands:
+  colonia:
+    description: Organiza postos e áreas de trabalho do reino.
+    usage: /colonia lista
   arma:
     description: Arma tradicional da raça, melhorias e recuperação.
   missoes:
