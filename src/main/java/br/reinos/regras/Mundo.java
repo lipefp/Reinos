@@ -118,16 +118,10 @@ public final class Mundo {
         if (agora < tregaAte) {
             return false;
         }
-        return switch (p.ordinal()) {
-            default -> throw new MatchException(null, null);
-            case 2 -> true;
-            case 1 -> {
-                if (rep <= -20 && nivelNpc >= nivelJogador) {
-                    yield true;
-                }
-                yield false;
-            }
-            case 0, 3 -> rep <= -70;
+        return switch (p) {
+            case BARBARO -> true;
+            case EXPANSIONISTA -> rep <= -20 && nivelNpc >= nivelJogador;
+            case MERCADOR, MISTICO -> rep <= -70;
         };
     }
 
@@ -149,19 +143,19 @@ public final class Mundo {
 
     public static int nivelNpc(long criadoEm, long agora, Personalidade p) {
         double dias = (double)(agora - criadoEm) / 8.64E7;
-        double porNivel = switch (p.ordinal()) {
-            case 1 -> 3.0;
-            case 2 -> 6.0;
-            default -> 4.5;
+        double porNivel = switch (p) {
+            case EXPANSIONISTA -> 3.0;
+            case BARBARO -> 6.0;
+            case MERCADOR, MISTICO -> 4.5;
         };
         return Math.min(6, 1 + (int)(dias / porNivel));
     }
 
     public static double raidsPorDia(Personalidade p) {
-        return switch (p.ordinal()) {
-            case 2 -> 1.0;
-            case 1 -> 0.5;
-            default -> 0.15;
+        return switch (p) {
+            case BARBARO -> 1.0;
+            case EXPANSIONISTA -> 0.5;
+            case MERCADOR, MISTICO -> 0.15;
         };
     }
 
