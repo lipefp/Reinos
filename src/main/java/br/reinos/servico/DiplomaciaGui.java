@@ -13,7 +13,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -37,7 +36,6 @@ public final class DiplomaciaGui implements Listener {
       10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25, 28, 29, 30, 31, 32, 33, 34, 37, 38, 39, 40, 41, 42, 43
    };
    private final ReinosPlugin p;
-   private final Map<UUID, String> confirmacao = new HashMap<>();
 
    public DiplomaciaGui(ReinosPlugin p) {
       this.p = p;
@@ -89,7 +87,6 @@ public final class DiplomaciaGui implements Listener {
    }
 
    public void abrirLista(Player pl) {
-      this.confirmacao.remove(pl.getUniqueId());
       Dados.Reino meu = this.p.armazem.reinoDe(pl.getUniqueId());
       Diplomacia d = this.p.diplomacia;
       DiplomaciaGui.HolderLista h = new DiplomaciaGui.HolderLista();
@@ -245,15 +242,14 @@ public final class DiplomaciaGui implements Listener {
                );
             h.acoes.put(11, "aliar");
          } else if (rel == Mundo.Relacao.ALIANCA) {
-            boolean conf = ("romper:" + alvo.id).equals(this.confirmacao.get(pl.getUniqueId()));
             h.inv
                .setItem(
                   11,
                   item(
-                     conf ? Material.RED_CONCRETE : Material.BARRIER,
-                     conf ? "⚠ Confirmar: Romper Aliança" : "\ud83d\udc94 Romper Aliança",
+                     Material.BARRIER,
+                     "\ud83d\udc94 Romper Aliança",
                      NamedTextColor.RED,
-                     List.of(conf ? "Clique novamente para encerrar a aliança!" : "Encerra a aliança com " + alvo.nome + " (pede confirmação)")
+                     List.of("Encerra a aliança com " + alvo.nome + ".", "Abre a tela de confirmação.")
                   )
                );
             h.acoes.put(11, "romper");
@@ -278,18 +274,14 @@ public final class DiplomaciaGui implements Listener {
          }
 
          if (rel != Mundo.Relacao.GUERRA) {
-            boolean conf = ("guerra:" + alvo.id).equals(this.confirmacao.get(pl.getUniqueId()));
             h.inv
                .setItem(
                   15,
                   item(
-                     conf ? Material.RED_CONCRETE : Material.DIAMOND_SWORD,
-                     conf ? "⚠ CONFIRMAR: Declarar Guerra!" : "⚔ Declarar Guerra",
+                     Material.DIAMOND_SWORD,
+                     "⚔ Declarar Guerra",
                      NamedTextColor.RED,
-                     List.of(
-                        conf ? "Clique mais uma vez para declarar guerra a " + alvo.nome + "!" : "Inicia guerra oficial contra " + alvo.nome + ".",
-                        "Pede 2º clique para evitar cliques acidentais."
-                     )
+                     List.of("Inicia guerra oficial contra " + alvo.nome + ".", "Abre a tela de confirmação.")
                   )
                );
             h.acoes.put(15, "guerra");
@@ -406,15 +398,13 @@ public final class DiplomaciaGui implements Listener {
                }
 
                if (acao.equals("guerra") || acao.equals("romper")) {
-                  String chave = acao + ":" + alvo.id;
-                  if (!chave.equals(this.confirmacao.get(pl.getUniqueId()))) {
-                     this.confirmacao.put(pl.getUniqueId(), chave);
-                     pl.playSound(pl.getLocation(), Sound.UI_BUTTON_CLICK, 0.9F, 0.8F);
-                     this.abrirAcoes(pl, alvo);
-                     return;
+                  Runnable depois = () -> this.abrirAcoes(pl, alvo);
+                  if (acao.equals("guerra")) {
+                     this.p.confirmacaoDiplomacia.guerra(pl, alvo, depois);
+                  } else {
+                     this.p.confirmacaoDiplomacia.romper(pl, alvo, depois);
                   }
-
-                  this.confirmacao.remove(pl.getUniqueId());
+                  return;
                }
 
                Diplomacia d = this.p.diplomacia;
@@ -423,8 +413,6 @@ public final class DiplomaciaGui implements Listener {
                   case "aceitar" -> d.aceitar(meu, alvo);
                   case "aliar" -> alvo.npc ? d.pedirAliancaNpc(meu, alvo) : d.propor(meu, alvo, "alianca");
                   case "paz" -> alvo.npc ? d.pedirPazNpc(meu, alvo, true) : d.propor(meu, alvo, "paz");
-                  case "guerra" -> d.declararGuerra(meu, alvo);
-                  case "romper" -> d.romperAlianca(meu, alvo);
                   case "presente" -> d.presente(meu, alvo, 100);
                   default -> Reinos.R.erro("Ação inválida.");
                };
@@ -432,15 +420,13 @@ public final class DiplomaciaGui implements Listener {
                pl.playSound(pl.getLocation(), res.ok() ? Sound.ENTITY_VILLAGER_YES : Sound.ENTITY_VILLAGER_NO, 0.9F, 1.0F);
                if (res.ok()) {
                   this.p.armazem.salvar();
-                  if (!acao.equals("guerra")
-                     && !acao.equals("aceitar")
-                     && !acao.equals("romper")
+                  if (!acao.equals("aceitar")
                      && (!alvo.npc || !acao.equals("aliar") && !acao.equals("paz"))) {
                      if (!alvo.npc && (acao.equals("aliar") || acao.equals("paz"))) {
                         this.notificarProposta(meu, alvo, acao.equals("paz") ? "paz" : "alianca");
                      }
                   } else {
-                     Bukkit.broadcast(Component.text("» " + res.msg(), acao.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GOLD));
+                     Bukkit.broadcast(Component.text("» " + res.msg(), NamedTextColor.GOLD));
                   }
                }
 

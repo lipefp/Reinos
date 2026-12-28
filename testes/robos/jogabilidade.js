@@ -214,7 +214,8 @@ async function bater(b, alvo, vezes = 1) { for (let k = 0; k < vezes; k++) { con
   checar('Sem guerra, poção de cura arremessada pela Bia ainda cura a Ana (' + ferida + ' → ' + ana.health + ')', ana.health > ferida)
 
   // ---------------- PvP em guerra
-  i = await cmd(bia, '/diplomacia guerra Pedraforte', 1500)
+  i = desde(bia); await cmd(bia, '/diplomacia guerra Pedraforte', 2500)
+  await bia.clickWindow(24, 0, 0); await w(1500)   // tela de confirmação: o botão libera depois de 1 s
   checar('Bia declara guerra a Pedraforte (' + ultimas(bia, i) + ')', viu(bia, i, 'guerra'))
   consola('effect clear Ana_Teste'); consola('effect give Ana_Teste minecraft:instant_health 1 5'); await w(1500)
   vida = ana.health

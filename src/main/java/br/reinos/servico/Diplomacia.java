@@ -262,30 +262,40 @@ public final class Diplomacia {
       t.desde = this.a.agora();
    }
 
-   public Reinos.R declararGuerra(Dados.Reino de, Dados.Reino alvo) {
+   /** Motivo para a guerra não poder começar agora, ou null. Não muda nada. */
+   public String impedimentoGuerra(Dados.Reino de, Dados.Reino alvo) {
       if (de == alvo) {
-         return Reinos.R.erro("Não dá para declarar guerra a si mesmo.");
+         return "Não dá para declarar guerra a si mesmo.";
       } else if (this.relacao(de, alvo) == Mundo.Relacao.GUERRA) {
-         return Reinos.R.erro("Vocês já estão em guerra.");
+         return "Vocês já estão em guerra.";
       } else {
          Dados.Tratado t = this.a.tratados.get(Dados.chave(de.id, alvo.id));
          if (t != null && t.relacao == Mundo.Relacao.TREGUA && this.a.agora() < t.tregaAte) {
-            return Reinos.R.erro("Há uma trégua até daqui a " + Regras.duracao(t.tregaAte - this.a.agora()) + ".");
+            return "Há uma trégua até daqui a " + Regras.duracao(t.tregaAte - this.a.agora()) + ".";
          } else {
             for (Dados.Casamento c : this.a.casamentos) {
                if (c.b != null && (this.a.reinoDe(c.a) == de && this.a.reinoDe(c.b) == alvo || this.a.reinoDe(c.a) == alvo && this.a.reinoDe(c.b) == de)) {
-                  return Reinos.R.erro("Os soberanos são casados. Divórcio antes da guerra.");
+                  return "Os soberanos são casados. Divórcio antes da guerra.";
                }
             }
 
-            this.declarar(de, alvo);
-            if (alvo.npc) {
-               this.mudarRep(alvo, de, -30);
-            }
-
-            return Reinos.R.ok(de.nome + " declarou guerra a " + alvo.nome + "!");
+            return null;
          }
       }
+   }
+
+   public Reinos.R declararGuerra(Dados.Reino de, Dados.Reino alvo) {
+      String motivo = this.impedimentoGuerra(de, alvo);
+      if (motivo != null) {
+         return Reinos.R.erro(motivo);
+      }
+
+      this.declarar(de, alvo);
+      if (alvo.npc) {
+         this.mudarRep(alvo, de, -30);
+      }
+
+      return Reinos.R.ok(de.nome + " declarou guerra a " + alvo.nome + "!");
    }
 
    public Reinos.R pedirPazNpc(Dados.Reino jog, Dados.Reino npc, boolean pagar) {

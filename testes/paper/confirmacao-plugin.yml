@@ -1,0 +1,5 @@
+name: ConfirmacaoHomologacao
+version: 1.0
+main: ConfirmacaoHomologacao
+api-version: '26.3'
+depend: [Reinos]

@@ -170,6 +170,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public FazendaCidadao fazendas;
    public ClimaLocal climaLocal;
    public DiplomaciaGui diplomaciaGui;
+   public br.reinos.menu.Confirmacao confirmacao;
+   public br.reinos.servico.ConfirmacaoDiplomacia confirmacaoDiplomacia;
    public EstoqueBau estoqueBau;
    public GuardasVila guardas;
    public Estacoes estacoes;
@@ -339,6 +341,9 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.fazendas.iniciar();
       this.climaLocal = new ClimaLocal(this);
       this.climaLocal.iniciar();
+      this.confirmacao = new br.reinos.menu.Confirmacao(this);
+      Bukkit.getPluginManager().registerEvents(this.confirmacao, this);
+      this.confirmacaoDiplomacia = new br.reinos.servico.ConfirmacaoDiplomacia(this);
       this.diplomaciaGui = new DiplomaciaGui(this);
       Bukkit.getPluginManager().registerEvents(this.diplomaciaGui, this);
       this.estoqueBau = new EstoqueBau(this);

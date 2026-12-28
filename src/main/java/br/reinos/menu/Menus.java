@@ -379,7 +379,7 @@ public final class Menus implements Listener {
       h.acoes.put(32, "paz");
       inv.setItem(34, item(Material.EMERALD, "Propor aliança", NamedTextColor.GREEN, List.of("Exige reputação 60+", "(só o soberano)")));
       h.acoes.put(34, "alianca");
-      inv.setItem(40, item(Material.IRON_SWORD, "Declarar guerra", NamedTextColor.RED, List.of("Reputação −30 (só o soberano)")));
+      inv.setItem(40, item(Material.IRON_SWORD, "Declarar guerra", NamedTextColor.RED, List.of("Abre a tela de confirmação (só o soberano)")));
       h.acoes.put(40, "guerra");
       pl.openInventory(inv);
    }
@@ -474,16 +474,18 @@ public final class Menus implements Listener {
          } else if (!soberano) {
             msg = "Só o soberano do seu reino decide paz, aliança e guerra.";
             ok = false;
+         } else if (a.equals("guerra")) {
+            this.p.confirmacaoDiplomacia.guerra(pl, npc, () -> this.abrirDiplomacia(pl, npc));
+            return;
          } else {
             Reinos.R r3 = switch (a) {
                case "paz" -> d.pedirPazNpc(meu, npc, true);
-               case "alianca" -> d.pedirAliancaNpc(meu, npc);
-               default -> d.declararGuerra(meu, npc);
+               default -> d.pedirAliancaNpc(meu, npc);
             };
             msg = r3.msg();
             ok = r3.ok();
             if (ok && !a.equals("paz")) {
-               Bukkit.broadcast(Component.text("» " + r3.msg(), a.equals("guerra") ? NamedTextColor.RED : NamedTextColor.GREEN));
+               Bukkit.broadcast(Component.text("» " + r3.msg(), NamedTextColor.GREEN));
             }
          }
 

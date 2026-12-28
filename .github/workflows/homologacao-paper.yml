@@ -33,7 +33,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, rota-tritao, hut-melhorar, menu-huts, painel-huts, estoque-manual, tridente, carga-mista, carga-parede, carga-prolongada]
+        cenario: [hunts-abates, hunts-pagamento-antes, hunts-pagamento-depois, estoque-antes, estoque-depois, veinminer, corpos, rota-tritao, hut-melhorar, menu-huts, painel-huts, confirmacao, estoque-manual, tridente, carga-mista, carga-parede, carga-prolongada]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
