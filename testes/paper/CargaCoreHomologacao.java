@@ -6,6 +6,7 @@ import br.reinos.modelo.Dados;
 import br.reinos.servico.EstoqueBau;
 import br.reinos.servico.Utilidades;
 import br.reinos.servico.Trabalho;
+import br.reinos.servico.Rotina;
 import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 import com.destroystokyo.paper.event.server.ServerTickEndEvent;
 import java.lang.reflect.Method;
@@ -45,6 +46,8 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
    private static final int Z = 512;
    private static final int Y = 136;
    private final int amostras = Integer.getInteger("reinos.teste.amostras", 240);
+   private final boolean rotinaCompleta = Boolean.getBoolean("reinos.teste.rotinaCompleta");
+   private final java.util.EnumSet<Rotina.Fase> fases = java.util.EnumSet.noneOf(Rotina.Fase.class);
    private final boolean beneficiosHut = Boolean.getBoolean("reinos.teste.beneficiosHut");
    private static final String REINO = "carga-core";
    private final List<Block> canteiros = new ArrayList<>();
@@ -96,7 +99,7 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
          this.mundo.setGameRule(GameRule.DO_MOB_SPAWNING, false);
          this.mundo.setTime(2900L);
          this.plugin.getConfig().set("cidadaos.exigir-casa", false);
-         this.plugin.getConfig().set("cidadaos.rotina", "desligada");
+         this.plugin.getConfig().set("cidadaos.rotina", this.rotinaCompleta ? "horario" : "desligada");
          this.plugin.getConfig().set("cidadaos.fisicos-maximo", this.quantidade);
          for (int x = X - 16; x <= X + 96; x += 16) {
             for (int z = Z - 16; z <= Z + this.comprimento + 16; z += 16) {
@@ -351,6 +354,16 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
       }
       if (!this.medindo) return;
       try {
+         if (this.rotinaCompleta) {
+            this.mundo.setTime(this.tempos.size() * 24000L / this.amostras);
+            if (this.tempos.size() % 20 == 0) {
+               for (UUID id : this.cidadaos) {
+                  if (Bukkit.getEntity(id) instanceof Villager aldeao) {
+                     this.fases.add(this.plugin.rotina.fase(aldeao, this.plugin.vida.racaDo(this.reino)));
+                  }
+               }
+            }
+         }
          if (this.obstaculo && !this.paredeFixa && this.tempos.size() == this.amostras / 2) {
             for (Block bloco : this.parede) {
                if ((bloco.getZ() - Z) % 18 < 2) bloco.setType(Material.AIR, false);
@@ -425,6 +438,15 @@ public final class CargaCoreHomologacao extends JavaPlugin implements Listener {
             getLogger().info("PROFISSOES_PASS replantadas=" + colhidas + ", comida=" + saldo
                + ", madeira=" + madeira + ", ferro=" + ferro + ", comida em trânsito=" + transito);
          }
+      }
+      if (this.rotinaCompleta) {
+         if (this.fases.size() != Rotina.Fase.values().length || moradores != this.quantidade
+            || saldo != colhidas || madeira != torasRemovidas || ferro != mineriosRemovidos) {
+            throw new IllegalStateException("Rotina, moradores ou conservação divergentes: fases=" + this.fases
+               + ", moradores=" + moradores + ", colheita=" + colhidas + "/" + saldo
+               + ", madeira=" + torasRemovidas + "/" + madeira + ", ferro=" + mineriosRemovidos + "/" + ferro);
+         }
+         getLogger().info("ROTINA_COMPLETA_PASS fases=" + this.fases);
       }
       var novosMotivos = new java.util.EnumMap<Trabalho.Motivo, Long>(Trabalho.Motivo.class);
       this.plugin.trabalho.diagnostico().forEach((motivo, total) -> novosMotivos.put(motivo, total - this.motivosInicio.getOrDefault(motivo, 0L)));
