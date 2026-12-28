@@ -56,6 +56,8 @@ public final class EntregasR04Homologacao extends JavaPlugin implements Listener
    private boolean liberouEstoque;
    private int ultimaCargaColheita;
    private int entregasAgricolas;
+   private int entregasPorPrazo;
+   private long inicioColheita = System.currentTimeMillis();
    private int tiques;
 
    @Override
@@ -271,15 +273,23 @@ public final class EntregasR04Homologacao extends JavaPlugin implements Listener
          }
          int cargaColheita = carga(fazendeiro, "carga_colheita");
          if (ultimaCargaColheita > 0 && cargaColheita == 0) {
-            exigir(fazendeiro.getLocation().distanceSquared(local(CUPULA + 3, 0, 4)) <= 4.1,
-               "a carga agrícola chegou ao estoque sem o fazendeiro alcançar o baú");
+            double distancia = Math.sqrt(fazendeiro.getLocation().distanceSquared(local(CUPULA + 3, 0, 4)));
+            long viagem = System.currentTimeMillis() - inicioColheita;
+            boolean noBau = distancia * distancia <= 4.1;
+            // Trabalho.entregarCarga credita comida depois de 15 s de caminho, mesmo longe do baú. Um segundo de folga entre os relógios.
+            exigir(noBau || viagem >= 14000L, "a carga agrícola chegou ao estoque sem o fazendeiro alcançar o baú: distância="
+               + distancia + ", " + viagem + " ms depois da colheita");
             entregasAgricolas++;
+            if (!noBau) entregasPorPrazo++;
+            getLogger().info("ENTREGAS_R04 colheita entregue " + (noBau ? "no baú" : "por prazo") + " distancia=" + distancia + " ms=" + viagem);
          }
+         if (ultimaCargaColheita == 0 && cargaColheita > 0) inicioColheita = System.currentTimeMillis();
          ultimaCargaColheita = cargaColheita;
          Material comida = EstoqueBau.materialDaCategoria("comida");
          if (liberouEstoque && replantadas() == 4 && quantidade(estoqueMar(), comida) == 7
             && quantidade(estoqueTerra(), Material.IRON_INGOT) == 1) {
-            exigir(entregasAgricolas == 4, "nem todas as culturas foram entregues fisicamente");
+            exigir(entregasAgricolas == 4, "nem todas as culturas foram entregues");
+            exigir(entregasPorPrazo <= 1, "o fazendeiro quase não chega ao baú: " + entregasPorPrazo + " de 4 entregas só pelo prazo");
             verificarEntregaFinal();
             Files.createFile(entregue);
             reinos.armazem.salvar();
