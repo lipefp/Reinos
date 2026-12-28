@@ -1,5 +1,6 @@
 package br.reinos.colonia;
 
+import br.reinos.regras.Moradias;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -78,6 +79,29 @@ public final class ResumoHuts {
         if (m.nivelReinoAtual() < m.nivelReinoMinimo()) faltas.add("Falta o reino chegar ao nível " + m.nivelReinoMinimo());
         if (m.madeiraDisponivel() < m.custo()) faltas.add("Falta " + m.categoriaCusto() + ": " + (m.custo() - m.madeiraDisponivel()));
         return faltas;
+    }
+
+    /** Nome curto do problema e o que fazer. Os motivos vêm da vistoria de moradias. */
+    public record Recusa(String problema, String conserto) {}
+
+    public static Recusa recusa(Moradias.Motivo motivo) {
+        return switch (motivo) {
+            case CAMA_INCOMPLETA -> new Recusa("Cama pela metade", "Recoloque a cama inteira.");
+            case SEM_ESPACO -> new Recusa("Sem espaço junto à cama", "Libere um lugar para ficar de pé.");
+            case SEM_TETO -> new Recusa("Falta teto", "Cubra o cômodo todo.");
+            case ABERTA -> new Recusa("Parede ou piso aberto", "Feche o buraco no contorno.");
+            case SEM_ACESSO -> new Recusa("Falta porta com passagem", "Deixe livres os dois lados da porta.");
+            case LIMITE -> new Recusa("Cômodo grande demais", "Divida com uma parede e outra porta.");
+            case INCOMPLETA -> new Recusa("Área ainda não vistoriada", "Chegue perto e atualize.");
+            case FORA_DA_AREA -> new Recusa("Fora do bairro dos cidadãos", "Mude o bairro ou a cama de lugar.");
+        };
+    }
+
+    /** Uma frase com o próximo passo para a vila crescer. */
+    public static String proximoPasso(int moradores, int camas, int limite) {
+        if (moradores >= limite) return "Limite do nível atingido. Evolua o reino.";
+        if (camas <= moradores) return "Falta cama pronta para o próximo morador.";
+        return "Há cama livre. O morador chega aos poucos.";
     }
 
     private static Situacao pendente(String texto) { return new Situacao(Estado.PENDENTE, texto); }

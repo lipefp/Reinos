@@ -78,4 +78,19 @@ class ResumoHutsTest {
         assertEquals(222, im.getHeight());
         assertEquals(255, im.getRGB(175, 100) >>> 24);
     }
+
+    @Test
+    void todaRecusaDeMoradiaDizOProblemaEOConserto() {
+        for (var m : br.reinos.regras.Moradias.Motivo.values()) {
+            var r = ResumoHuts.recusa(m);
+            assertTrue(r.problema().length() <= 30 && r.conserto().length() <= 45 && r.conserto().endsWith("."), m + ": " + r);
+        }
+    }
+
+    @Test
+    void proximoPassoSegueLimiteECamas() {
+        assertTrue(ResumoHuts.proximoPasso(6, 9, 6).contains("Evolua"));
+        assertTrue(ResumoHuts.proximoPasso(2, 2, 6).contains("Falta cama"));
+        assertTrue(ResumoHuts.proximoPasso(2, 3, 6).contains("cama livre"));
+    }
 }

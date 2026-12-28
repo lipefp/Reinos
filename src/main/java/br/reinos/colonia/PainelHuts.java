@@ -14,14 +14,17 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.zip.ZipInputStream;
 import net.kyori.adventure.key.Key;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.format.TextDecoration;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
 import org.bukkit.Material;
+import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -33,6 +36,7 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
  * Piloto da Renaissance A06: consulta e navegação das construções.
@@ -194,8 +198,8 @@ public final class PainelHuts implements Listener {
         t.item(1, "coroa", Material.GOLD_BLOCK, r.nivel, "Nível " + r.nivel + " · " + Regras.nomeNivel(r.nivel), OURO, null,
             "Reino: " + r.nome, "Membros: " + r.membros.size());
         int presentes = plugin.vida.entidades(r, "cidadao").size();
-        t.item(3, "povo", Material.PLAYER_HEAD, r.cidadaos(), "População: " + r.cidadaos(), OURO, null,
-            "Vagas de cidadão neste nível.", "Na vila agora: " + presentes);
+        t.item(3, "povo", Material.PLAYER_HEAD, r.cidadaos(), "População: " + r.cidadaos(), OURO, () -> cidadaos(t.jogador, r, 0),
+            "Vagas de cidadão neste nível.", "Na vila agora: " + presentes, "Clique para ver os cidadãos.");
         t.item(5, "moeda", Material.GOLD_NUGGET, 1, "Tesouro: " + Diplomacia.fmt(r.tesouro) + " coroas", OURO, null,
             "Coroas guardadas pelo reino.");
         Map<Hut.Tipo, Integer> total = ResumoHuts.contar(huts);
@@ -294,8 +298,7 @@ public final class PainelHuts implements Listener {
         g.proxima().ifPresentOrElse(m -> melhoria(t, h, m), () ->
             t.item(24, "estrela", Material.NETHER_STAR, 1, "Nível máximo", VERDE, null, "Não há outra melhoria."));
         t.item(38, "povo", Material.PLAYER_HEAD, h.trabalhadores().size(), "Equipe: " + h.trabalhadores().size(), OURO, null,
-            h.trabalhadores().isEmpty() ? "Ninguém vinculado." : "Cidadãos: " + String.join(", ",
-                h.trabalhadores().stream().map(i -> "#" + i).toList()));
+            h.trabalhadores().isEmpty() ? "Ninguém vinculado." : "Cidadãos: " + String.join(", ", nomes(r, h.trabalhadores())));
         t.item(40, switch (s.estado()) {
             case EM_ORDEM -> "ok";
             case PENDENTE -> "alerta";
@@ -308,6 +311,119 @@ public final class PainelHuts implements Listener {
         t.item(42, "atril", Material.LECTERN, 1, "Atril em " + h.x() + ", " + h.y() + ", " + h.z(), OURO, null,
             "Administre a construção por ele.");
         t.item(45, "voltar", Material.ARROW, 1, "Voltar", NamedTextColor.WHITE, () -> lista(p, r, filtro, pagina));
+        if (h.tipo() == Hut.Tipo.RESIDENCIA) t.item(49, "cama", Material.RED_BED, 1, "Camas e moradores", OURO, () -> residencias(p, r), "Situação das moradias do reino.");
+        t.item(53, "fechar", Material.BARRIER, 1, "Fechar", NamedTextColor.RED, p::closeInventory);
+        p.openInventory(t.inventario);
+    }
+
+    /** Cidadãos presentes, pelo índice que identifica cada um. */
+    private Map<Integer, Entity> presentes(Dados.Reino r) {
+        Map<Integer, Entity> m = new TreeMap<>();
+        for (Entity e : plugin.vida.entidades(r, "cidadao")) {
+            int i = e.getPersistentDataContainer().getOrDefault(plugin.vida.kIndice, PersistentDataType.INTEGER, -1);
+            if (i >= 0) m.putIfAbsent(i, e);
+        }
+        return m;
+    }
+
+    /** Primeiro nome, como aparece sobre a cabeça. Quem está longe fica com o número. */
+    private static String nome(Entity e, int indice) {
+        if (e == null || e.customName() == null) return "Cidadão #" + indice;
+        String texto = PlainTextComponentSerializer.plainText().serialize(e.customName()).split(" · ")[0].replace("❗", "").trim();
+        return texto.isEmpty() ? "Cidadão #" + indice : texto;
+    }
+
+    private List<String> nomes(Dados.Reino r, List<Integer> indices) {
+        Map<Integer, Entity> vivos = presentes(r);
+        return indices.stream().map(i -> nome(vivos.get(i), i)).toList();
+    }
+
+    private static Regras.Profissao oficio(String gravado) {
+        for (Regras.Profissao p : Regras.Profissao.values()) if (p.name().equalsIgnoreCase(gravado)) return p;
+        return null;
+    }
+
+    private static String desenho(Regras.Profissao p) {
+        return p == null ? "povo" : switch (p) {
+            case LENHADOR -> "machado";
+            case COLETOR -> "esmeralda";
+            case FAZENDEIRO -> "pao";
+            case CACADOR -> "couro";
+            case MINERADOR -> "pedra";
+            case FERREIRO -> "ferro";
+            case GUARDA -> "escudo";
+        };
+    }
+
+    private static Material icone(Regras.Profissao p) {
+        return p == null ? Material.PLAYER_HEAD : switch (p) {
+            case LENHADOR -> Material.IRON_AXE;
+            case COLETOR -> Material.SWEET_BERRIES;
+            case FAZENDEIRO -> Material.IRON_HOE;
+            case CACADOR -> Material.BOW;
+            case MINERADOR -> Material.IRON_PICKAXE;
+            case FERREIRO -> Material.ANVIL;
+            case GUARDA -> Material.SHIELD;
+        };
+    }
+
+    private void cidadaos(Player p, Dados.Reino r, int pedida) {
+        Map<Integer, Entity> vivos = presentes(r);
+        List<Hut> huts = jogo.listar(r);
+        List<Integer> indices = List.copyOf(vivos.keySet());
+        int pagina = ResumoHuts.ajustarPagina(pedida, indices.size()), inicio = pagina * ResumoHuts.POR_PAGINA;
+        Tela t = new Tela(p, r, Component.text("Cidadãos · " + r.nome), arte());
+        t.item(4, "povo", Material.PLAYER_HEAD, vivos.size(), "Na vila agora: " + vivos.size(), OURO, null,
+            "Vagas neste nível: " + r.cidadaos(), "Quem está longe não aparece aqui.");
+        int slot = 9;
+        for (int i : indices.subList(inicio, Math.min(indices.size(), inicio + ResumoHuts.POR_PAGINA))) {
+            Entity e = vivos.get(i);
+            Regras.Profissao of = oficio(plugin.vida.profissao(e));
+            Hut posto = huts.stream().filter(h -> h.trabalhadores().contains(i)).findFirst().orElse(null);
+            t.item(slot++, desenho(of), icone(of), 1, nome(e, i), VERDE,
+                posto == null ? null : () -> detalhe(p, r, posto.id(), null, 0),
+                "Ofício: " + (of == null ? "nenhum" : of.nome()),
+                posto == null ? "Sem posto fixo" : "Posto: " + nome(posto.tipo()) + " · Nível " + posto.nivel(),
+                posto == null ? "Número " + i : "Número " + i + ". Clique para ver o posto.");
+        }
+        if (vivos.isEmpty()) t.item(22, "perg", Material.PAPER, 1, "Nenhum cidadão por perto", NamedTextColor.WHITE, null,
+            "Veja as moradias ou volte à vila.");
+        t.item(45, "voltar", Material.ARROW, 1, "Voltar", NamedTextColor.WHITE, () -> lista(p, r, null, 0));
+        t.item(47, "cama", Material.RED_BED, 1, "Residências", OURO, () -> residencias(p, r), "Camas, limite e o que falta.");
+        if (pagina > 0) t.item(48, "voltar", Material.ARROW, 1, "Página anterior", NamedTextColor.WHITE, () -> cidadaos(p, r, pagina - 1));
+        t.item(49, "relogio", Material.CLOCK, 1, "Página " + (pagina + 1) + " de " + ResumoHuts.paginas(indices.size()), OURO,
+            () -> cidadaos(p, r, pagina), "Clique para atualizar.");
+        if (pagina + 1 < ResumoHuts.paginas(indices.size()))
+            t.item(50, "prox", Material.ARROW, 1, "Próxima página", NamedTextColor.WHITE, () -> cidadaos(p, r, pagina + 1));
+        t.item(53, "fechar", Material.BARRIER, 1, "Fechar", NamedTextColor.RED, p::closeInventory);
+        p.openInventory(t.inventario);
+    }
+
+    /** Lê a mesma vistoria de /reino moradia. */
+    private void residencias(Player p, Dados.Reino r) {
+        var m = plugin.evolucao.resumoMoradias(r);
+        int moradores = presentes(r).size();
+        List<Hut> registros = ResumoHuts.filtrar(jogo.listar(r), Hut.Tipo.RESIDENCIA);
+        Tela t = new Tela(p, r, Component.text("Residências · " + r.nome), arte());
+        t.item(11, "cama", Material.RED_BED, m.camas(), "Camas prontas: " + m.camas(), m.camas() > moradores ? VERDE : LARANJA, null,
+            "Moradias aprovadas: " + m.residencias(), "Cada cama abriga um cidadão.");
+        t.item(13, "povo", Material.PLAYER_HEAD, moradores, "Moradores: " + moradores + " de " + r.cidadaos(), OURO, null,
+            "Limite do nível " + r.nivel + ": " + r.cidadaos(), ResumoHuts.proximoPasso(moradores, m.camas(), r.cidadaos()));
+        t.item(15, "casa", Material.LECTERN, registros.size(), "Residências registradas: " + registros.size(), OURO,
+            registros.isEmpty() ? null : () -> lista(p, r, Hut.Tipo.RESIDENCIA, 0),
+            registros.isEmpty() ? "Nenhuma com atril." : "Clique para ver os níveis.");
+        int slot = 28;
+        for (var falha : new TreeMap<>(m.recusadas()).entrySet()) {
+            if (falha.getValue() <= 0 || slot > 35) continue;
+            ResumoHuts.Recusa x = ResumoHuts.recusa(falha.getKey());
+            t.item(slot++, "alerta", Material.ORANGE_DYE, falha.getValue(), x.problema() + ": " + falha.getValue(), LARANJA, null, x.conserto());
+        }
+        if (slot == 28) t.item(31, m.camas() > 0 ? "ok" : "perg", m.camas() > 0 ? Material.LIME_DYE : Material.PAPER, 1,
+            m.camas() > 0 ? "Nenhuma cama recusada" : "Nenhuma cama encontrada", m.camas() > 0 ? VERDE : NamedTextColor.WHITE, null,
+            m.camas() > 0 ? "Todas as camas vistas servem." : "Ponha uma cama num cômodo com teto, piso e porta.");
+        t.item(45, "voltar", Material.ARROW, 1, "Voltar", NamedTextColor.WHITE, () -> cidadaos(p, r, 0));
+        t.item(49, "relogio", Material.CLOCK, 1, m.examinando() ? "Vistoria em andamento" : "Atualizar", OURO, () -> residencias(p, r),
+            m.examinando() ? "Mostrando a leitura anterior." : "A vistoria se refaz a cada 15 segundos.");
         t.item(53, "fechar", Material.BARRIER, 1, "Fechar", NamedTextColor.RED, p::closeInventory);
         p.openInventory(t.inventario);
     }

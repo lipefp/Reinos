@@ -50,3 +50,16 @@ Pranchas `08-autorizacoes` e `11-historico`, com os ícones `chave`, `entrada` e
 | Movimentações, por página | hora, autor (jogador ou cidadão), item exato, quantidade, entrada ou saída, depósito |
 
 O registro deve ser gravado junto da baixa. Se a tela montar o histórico por conta própria, ele vai divergir do saldo.
+
+## A07: cidadãos e residências
+
+Duas telas novas no painel de construções, atrás da mesma chave (`interface.painel-huts`, desligada). Só consulta: não vinculam, não cobram e não movem ninguém.
+
+| Tela | Como chegar | O que mostra | De onde lê |
+| --- | --- | --- | --- |
+| Cidadãos | Ícone de população | Nome, ofício e posto de quem está na vila. Clicar em quem tem posto abre a construção | `Vida`, `RegistroHuts` |
+| Residências | Cidadãos, ou o detalhe de uma residência | Camas prontas, moradores, limite do nível, cada motivo de recusa com o conserto | `Evolucao.resumoMoradias` do PR #62 |
+
+O detalhe da construção passou a mostrar o nome dos trabalhadores no lugar do número. Quem está longe continua como "Cidadão #n", porque o nome fica no morador e não no cadastro.
+
+Depende do PR #62. Entra depois dele.

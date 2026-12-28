@@ -16,7 +16,7 @@ case "$cenario" in
   marcadores-huts) classe=MarcadoresHutsHomologacao; yml=marcadores-huts; partidas=2; espera="MARCADORES_HUTS PASS"; total=2; proibido="$proibido|MARCADORES_HUTS FAIL" ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
-  painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;
+  painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=11; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   confirmacao) classe=ConfirmacaoHomologacao; yml=confirmacao; espera='CONFIRMACAO PASS'; total=6; proibido="$proibido|CONFIRMACAO FAIL" ;;
   sons) classe=SonsHomologacao; yml=sons; espera='SONS PASS'; total=5; proibido="$proibido|SONS FAIL" ;;
   hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
