@@ -182,7 +182,11 @@ public final class MenuHuts implements Listener {
             e.setCancelled(true);
             if (previa != null && previa.reino == r && previa.atril.equals(b))
                 confirmar(p, r, b, previa.tipo, previa.area);
-            else tipos(p, r, b);
+            else {
+                Hut.Tipo marcado = MarcadoresHuts.tipo(b);
+                if (marcado == null) tipos(p, r, b);
+                else confirmar(p, r, b, marcado, areaInicial(b, marcado));
+            }
         }
     }
 
@@ -206,13 +210,17 @@ public final class MenuHuts implements Listener {
         };
     }
 
+    private static Area areaInicial(Block b, Hut.Tipo tipo) {
+        int raio = tipo == Hut.Tipo.LENHADOR ? 10 : 4;
+        return Area.entre(b.getX() - raio, b.getY() - 1, b.getZ() - raio,
+            b.getX() + raio, b.getY() + 14, b.getZ() + raio);
+    }
+
     private void tipos(Player p, Dados.Reino r, Block b) {
         Tela t = new Tela(p, r, "Registrar construção", 3);
         int slot = 11;
         for (Hut.Tipo tipo : Hut.Tipo.values()) {
-            int raio = tipo == Hut.Tipo.LENHADOR ? 10 : 4;
-            Area area = Area.entre(b.getX() - raio, b.getY() - 1, b.getZ() - raio,
-                b.getX() + raio, b.getY() + 14, b.getZ() + raio);
+            Area area = areaInicial(b, tipo);
             String dica = switch (tipo) {
                 case LENHADOR -> "Inclua árvores naturais no terreno.";
                 case ARMAZEM -> "Autorize baús e barris para o reino.";

@@ -13,6 +13,7 @@ case "$cenario" in
   veinminer) classe=VeinMinerHomologacao; yml=veinminer; espera=VEIN_PASS; total=6 ;;
   rota-tritao) classe=RotaTritaoHomologacao; yml=rota-tritao; espera='ROTA_TRITAO PASS'; total=1; proibido="$proibido|ROTA_TRITAO FAIL" ;;
   corpos) classe=CorposCicloHomologacao; yml=corpos-ciclo; espera='CORPOS_CICLO PASS'; total=1 ;;
+  marcadores-huts) classe=MarcadoresHutsHomologacao; yml=marcadores-huts; partidas=2; espera="MARCADORES_HUTS PASS"; total=2; proibido="$proibido|MARCADORES_HUTS FAIL" ;;
   hut-melhorar) classe=HutMelhorarHomologacao; yml=hut-melhorar; espera='HUT_MELHORAR PASS'; total=8 ;;
   menu-huts) classe=MenuHutsHomologacao; yml=menu-huts; partidas=2; espera='MENU_HUTS PASS'; total=4; proibido="$proibido|MENU_HUTS FAIL" ;;
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;

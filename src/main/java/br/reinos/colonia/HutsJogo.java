@@ -119,6 +119,9 @@ public final class HutsJogo {
         if (b == null || !b.getWorld().equals(p.getWorld()) || !(b.getBlockData() instanceof Lectern atril)
             || atril.hasBook() || achar(b) != null)
             throw new IllegalArgumentException("Escolha um atril vazio e livre.");
+        Hut.Tipo marcador = MarcadoresHuts.tipo(b);
+        if (marcador != null && marcador != tipo)
+            throw new IllegalArgumentException("Este marcador identifica apenas " + MarcadoresHuts.id(marcador) + ".");
         if (!area.tamanhoValido(64, 32) || !area.contem(b.getX(), b.getY(), b.getZ()))
             throw new IllegalArgumentException("Inclua o atril na área de até 64 × 32 × 64.");
         String mundo = b.getWorld().getName();

@@ -1,0 +1,5 @@
+name: MarcadoresHutsHomologacao
+version: '1'
+main: MarcadoresHutsHomologacao
+api-version: '1.21'
+depend: [Reinos]
