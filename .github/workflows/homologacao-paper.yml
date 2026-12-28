@@ -99,3 +99,5 @@ jobs:
       - name: Ensaiar a montagem da release
         run: bash scripts/montar_release.sh "$RUNNER_TEMP/release" "$GITHUB_REPOSITORY" "$GITHUB_SHA"
       - run: bash testes/paper/rodar-atualizacao.sh "$RUNNER_TEMP/paper.jar" "$RUNNER_TEMP/antigo" "$RUNNER_TEMP/novo" "$RUNNER_TEMP/ensaio"
+      - name: Decoração A07 no ReinosMundo
+        run: bash testes/paper/rodar-decoracao.sh "$RUNNER_TEMP/paper.jar" "$RUNNER_TEMP/novo" "$RUNNER_TEMP/decoracao"

@@ -1,0 +1,306 @@
+{
+ "versao": "A07",
+ "origem": "autoral, REINOS",
+ "pecas": [
+  {
+   "id": "placa_taverna",
+   "nome": "Placa de Taverna",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_padaria",
+   "nome": "Placa de Padaria",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_biblioteca",
+   "nome": "Placa de Biblioteca",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_estabulo",
+   "nome": "Placa de Estábulo",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_correio",
+   "nome": "Placa de Correio",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_botica",
+   "nome": "Placa de Botica",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_ferraria",
+   "nome": "Placa de Ferraria",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "placa_mercado",
+   "nome": "Placa de Mercado",
+   "tipo": "placa",
+   "teto": true,
+   "ok": true,
+   "erros": [],
+   "elementos": 8,
+   "coplanares": 0
+  },
+  {
+   "id": "caixote_tabuas",
+   "nome": "Caixote",
+   "tipo": "caixote",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 21,
+   "coplanares": 0
+  },
+  {
+   "id": "caixote_reforcado",
+   "nome": "Caixote Reforçado",
+   "tipo": "caixote",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 23,
+   "coplanares": 0
+  },
+  {
+   "id": "caixote_macas",
+   "nome": "Caixote de Maçãs",
+   "tipo": "caixote",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 32,
+   "coplanares": 0
+  },
+  {
+   "id": "caixote_peixes",
+   "nome": "Caixote de Peixes",
+   "tipo": "caixote",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 23,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_humano",
+   "nome": "Bandeira dos Humanos",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_orc",
+   "nome": "Bandeira dos Orcs",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_elfo",
+   "nome": "Bandeira dos Elfos",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_anao",
+   "nome": "Bandeira dos Anões",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_tritao",
+   "nome": "Bandeira dos Tritões",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_vampiro",
+   "nome": "Bandeira dos Vampiros",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_kitsune",
+   "nome": "Bandeira dos Kitsunes",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_fada",
+   "nome": "Bandeira das Fadas",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "bandeira_licantropo",
+   "nome": "Bandeira dos Licantropos",
+   "tipo": "bandeira",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 12,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_humano",
+   "nome": "Brasão dos Humanos",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_orc",
+   "nome": "Brasão dos Orcs",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_elfo",
+   "nome": "Brasão dos Elfos",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_anao",
+   "nome": "Brasão dos Anões",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_tritao",
+   "nome": "Brasão dos Tritões",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_vampiro",
+   "nome": "Brasão dos Vampiros",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_kitsune",
+   "nome": "Brasão dos Kitsunes",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_fada",
+   "nome": "Brasão das Fadas",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  },
+  {
+   "id": "brasao_licantropo",
+   "nome": "Brasão dos Licantropos",
+   "tipo": "brasao",
+   "teto": false,
+   "ok": true,
+   "erros": [],
+   "elementos": 16,
+   "coplanares": 0
+  }
+ ]
+}

@@ -4804,6 +4804,224 @@
       "modelo": "fonte_seiva",
       "luz": 14,
       "descricao": "Decoração 3D · Arbóreo · luz 14"
+    },
+    "placa_taverna": {
+      "nome": "Placa de Taverna",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_taverna",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_padaria": {
+      "nome": "Placa de Padaria",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_padaria",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_biblioteca": {
+      "nome": "Placa de Biblioteca",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_biblioteca",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_estabulo": {
+      "nome": "Placa de Estábulo",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_estabulo",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_correio": {
+      "nome": "Placa de Correio",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_correio",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_botica": {
+      "nome": "Placa de Botica",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_botica",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_ferraria": {
+      "nome": "Placa de Ferraria",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_ferraria",
+      "colecao": "A07",
+      "teto": true
+    },
+    "placa_mercado": {
+      "nome": "Placa de Mercado",
+      "tipo": "movel",
+      "base": "OAK_SIGN",
+      "modelo": "placa_mercado",
+      "colecao": "A07",
+      "teto": true
+    },
+    "caixote_tabuas": {
+      "nome": "Caixote",
+      "tipo": "movel",
+      "base": "BARREL",
+      "modelo": "caixote_tabuas",
+      "colecao": "A07"
+    },
+    "caixote_reforcado": {
+      "nome": "Caixote Reforçado",
+      "tipo": "movel",
+      "base": "BARREL",
+      "modelo": "caixote_reforcado",
+      "colecao": "A07"
+    },
+    "caixote_macas": {
+      "nome": "Caixote de Maçãs",
+      "tipo": "movel",
+      "base": "BARREL",
+      "modelo": "caixote_macas",
+      "colecao": "A07"
+    },
+    "caixote_peixes": {
+      "nome": "Caixote de Peixes",
+      "tipo": "movel",
+      "base": "BARREL",
+      "modelo": "caixote_peixes",
+      "colecao": "A07"
+    },
+    "bandeira_humano": {
+      "nome": "Bandeira dos Humanos",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_humano",
+      "colecao": "A07"
+    },
+    "bandeira_orc": {
+      "nome": "Bandeira dos Orcs",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_orc",
+      "colecao": "A07"
+    },
+    "bandeira_elfo": {
+      "nome": "Bandeira dos Elfos",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_elfo",
+      "colecao": "A07"
+    },
+    "bandeira_anao": {
+      "nome": "Bandeira dos Anões",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_anao",
+      "colecao": "A07"
+    },
+    "bandeira_tritao": {
+      "nome": "Bandeira dos Tritões",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_tritao",
+      "colecao": "A07"
+    },
+    "bandeira_vampiro": {
+      "nome": "Bandeira dos Vampiros",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_vampiro",
+      "colecao": "A07"
+    },
+    "bandeira_kitsune": {
+      "nome": "Bandeira dos Kitsunes",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_kitsune",
+      "colecao": "A07"
+    },
+    "bandeira_fada": {
+      "nome": "Bandeira das Fadas",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_fada",
+      "colecao": "A07"
+    },
+    "bandeira_licantropo": {
+      "nome": "Bandeira dos Licantropos",
+      "tipo": "movel",
+      "base": "WHITE_BANNER",
+      "modelo": "bandeira_licantropo",
+      "colecao": "A07"
+    },
+    "brasao_humano": {
+      "nome": "Brasão dos Humanos",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_humano",
+      "colecao": "A07"
+    },
+    "brasao_orc": {
+      "nome": "Brasão dos Orcs",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_orc",
+      "colecao": "A07"
+    },
+    "brasao_elfo": {
+      "nome": "Brasão dos Elfos",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_elfo",
+      "colecao": "A07"
+    },
+    "brasao_anao": {
+      "nome": "Brasão dos Anões",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_anao",
+      "colecao": "A07"
+    },
+    "brasao_tritao": {
+      "nome": "Brasão dos Tritões",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_tritao",
+      "colecao": "A07"
+    },
+    "brasao_vampiro": {
+      "nome": "Brasão dos Vampiros",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_vampiro",
+      "colecao": "A07"
+    },
+    "brasao_kitsune": {
+      "nome": "Brasão dos Kitsunes",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_kitsune",
+      "colecao": "A07"
+    },
+    "brasao_fada": {
+      "nome": "Brasão das Fadas",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_fada",
+      "colecao": "A07"
+    },
+    "brasao_licantropo": {
+      "nome": "Brasão dos Licantropos",
+      "tipo": "movel",
+      "base": "SHIELD",
+      "modelo": "brasao_licantropo",
+      "colecao": "A07"
     }
   },
   "plantas": {

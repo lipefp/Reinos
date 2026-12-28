@@ -234,9 +234,9 @@ class PackCompletoTest {
             Set<String> blocksAtlas = diretoriosAtlasBlocks(zip);
             assertTrue(blocksAtlas.contains("bloco"), "Atlas blocks.json deve registrar diretório 'bloco' para os 17 blocos raciais");
 
-            // 1. Todos os 104 itens do catálogo (e modelos de móveis colocados no mundo)
+            // 1. Todos os 134 itens do catálogo (e modelos de móveis colocados no mundo)
             JsonObject itens = catalogo.getAsJsonObject("itens");
-            assertEquals(104, itens.size(), "Total de itens em catalogo.json");
+            assertEquals(134, itens.size(), "Total de itens em catalogo.json");
             for (Map.Entry<String, JsonElement> en : itens.entrySet()) {
                 String id = en.getKey();
                 JsonObject d = en.getValue().getAsJsonObject();
