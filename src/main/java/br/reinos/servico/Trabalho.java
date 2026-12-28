@@ -1396,6 +1396,15 @@ public final class Trabalho implements Listener {
       m.getEquipment().setItemInMainHand(new ItemStack(it));
    }
 
+   private static String somDoOficio(Trabalho.Tipo t) {
+      return switch (t) {
+         case ARVORE -> "lenhador";
+         case PEDREIRA -> "minerador";
+         case FRUTO, ALGA -> "coletor";
+         default -> "fazendeiro";
+      };
+   }
+
    private double distancia(Mob m, Trabalho.Tarefa t, Location alvo) {
       Location olho = m.getEyeLocation();
       if (t.tipo == Trabalho.Tipo.COLHEITA || t.tipo == Trabalho.Tipo.FRUTO) {
@@ -1531,10 +1540,12 @@ public final class Trabalho implements Listener {
                   }
                }
 
-               b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getHitSound(), 0.6F, 1.0F);
+               if (!this.p.sons.trabalho(m.getUniqueId(), somDoOficio(t.tipo), b.getLocation(), b.getBlockSoundGroup().getHitSound())) {
+                  b.getWorld().playSound(b.getLocation(), b.getBlockSoundGroup().getHitSound(), 0.6F, 1.0F);
+               }
             }
 
-            if (t.tipo == Trabalho.Tipo.FORJA) {
+            if (t.tipo == Trabalho.Tipo.FORJA && !this.p.sons.trabalho(m.getUniqueId(), "ferreiro", alvo, Sound.BLOCK_ANVIL_USE)) {
                b.getWorld().playSound(alvo, Sound.BLOCK_ANVIL_USE, 0.4F, 1.2F);
             }
 
@@ -1891,7 +1902,10 @@ public final class Trabalho implements Listener {
                   return;
                }
 
-               m.getWorld().playSound(m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F);
+               if (!this.p.sons.trabalho(m.getUniqueId(), "cacador", m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT)) {
+                  m.getWorld().playSound(m.getLocation(), Sound.ITEM_CROSSBOW_SHOOT, 1.0F, 1.0F);
+               }
+
                boolean vaca = pr instanceof Cow;
                pr.damage(1000.0, m);
                if (pr.isDead()) {

@@ -303,3 +303,18 @@ invocacoes:
 # Renaissance A06 (piloto): /reino hut painel mostra as construções. Só consulta; o atril continua administrando.
 interface:
   painel-huts: false
+  # Renaissance A07 (piloto): sons próprios. Desligado, tudo soa como antes.
+  # Volume de 0 (mudo) a 1. No Minecraft, trabalho segue o controle "Criaturas Amigáveis",
+  # construcao segue "Blocos", alerta segue "Criaturas Hostis" e menu segue o volume geral.
+  sons:
+    ativo: false
+    volume:
+      trabalho: 0.45
+      construcao: 0.8
+      alerta: 0.6
+      menu: 0.4
+    # Tempo mínimo entre dois sons: do mesmo cidadão, de trabalho para o mesmo jogador, e de alerta para o mesmo jogador.
+    intervalo-ms:
+      cidadao: 3000
+      jogador: 900
+      alerta: 45000

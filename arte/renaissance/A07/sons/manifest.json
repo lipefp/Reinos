@@ -1,0 +1,110 @@
+{
+ "versao": "A07",
+ "origem": "autoral, sintetizado por gerar.py",
+ "sons": {
+  "trabalho.lenhador": {
+   "legenda": "Machado na madeira",
+   "arquivos": [
+    "lenhador_1",
+    "lenhador_2",
+    "lenhador_3"
+   ]
+  },
+  "trabalho.fazendeiro": {
+   "legenda": "Enxada na terra",
+   "arquivos": [
+    "fazendeiro_1",
+    "fazendeiro_2",
+    "fazendeiro_3"
+   ]
+  },
+  "trabalho.coletor": {
+   "legenda": "Folhas remexidas",
+   "arquivos": [
+    "coletor_1",
+    "coletor_2",
+    "coletor_3"
+   ]
+  },
+  "trabalho.minerador": {
+   "legenda": "Picareta na pedra",
+   "arquivos": [
+    "minerador_1",
+    "minerador_2",
+    "minerador_3"
+   ]
+  },
+  "trabalho.ferreiro": {
+   "legenda": "Martelo na bigorna",
+   "arquivos": [
+    "ferreiro_1",
+    "ferreiro_2",
+    "ferreiro_3"
+   ]
+  },
+  "trabalho.cacador": {
+   "legenda": "Corda de arco",
+   "arquivos": [
+    "cacador_1",
+    "cacador_2",
+    "cacador_3"
+   ]
+  },
+  "trabalho.pescador": {
+   "legenda": "Linha na água",
+   "arquivos": [
+    "pescador_1",
+    "pescador_2",
+    "pescador_3"
+   ]
+  },
+  "trabalho.construtor": {
+   "legenda": "Martelo na tábua",
+   "arquivos": [
+    "construtor_1",
+    "construtor_2",
+    "construtor_3"
+   ]
+  },
+  "trabalho.mercador": {
+   "legenda": "Moedas",
+   "arquivos": [
+    "mercador_1",
+    "mercador_2",
+    "mercador_3"
+   ]
+  },
+  "trabalho.guarda": {
+   "legenda": "Passo de armadura",
+   "arquivos": [
+    "guarda_1",
+    "guarda_2",
+    "guarda_3"
+   ]
+  },
+  "registro": {
+   "legenda": "Construção registrada",
+   "arquivos": [
+    "registro"
+   ]
+  },
+  "melhoria": {
+   "legenda": "Construção melhorada",
+   "arquivos": [
+    "melhoria"
+   ]
+  },
+  "clique": {
+   "legenda": "Botão do menu",
+   "arquivos": [
+    "clique"
+   ]
+  },
+  "alerta": {
+   "legenda": "Trompa de alerta ao longe",
+   "arquivos": [
+    "alerta"
+   ]
+  }
+ }
+}

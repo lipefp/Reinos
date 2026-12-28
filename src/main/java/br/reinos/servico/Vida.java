@@ -961,6 +961,13 @@ public final class Vida implements Listener {
          }
 
          this.raids.put(id, raid);
+         for (UUID membro : alvo.membros) {
+            Player defensor = Bukkit.getPlayer(membro);
+            if (defensor != null) {
+               this.p.sons.alerta(defensor);
+            }
+         }
+
          Bukkit.broadcast(
             Component.text(
                "⚔ Raid! " + n + " saqueadores de " + npc.nome + " atacam " + alvo.nome + "!" + (portao ? " Um traidor abriu o portão por dentro!" : ""),

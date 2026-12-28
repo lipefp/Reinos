@@ -126,6 +126,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public br.reinos.colonia.HutsJogo huts;
    public br.reinos.colonia.MenuHuts menuHuts;
    public br.reinos.colonia.PainelHuts painelHuts;
+   public br.reinos.colonia.SonsReino sons;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -531,6 +532,8 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       }
 
       this.huts = new br.reinos.colonia.HutsJogo(this);
+      this.sons = new br.reinos.colonia.SonsReino(this, this.huts);
+      Bukkit.getScheduler().runTaskTimer(this, this.sons::tique, 60L, 40L);
       this.menuHuts = new br.reinos.colonia.MenuHuts(this, this.huts);
       new br.reinos.colonia.MarcadoresHuts().iniciar(this);
       Bukkit.getPluginManager().registerEvents(this.menuHuts, this);

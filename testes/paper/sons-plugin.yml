@@ -1,0 +1,5 @@
+name: SonsHomologacao
+version: 1.0
+main: SonsHomologacao
+api-version: '26.3'
+depend: [Reinos]

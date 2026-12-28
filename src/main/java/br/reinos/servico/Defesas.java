@@ -251,7 +251,9 @@ public final class Defesas implements Listener {
                                     membro.sendMessage(
                                        Component.text("⚠ Alarme: invasor em " + b.getX() + ", " + b.getY() + ", " + b.getZ(), NamedTextColor.RED)
                                     );
-                                    membro.playSound(membro.getLocation(), Sound.BLOCK_BELL_USE, 1.0F, 1.0F);
+                                    if (!this.p.sons.alerta(membro)) {
+                                       membro.playSound(membro.getLocation(), Sound.BLOCK_BELL_USE, 1.0F, 1.0F);
+                                    }
                                  }
                               }
                            }

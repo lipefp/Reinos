@@ -143,6 +143,7 @@ public final class PainelHuts implements Listener {
                 p.closeInventory();
                 return;
             }
+            plugin.sons.clique(p);
             acao.run();
         });
     }
