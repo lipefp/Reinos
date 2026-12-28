@@ -86,6 +86,17 @@ add('11-historico','Movimentações (futuro)','estoque','Movimentações',
  'Só desenho. O registro precisa nascer no serviço de estoque, junto da baixa, para nunca divergir do saldo.',simples=True,
  tip=(120,400,[('Saída: 16 toras',(250,170,60)),('Membro, hoje às 10h12',G),('Baú: armazém',G)]))
 
+SIMPLES.add('12-residencias');add('12-residencias','Residências (A07, conceito)','povo','Residências',
+ {4:('casa','sel'),10:('cama','ok'),11:('cama','ok'),12:('cama','warn'),13:('cama','ok'),14:('cama','bad'),28:('povo','on'),30:('mais','on'),32:('alerta','warn'),**NAV()},
+ [('4','Resumo: moradias, camas e cidadãos sem casa'),('10 a 25','Uma moradia por espaço. O selo aparece também em palavras na dica: Em ordem, Sem cama livre, Sem cama'),('28','Moradores da casa marcada'),('30','Registrar outra moradia: abre a instrução do atril'),('32','Cidadãos sem casa, com o que falta')],
+ 'Conceito. Vincular morador a uma casa ainda não existe no jogo: é a R0.7, de Miguel. A tela só faz sentido depois dela.',
+ tip=(260,360,[('Residência · Nível 2',Y),('Sem cama livre',G),('Moradores: 2 de 2',G),('Clique para ver',Y)]))
+SIMPLES.add('13-confirmar');add('13-confirmar','Confirmação (A07, conceito)','obra','Apagar Lenhador?',
+ {13:('machado','on'),22:('alerta','warn'),30:('fechar','info'),32:('ok','on')},
+ [('13','O que vai mudar: nome, nível e lugar'),('22','O que se perde, em uma frase, e o que fica'),('30','Voltar, separado do confirmar por um espaço vazio'),('32','Confirmar. O nome do botão é a própria ação: Apagar construção')],
+ 'Padrão único para apagar construção, sair do reino, declarar guerra e gastar o tesouro. No 26.3 pode usar o diálogo nativo, com este baú como reserva. O servidor confere tudo de novo ao confirmar. Declarar guerra hoje não pede confirmação: ver docs/bugs/A06-1.',
+ tip=(300,560,[('O que se perde',Y),('O nível 3 e a madeira paga',G),('Blocos e itens ficam no lugar',G)]))
+
 for k,v in boards.items():v.save(OUT/'pranchas'/f'{k}.png')
 # design system
 b=Image.new('RGB',(1440,1100),(20,16,14));D=ImageDraw.Draw(b)
