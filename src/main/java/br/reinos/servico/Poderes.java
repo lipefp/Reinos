@@ -251,9 +251,7 @@ public final class Poderes implements Listener, CommandExecutor {
                   case DRACONIANO:
                      Vector dir = pl.getEyeLocation().getDirection();
 
-                     for (int i = 1; i <= 6; i++) {
-                        this.fx(pl.getEyeLocation().add(dir.clone().multiply(i)), Particle.FLAME, 8);
-                     }
+                     this.p.efeitos.sopro(pl, 6.0, 0.75);
 
                      for (LivingEntity e : this.perto(pl, 6.0)) {
                         Vector d = e.getEyeLocation().toVector().subtract(pl.getEyeLocation().toVector());

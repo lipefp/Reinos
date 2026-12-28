@@ -32,6 +32,7 @@ import br.reinos.servico.DiplomaciaGui;
 import br.reinos.servico.Discord;
 import br.reinos.servico.Duelos;
 import br.reinos.servico.Estacoes;
+import br.reinos.servico.EfeitosPoderes;
 import br.reinos.servico.EstoqueBau;
 import br.reinos.servico.Eventos;
 import br.reinos.servico.EventosMundo;
@@ -134,6 +135,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public Perfil perfil;
    public Racas racas;
    public Skins skins;
+   public EfeitosPoderes efeitos;
    public Habilidades habilidades;
    public Menus menus;
    public Diplomacia diplomacia;
@@ -246,6 +248,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.racas = new Racas(this);
       this.exposicao = new Exposicao(this);
       this.skins = new Skins(this);
+      this.efeitos = new EfeitosPoderes(this);
       this.habilidades = new Habilidades(this);
       this.menus = new Menus(this);
       this.salao = new Salao(this);
@@ -595,6 +598,10 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
 
       if (this.poderes != null) {
          this.poderes.limpar();
+      }
+
+      if (this.efeitos != null) {
+         this.efeitos.limpar();
       }
 
       if (this.morcego != null) {

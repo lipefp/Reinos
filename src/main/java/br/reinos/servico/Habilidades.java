@@ -376,10 +376,15 @@ public final class Habilidades implements Listener {
          case GUERREIRO:
             if (n == 1) {
                pl.setVelocity(dir.clone().setY(0.2).multiply(1.6));
-               Bukkit.getScheduler().runTaskLater(this.p, () -> this.inimigosPerto(pl, 2.5).forEach(e -> e.damage(6.0, pl)), 8L);
-               this.som(pl, Sound.ENTITY_PLAYER_ATTACK_SWEEP);
+               this.p.efeitos.investida(pl, 8);
+               Bukkit.getScheduler().runTaskLater(this.p, () -> {
+                  List<LivingEntity> atingidos = this.inimigosPerto(pl, 2.5);
+                  atingidos.forEach(e -> e.damage(6.0, pl));
+                  this.p.efeitos.golpe(pl, this.alcance(pl, 2.5), atingidos);
+               }, 8L);
             } else if (n == 2) {
-               for (LivingEntity e2 : this.inimigosPerto(pl, 10.0)) {
+               List<LivingEntity> provocados = this.inimigosPerto(pl, 10.0);
+               for (LivingEntity e2 : provocados) {
                   if (e2 instanceof Mob m) {
                      m.setTarget(pl);
                   }
@@ -387,11 +392,10 @@ public final class Habilidades implements Listener {
                   e2.addPotionEffect(new PotionEffect(PotionEffectType.GLOWING, this.tempo(pl, 160), 0));
                }
 
-               this.som(pl, Sound.ENTITY_RAVAGER_ROAR);
+               this.p.efeitos.grito(pl, this.alcance(pl, 10.0), provocados);
             } else {
                pl.addPotionEffect(new PotionEffect(PotionEffectType.RESISTANCE, this.tempo(pl, 120), 1));
-               this.fx(pl.getLocation(), Particle.ENCHANTED_HIT, 30);
-               this.som(pl, Sound.ITEM_SHIELD_BLOCK);
+               this.p.efeitos.escudo(pl, this.tempo(pl, 120));
             }
             break;
          case BERSERKER:
