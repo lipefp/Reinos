@@ -1,6 +1,8 @@
 package br.reinos.servico;
 
 import br.reinos.ReinosPlugin;
+import br.reinos.colonia.Hut;
+import br.reinos.colonia.ProgressoHut;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.Ampliacao;
@@ -19,7 +21,9 @@ import org.bukkit.entity.Mob;
 import org.bukkit.entity.Player;
 
 public final class MateriaisObras {
+   private static final int INTERVALO_VISTORIA = 100;
    private final ReinosPlugin p;
+   private final Map<String, Integer> proximoCiclo = new HashMap<>();
    private final Map<String, Integer> aceleracao = new HashMap<>();
    private final Map<UUID, Integer> proximaVistoria = new HashMap<>();
    private final Map<String, String> situacaoServicos = new HashMap<>();
@@ -192,10 +196,16 @@ public final class MateriaisObras {
    }
 
    public void tique() {
-      this.proximaVistoria.keySet().removeIf(id -> Bukkit.getEntity(id) == null);
-      this.situacaoServicos.keySet().removeIf(id -> !this.emAmpliacao(this.p.armazem.reinos.get(id)));
+      int agora = Bukkit.getCurrentTick();
+      if (agora % INTERVALO_VISTORIA < 5) {
+         this.proximaVistoria.keySet().removeIf(id -> Bukkit.getEntity(id) == null);
+         this.situacaoServicos.keySet().removeIf(id -> !this.emAmpliacao(this.p.armazem.reinos.get(id)));
+         this.proximoCiclo.keySet().retainAll(this.p.armazem.reinos.keySet());
+      }
       for (Dados.Reino r : new ArrayList<>(this.p.armazem.reinos.values())) {
-         if (!r.npc && (r.obraAutomatica || this.emAmpliacao(r))) {
+         if (!r.npc && (r.obraAutomatica || this.emAmpliacao(r))
+            && agora - this.proximoCiclo.getOrDefault(r.id, agora) >= 0) {
+            this.proximoCiclo.put(r.id, agora + INTERVALO_VISTORIA);
             this.processar(r);
          }
       }
@@ -275,6 +285,7 @@ public final class MateriaisObras {
                   int unidades = 0;
                   int indice = 0;
                   int aCaminho = 0;
+                  int intervalo = INTERVALO_VISTORIA;
 
                   for (Entity e : this.p.vida.entidades(r, "cidadao")) {
                      if (!(e instanceof Mob m) || !m.isValid() || m.isDead()
@@ -314,9 +325,18 @@ public final class MateriaisObras {
                         chegou = m.getLocation().distanceSquared(alvo) <= 9.0;
                      }
 
+                     int espera = INTERVALO_VISTORIA;
+                     if (chegou && this.p.huts != null) {
+                        Hut posto = this.p.huts.posto(r, m, Hut.Tipo.CONSTRUTOR);
+                        if (posto != null) {
+                           espera = ProgressoHut.Beneficios.de(posto.tipo(), posto.nivel())
+                              .intervaloVistoriaTicks(posto.tipo(), INTERVALO_VISTORIA);
+                           intervalo = Math.min(intervalo, espera);
+                        }
+                     }
                      this.p.trabalho.esquecer(id);
                      this.p.construtor.reservar(id);
-                     Bukkit.getScheduler().runTaskLater(this.p, () -> this.p.construtor.liberar(id), 99L);
+                     Bukkit.getScheduler().runTaskLater(this.p, () -> this.p.construtor.liberar(id), espera - 1L);
                      if (!chegou) {
                         aCaminho++;
                         if (!tritao) {
@@ -343,6 +363,7 @@ public final class MateriaisObras {
                   this.situacaoServicos.put(r.id, situacao);
 
                   if (unidades != 0) {
+                     this.proximoCiclo.put(r.id, Bukkit.getCurrentTick() + intervalo);
                      int acel = this.aceleracao.getOrDefault(r.id, 1);
                      if (acel == -1) {
                         this.concluirAmpliacao(r);

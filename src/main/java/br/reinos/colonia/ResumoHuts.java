@@ -68,6 +68,8 @@ public final class ResumoHuts {
                 : b.reducaoCortePercentual() + "% menos tempo de corte";
             case ARMAZEM -> b.limiteAnexos() == 0 ? "Só baús dentro da área"
                 : b.limiteAnexos() == 1 ? "Até 1 baú em anexo" : "Até " + b.limiteAnexos() + " baús em anexo";
+            case CONSTRUTOR -> b.reducaoVistoriaPercentual(tipo) == 0 ? "Intervalo normal entre vistorias"
+                : b.reducaoVistoriaPercentual(tipo) + "% menos espera após vistoria da equipe";
             default -> "Sem ganho por nível ainda";
         };
     }

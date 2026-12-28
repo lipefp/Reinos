@@ -246,7 +246,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       this.construtor = new Construtor(this);
       this.materiais = new MateriaisObras(this);
       this.evolucao = new Evolucao(this);
-      Bukkit.getScheduler().runTaskTimer(this, this.materiais::tique, 100L, 100L);
+      Bukkit.getScheduler().runTaskTimer(this, this.materiais::tique, 100L, 5L);
       this.trabalho = new Trabalho(this);
       this.previaBase = new PreviaBase(this);
       this.racas = new Racas(this);

@@ -11,6 +11,14 @@ public record ProgressoHut(String hutId, Hut.Tipo tipo, Beneficios atual, Option
                 tipo == Hut.Tipo.ARMAZEM ? nivel - 1 : 0);
         }
 
+        public int reducaoVistoriaPercentual(Hut.Tipo tipo) {
+            return tipo == Hut.Tipo.CONSTRUTOR ? (nivel - 1) * 5 : 0;
+        }
+
+        public int intervaloVistoriaTicks(Hut.Tipo tipo, int base) {
+            return Math.max(1, (int)((long)base * (100 - reducaoVistoriaPercentual(tipo)) / 100));
+        }
+
         public long tempoCorteMs(long tempoBaseMs) {
             return tempoBaseMs * (100 - reducaoCortePercentual) / 100;
         }

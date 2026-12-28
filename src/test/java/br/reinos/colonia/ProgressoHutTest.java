@@ -10,6 +10,16 @@ import org.junit.jupiter.api.Test;
 
 class ProgressoHutTest {
     @Test
+    void construtorReduzIntervaloRealDeVistoriaPorNivel() {
+        for (int nivel = 1; nivel <= 5; nivel++) {
+            var construtor = ProgressoHut.Beneficios.de(Hut.Tipo.CONSTRUTOR, nivel);
+            assertEquals(100 - (nivel - 1) * 5, construtor.intervaloVistoriaTicks(Hut.Tipo.CONSTRUTOR, 100));
+            var outro = ProgressoHut.Beneficios.de(Hut.Tipo.LENHADOR, nivel);
+            assertEquals(100, outro.intervaloVistoriaTicks(Hut.Tipo.LENHADOR, 100));
+        }
+    }
+
+    @Test
     void cadaNivelReduzOTempoRealEAmpliaOsAnexos() {
         long[] tempos = {5000, 4750, 4500, 4250, 4000};
         for (int nivel = 1; nivel <= 5; nivel++) {
