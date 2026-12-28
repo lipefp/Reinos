@@ -55,6 +55,10 @@ def icon(n,state=None):
     elif n=='relogio':e([2,2,13,13],G);e([4,4,11,11],P);l([(8,5),(8,8)],K);l([(8,8),(10,8)],K)
     elif n=='barril':r([3,2,12,13],W);r([3,4,12,4],(110,110,120));r([3,11,12,11],(110,110,120));e([6,6,9,9],K)
     elif n=='bota':p([(5,2),(9,2),(9,9),(14,11),(14,13),(5,13)],W)
+    elif n=='trigo':[(l([(8,14),(x,5)],(170,122,40)),r([x-1,y,x+1,y+5],G)) for x,y in ((4,3),(12,3),(8,1))];r([6,10,10,11],W)
+    elif n=='picareta':l([(3,14),(11,5)],W,2);p([(3,3),(8,1),(13,3),(15,8),(14,12),(11,6),(6,4)],S)
+    elif n=='peixe':e([1,4,11,12],A);p([(10,8),(15,3),(15,13)],A);r([3,10,8,11],P);r([3,6,4,7],K)
+    elif n=='bigorna':p([(0,4),(15,4),(13,8),(10,8),(9,11),(13,14),(3,14),(6,11),(5,8),(2,7)],S)
     # luz do alto à esquerda, sombra embaixo à direita, contorno escuro da própria cor
     src=im.copy();sp=src.load();q=im.load()
     def same(x,y,c):return 0<=x<16 and 0<=y<16 and sp[x,y]==c

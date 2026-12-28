@@ -318,3 +318,5 @@ interface:
       cidadao: 3000
       jogador: 900
       alerta: 45000
+  # Renaissance A07 (piloto): modelo da função e do nível em cima do atril de cada construção. Só visual.
+  marcadores-huts: false

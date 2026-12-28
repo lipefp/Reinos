@@ -19,6 +19,7 @@ case "$cenario" in
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=11; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   confirmacao) classe=ConfirmacaoHomologacao; yml=confirmacao; espera='CONFIRMACAO PASS'; total=6; proibido="$proibido|CONFIRMACAO FAIL" ;;
   sons) classe=SonsHomologacao; yml=sons; espera='SONS PASS'; total=5; proibido="$proibido|SONS FAIL" ;;
+  simbolos-huts) classe=SimbolosHutsHomologacao; yml=simbolos-huts; partidas=2; espera='SIMBOLOS PASS'; total=7; proibido="$proibido|SIMBOLOS FAIL" ;;
   hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
   estoque-manual) classe=EstoqueManualHomologacao; yml=estoque-manual; partidas=4; corte=true; espera='ESTOQUE_MANUAL PASS'; total=3; proibido="$proibido|ESTOQUE_MANUAL FAIL" ;;
   moradias) classe=MoradiasHomologacao; yml=moradias; partidas=2; espera="MORADIAS PASS"; total=2; proibido="$proibido|MORADIAS FAIL" ;;

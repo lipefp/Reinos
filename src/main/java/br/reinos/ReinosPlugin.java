@@ -127,6 +127,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    public br.reinos.colonia.MenuHuts menuHuts;
    public br.reinos.colonia.PainelHuts painelHuts;
    public br.reinos.colonia.SonsReino sons;
+   public br.reinos.colonia.SimbolosHuts simbolosHuts;
    public Armazem armazem;
    public Reinos reinos;
    public Painel painel;
@@ -539,6 +540,7 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
       Bukkit.getPluginManager().registerEvents(this.menuHuts, this);
       this.painelHuts = new br.reinos.colonia.PainelHuts(this, this.huts);
       Bukkit.getPluginManager().registerEvents(this.painelHuts, this);
+      this.simbolosHuts = new br.reinos.colonia.SimbolosHuts(this, this.huts);
       Comandos var18 = new Comandos(this);
 
       for (String var22 : new String[]{"reino", "casar", "origem", "habilidades", "reinos", "coroas", "diplomacia", "espiao", "titulo", "pix", "acelerar"}) {
@@ -584,6 +586,9 @@ public final class ReinosPlugin extends JavaPlugin implements Listener {
    @Override
    public void onDisable() {
       br.reinos.colonia.MarcadoresHuts.removerReceitas();
+      if (this.simbolosHuts != null) {
+         this.simbolosHuts.limpar();
+      }
       if (this.riosSangue != null) {
          this.riosSangue.desligar();
       }
