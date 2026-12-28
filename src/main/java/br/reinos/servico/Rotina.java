@@ -23,6 +23,7 @@ import org.bukkit.Tag;
 import org.bukkit.World;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.block.Block;
+import org.bukkit.block.data.type.Bed;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.Mob;
 import org.bukkit.entity.Villager;
@@ -261,12 +262,12 @@ public final class Rotina {
                      && this.recuperarProfundidade(r, v)) {
                      this.estados.remove(v.getUniqueId());
                   } else if (this.ativa()) {
-                     if (this.p.construtor.ocupadoEmObra(v.getUniqueId())) {
+                     if (this.p.construtor.ocupadoEmObra(v.getUniqueId()) || this.p.trabalho.ocupado(v.getUniqueId())) {
                         this.devolverIA(v);
                         this.estados.remove(v.getUniqueId());
                      } else {
                         Rotina.Fase f = this.fase(v, raca);
-                        if (noturno(raca) && v.isSleeping() && f != Rotina.Fase.CASA) {
+                        if (v.isSleeping() && f != Rotina.Fase.CASA) {
                            v.wakeup();
                         }
 
@@ -297,19 +298,27 @@ public final class Rotina {
    }
 
    private static boolean faseMudou(Rotina.Estado s, Rotina.Fase f) {
-      return switch (f) {
-         case PAUSA -> s.atividade != Rotina.Atividade.ALMOCAR && s.atividade != Rotina.Atividade.CONVERSAR;
-         case CASA -> s.atividade != Rotina.Atividade.DESCANSAR;
-         default -> s.atividade == Rotina.Atividade.DESCANSAR || s.atividade == Rotina.Atividade.ALMOCAR;
-      };
+      return s.fase != f;
    }
 
    private Rotina.Estado planejar(Dados.Reino r, Raca raca, Villager v, Rotina.Fase f, List<Entity> cid) {
       Rotina.Estado s = new Rotina.Estado();
+      s.fase = f;
       Location c = this.p.vida.centro(r);
       World w = c.getWorld();
       long agora = System.currentTimeMillis();
       int indice = v.getPersistentDataContainer().getOrDefault(this.p.vida.kIndice, PersistentDataType.INTEGER, 0);
+      if (f == Rotina.Fase.CASA && !r.npc) {
+         var cama = this.p.vida.cama(r, v);
+         Location acesso = this.p.evolucao.acessoAoLeito(r, cama);
+         if (acesso != null) {
+            s.atividade = Rotina.Atividade.DESCANSAR;
+            s.alvo = acesso;
+            s.cama = new Location(w, cama.x(), cama.y(), cama.z());
+            s.permanencia = 120000L;
+            return s;
+         }
+      }
       if (raca == Raca.TRITAO) {
          s.atividade = Rotina.Atividade.NADAR;
          Location perto = v.getLocation().clone().add(this.rnd.nextInt(13) - 6, 0.0, this.rnd.nextInt(13) - 6);
@@ -319,16 +328,8 @@ public final class Rotina {
       } else {
          switch (f) {
             case PAUSA:
-               Entity amigox = this.parceiroLivre(v, cid);
-               if (amigox != null && this.rnd.nextBoolean()) {
-                  s.atividade = Rotina.Atividade.CONVERSAR;
-                  s.parceiro = amigox.getUniqueId();
-                  s.alvo = amigox.getLocation();
-               } else {
-                  s.atividade = Rotina.Atividade.ALMOCAR;
-                  s.alvo = this.perto(w, c, 5);
-               }
-
+               s.atividade = Rotina.Atividade.ALMOCAR;
+               s.alvo = this.perto(w, c, 5);
                s.permanencia = 15000L + this.rnd.nextInt(20000);
                break;
             case CASA:
@@ -566,9 +567,15 @@ public final class Rotina {
 
       if (s.alvo != null && s.alvo.getWorld().equals(v.getWorld())) {
          double d = v.getLocation().distance(s.alvo);
-         double chegada = s.atividade == Rotina.Atividade.CONVERSAR ? 2.2 : 1.6;
+         double chegada = s.cama != null ? 0.85 : s.atividade == Rotina.Atividade.CONVERSAR ? 2.2 : 1.6;
          if (d <= chegada) {
             if (!s.chegou) {
+               if (s.cama != null && raca != Raca.TRITAO
+                  && s.cama.getWorld().isChunkLoaded(s.cama.getBlockX() >> 4, s.cama.getBlockZ() >> 4)
+                  && s.cama.getBlock().getBlockData() instanceof Bed cama && !cama.isOccupied()
+                  && v.getLocation().distanceSquared(s.cama.clone().add(0.5, 0, 0.5)) <= 4.0) {
+                  v.sleep(s.cama);
+               }
                s.chegou = true;
                s.ate = agora + s.permanencia;
             }
@@ -595,10 +602,13 @@ public final class Rotina {
                s.ultimoProgresso = agora;
             }
 
-            if (s.atividade == Rotina.Atividade.NADAR && raca == Raca.TRITAO) {
-               this.moverTritao(r, v, s.alvo, 0, HabitatCidadao::submerso);
-            } else {
-               v.getPathfinder().moveTo(s.alvo, s.atividade == Rotina.Atividade.CONVERSAR ? 0.55 : 0.5);
+            if (agora >= s.proximaRota) {
+               s.proximaRota = agora + 3000L;
+               if (raca == Raca.TRITAO) {
+                  this.moverTritao(r, v, s.alvo, 0, s.cama == null ? HabitatCidadao::submerso : local -> true);
+               } else if (!v.getPathfinder().hasPath() || s.parceiro != null) {
+                  v.getPathfinder().moveTo(s.alvo, s.atividade == Rotina.Atividade.CONVERSAR ? 0.55 : 0.5);
+               }
             }
 
             if (agora - s.ultimoProgresso > 12000L) {
@@ -662,6 +672,9 @@ public final class Rotina {
    private static final class Estado {
       Rotina.Atividade atividade;
       Location alvo;
+      Location cama;
+      Rotina.Fase fase;
+      long proximaRota;
       long ate;
       long permanencia;
       boolean chegou;

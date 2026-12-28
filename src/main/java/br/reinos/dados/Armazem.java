@@ -4,6 +4,7 @@ import br.reinos.modelo.Classe;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.EconomiaVila;
+import br.reinos.regras.Moradias;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.SangueRegras;
 import br.reinos.servico.AmbienteBase;
@@ -307,6 +308,20 @@ public final class Armazem {
 
             r.aldeiaReal = configurationSection2.getBoolean("aldeiaReal");
             r.casasConstruidas = configurationSection2.getInt("casasConstruidas", -1);
+            ConfigurationSection moradores = configurationSection2.getConfigurationSection("moradores");
+            if (moradores != null) {
+               for (String indice : moradores.getKeys(false)) {
+                  try {
+                     int i = Integer.parseInt(indice);
+                     UUID uuid = UUID.fromString(moradores.getString(indice + ".uuid", ""));
+                     List<Integer> xyz = moradores.getIntegerList(indice + ".cama");
+                     if (i >= 0) r.moradores.put(i, new Dados.VinculoMorador(uuid, xyz.size() == 3
+                        ? new Moradias.Ponto(xyz.get(0), xyz.get(1), xyz.get(2)) : null));
+                  } catch (IllegalArgumentException erro) {
+                     this.log.warning("Vínculo de morador inválido em " + k + ": " + indice);
+                  }
+               }
+            }
             r.pedreira = configurationSection2.getString("pedreira");
             r.pedreiraFundo = configurationSection2.getInt("pedreiraFundo");
             r.trabalhoFora.addAll(configurationSection2.getStringList("trabalhoFora"));
@@ -737,6 +752,12 @@ public final class Armazem {
          y.set(string + "rumores", reino.rumores.stream().map(x -> Map.of("t", x.quando(), "x", x.texto())).toList());
          y.set(string + "aldeiaReal", reino.aldeiaReal);
          y.set(string + "casasConstruidas", reino.casasConstruidas);
+         reino.moradores.forEach((indice, morador) -> {
+            String chave = string + "moradores." + indice + ".";
+            y.set(chave + "uuid", morador.uuid().toString());
+            var cama = morador.cama();
+            if (cama != null) y.set(chave + "cama", List.of(cama.x(), cama.y(), cama.z()));
+         });
          y.set(string + "pedreira", reino.pedreira);
          y.set(string + "pedreiraFundo", reino.pedreiraFundo);
          if (!reino.trabalhoFora.isEmpty()) {

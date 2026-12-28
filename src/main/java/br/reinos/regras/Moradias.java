@@ -26,7 +26,11 @@ public final class Moradias {
     }
 
     public record Cama(Ponto cabeceira, Ponto peseira) {}
-    public record Celula(boolean livre, boolean agua, boolean apoio, boolean teto) {}
+    public record Celula(boolean livre, boolean agua, boolean apoio, boolean teto, boolean escada) {
+        public Celula(boolean livre, boolean agua, boolean apoio, boolean teto) {
+            this(livre, agua, apoio, teto, false);
+        }
+    }
     public record Leito(Ponto cama, Ponto acesso, Ponto porta, Ponto residencia) {}
     public record Exame(List<Leito> leitos, Map<Ponto, Motivo> recusadas) {
         public Exame {
@@ -90,6 +94,14 @@ public final class Moradias {
         while (!fila.isEmpty() && falha == null) {
             Ponto atual = fila.removeFirst();
             if (!teto(atual, mapa)) { falha = Motivo.SEM_TETO; break; }
+            for (int dy : new int[]{-1, 1}) {
+                Ponto vertical = atual.somar(0, dy, 0);
+                if ((escada(atual, mapa) || escada(vertical, mapa))
+                    && podeAndar(vertical, mapa, portas, altura, aquatico) && vistos.add(vertical)) {
+                    fila.add(vertical);
+                }
+            }
+            if (vistos.size() > MAXIMO_CELULAS) { falha = Motivo.LIMITE; break; }
             for (int[] lado : LADOS) {
                 Ponto perto = atual.somar(lado[0], 0, lado[1]);
                 Ponto porta = portas.get(perto);
@@ -147,11 +159,16 @@ public final class Moradias {
                                     int altura, boolean aquatico) {
         Celula chao = mapa.apply(p.somar(0, -1, 0));
         Celula pes = mapa.apply(p);
-        if (pes == null || chao == null || !(chao.apoio() || aquatico && pes.agua())) return false;
+        if (pes == null || chao == null || !(chao.apoio() || pes.escada() || chao.escada() || aquatico && pes.agua())) return false;
         for (int y = 0; y < altura; y++) {
             if (!livre(p.somar(0, y, 0), mapa, portas, aquatico)) return false;
         }
         return true;
+    }
+
+    private static boolean escada(Ponto p, Function<Ponto, Celula> mapa) {
+        Celula celula = mapa.apply(p);
+        return celula != null && celula.escada();
     }
 
     private static boolean livre(Ponto p, Function<Ponto, Celula> mapa, Map<Ponto, Ponto> portas, boolean aquatico) {

@@ -474,6 +474,23 @@ public final class Evolucao implements Listener {
       return texto.toString();
    }
 
+   public List<Moradias.Leito> leitos(Dados.Reino reino) {
+      Exame exame = this.exames.get(reino.id);
+      return exame == null ? List.of() : List.copyOf(exame.leitos);
+   }
+
+   public Location acessoAoLeito(Dados.Reino reino, Moradias.Ponto cama) {
+      Exame exame = this.exames.get(reino.id);
+      World mundo = reino.mundo == null ? null : Bukkit.getWorld(reino.mundo);
+      if (exame == null || mundo == null || cama == null) return null;
+      Moradias.Leito leito = exame.leitosPorCama.get(cama);
+      if (leito == null || !mundo.isChunkLoaded(cama.x() >> 4, cama.z() >> 4)
+         || !(mundo.getBlockAt(cama.x(), cama.y(), cama.z()).getBlockData() instanceof Bed b && b.getPart() == Part.HEAD)) return null;
+      Moradias.Ponto acesso = leito.acesso();
+      if (!mundo.isChunkLoaded(acesso.x() >> 4, acesso.z() >> 4)) return null;
+      return new Location(mundo, acesso.x() + 0.5, acesso.y() + 0.1, acesso.z() + 0.5);
+   }
+
    public Location portaDeCasa(Dados.Reino r, int indice) {
       if (r != null && r.mundo != null) {
          Evolucao.Exame c = this.exames.get(r.id);
@@ -949,7 +966,7 @@ public final class Evolucao implements Listener {
          boolean obstaculo = m.isSolid() || nome.endsWith("_BED") || nome.endsWith("_FENCE")
             || nome.endsWith("_WALL") || nome.endsWith("_DOOR") || nome.endsWith("_TRAPDOOR") || m == Material.LAVA;
          return new Moradias.Celula(!obstaculo && !agua, agua, m.isSolid() && !nome.endsWith("_BED")
-            && !nome.endsWith("_DOOR") && !nome.endsWith("_FENCE") && !nome.endsWith("_WALL"), ehTetoValido(m));
+            && !nome.endsWith("_DOOR") && !nome.endsWith("_FENCE") && !nome.endsWith("_WALL"), ehTetoValido(m), m == Material.LADDER);
       }, vao, racaPequena(raca) ? 1 : 2, raca == Raca.TRITAO);
       Map<Moradias.Motivo, Integer> recusadas = new EnumMap<>(Moradias.Motivo.class);
       exame.recusadas().values().forEach(motivo -> recusadas.merge(motivo, 1, Integer::sum));
@@ -963,6 +980,7 @@ public final class Evolucao implements Listener {
             continue;
          }
          ex.leitos.add(leito);
+         ex.leitosPorCama.put(cama, leito);
          ex.portasDeCasa.add(new int[]{porta.x(), porta.y(), porta.z()});
       }
       ex.moradiasRecusadas = Map.copyOf(recusadas);
@@ -2082,6 +2100,7 @@ public final class Evolucao implements Listener {
       final Map<String, Integer> valores = new LinkedHashMap<>();
       final List<int[]> portasDeCasa = new ArrayList<>();
       final List<Moradias.Leito> leitos = new ArrayList<>();
+      final Map<Moradias.Ponto, Moradias.Leito> leitosPorCama = new HashMap<>();
       Map<Moradias.Motivo, Integer> moradiasRecusadas = Map.of();
       int raio;
 

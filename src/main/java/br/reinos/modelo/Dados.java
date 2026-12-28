@@ -1,5 +1,6 @@
 package br.reinos.modelo;
 
+import br.reinos.regras.Moradias;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.Regras;
 import br.reinos.servico.AmbienteBase;
@@ -117,6 +118,8 @@ public final class Dados {
       }
    }
 
+   public record VinculoMorador(UUID uuid, Moradias.Ponto cama) {}
+
    public static final class Reino {
       public boolean obraAutomatica;
       public int pedidoObra;
@@ -180,6 +183,7 @@ public final class Dados {
       public final List<Dados.Rumor> rumores = new ArrayList<>();
       public boolean aldeiaReal;
       public int casasConstruidas = -1;
+      public final Map<Integer, VinculoMorador> moradores = new LinkedHashMap<>();
       public String pedreira;
       public int pedreiraFundo;
       public final Set<String> trabalhoFora = new LinkedHashSet<>();
