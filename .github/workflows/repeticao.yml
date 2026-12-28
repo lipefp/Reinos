@@ -17,7 +17,7 @@ jobs:
   repetir:
     needs: compilar
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix: { lote: [1, 2, 3, 4, 5, 6, 7, 8] }
@@ -30,9 +30,12 @@ jobs:
       - run: |
           sudo apt-get install -y -qq ripgrep > /dev/null
           mkdir runtime; curl -fsSL "$PAPER_URL" -o runtime/paper.jar; (cd runtime && java -Dpaperclip.patchonly=true -jar paper.jar > /dev/null)
-          R=$(ls "$PWD"/jar/Reinos-*.jar | head -1); f=0
-          for i in $(seq 1 12); do
-            bash testes/paper/rodar-tridente-racial.sh runtime "$R" "$RUNNER_TEMP/t$i" > /dev/null 2>&1 && r=ok || { r=FALHOU; f=1; }
-            echo "REPETICAO tridente $i $r"; rg -A 40 'VOO atingiu' "$RUNNER_TEMP/t$i/interacoes.log" | rg 'VOO|jogador|IMPACTO|tridente' | head -40
-            rg 'AssertionError' "$RUNNER_TEMP/t$i"/*.log | head -2
-          done; exit 0
+          R=$(ls "$PWD"/jar/Reinos-*.jar | head -1); API=$(find "$PWD/runtime/libraries" "$PWD/runtime/versions" -name '*.jar' -printf ':%p'); export PAPER_TEST_RUNTIME="$PWD/runtime"
+          export PAPER_TEST_MISTO=true PAPER_TEST_PEDREIRA_SEGURA=true
+          if [ "${{ matrix.lote }}" = 1 ]; then sed -i 's/husk -> husk.setAdult()/husk -> husk.setBaby()/' testes/paper/TridenteRacialHomologacao.java; fi
+          for i in $(seq 1 10); do
+            bash testes/paper/rodar-tridente-racial.sh runtime "$R" "$RUNNER_TEMP/t$i" > /dev/null 2>&1 && r=ok || r=FALHOU
+            echo "REPETICAO tridente-${{ matrix.lote == 1 && 'filhote' || 'adulto' }} $i $r"; rg -N 'AssertionError' "$RUNNER_TEMP/t$i"/*.log | head -1
+            bash testes/paper/rodar-carga-core.sh runtime/paper.jar "${API#:}" "$R" "$RUNNER_TEMP/c$i" 50 true true true > /tmp/c.log 2>&1 && r=ok || r=FALHOU
+            echo "REPETICAO mista $i $r $(rg -oN 'PROFISSOES_PASS.*' "$RUNNER_TEMP/c$i/teste.log" | head -1)"; [ $r = ok ] || tail -30 /tmp/c.log
+          done
