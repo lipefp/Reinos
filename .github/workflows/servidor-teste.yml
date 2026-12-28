@@ -1,0 +1,51 @@
+name: Servidor de teste
+# Só no fork. Compila, liga o pacote uma vez para conferir e publica como pré-lançamento. Não toca no servidor oficial.
+on:
+  push:
+    branches: ['teste/servidor-a08']
+permissions:
+  contents: write
+jobs:
+  montar:
+    if: github.repository != 'ZogaP/Reinos'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: teste-a08
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '25', cache: maven }
+      - run: mvn --batch-mode --no-transfer-progress verify
+      - run: mvn --batch-mode --no-transfer-progress -f mundo/pom.xml verify
+      - name: Montar
+        run: |
+          p=REINOS-servidor-teste
+          mkdir -p $p/plugins/Reinos
+          cp teste-servidor/* $p/
+          chmod +x $p/iniciar.sh
+          cp target/Reinos-0.5.0.jar mundo/target/ReinosMundo-0.1.0.jar $p/plugins/
+          cp src/main/resources/config.yml $p/plugins/Reinos/config.yml
+          for k in painel-huts marcadores-huts brasao-reino; do sed -i -E "s/^(  $k:) false/\1 true/" $p/plugins/Reinos/config.yml; done
+          sed -i -E '/^  sons:/,/volume:/s/^(    ativo:) false/\1 true/' $p/plugins/Reinos/config.yml
+          test "$(grep -cE '^  (painel-huts|marcadores-huts|brasao-reino): true' $p/plugins/Reinos/config.yml)" = 3
+          grep -A2 '^  sons:' $p/plugins/Reinos/config.yml | grep 'ativo: true'
+          zip -qr $p.zip $p
+      - name: Ligar e conferir
+        run: |
+          mkdir prova; unzip -q REINOS-servidor-teste.zip -d prova; cd prova/REINOS-servidor-teste
+          mkfifo c; (sleep 600 > c) & exec 9<>c
+          echo sim >&9
+          bash iniciar.sh <&9 > saida.log 2>&1 & pid=$!
+          for i in $(seq 180); do grep -q 'Done (' saida.log && break; kill -0 $pid || break; sleep 2; done
+          grep 'Done (' saida.log || { tail -80 saida.log; exit 1; }
+          echo plugins >&9; echo 'reinos verificar' >&9; echo 'mundo verificar' >&9; sleep 15
+          curl -sS -o /dev/null -w 'porta 8164: %{http_code}\n' http://127.0.0.1:8164/ || { tail -80 saida.log; exit 1; }
+          echo stop >&9; wait $pid
+          grep -iE 'reinos|ERROR|Exception' saida.log | tail -60
+          ! grep -E 'Error occurred while enabling|Could not load|Exception' saida.log
+      - name: Publicar
+        run: |
+          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" REINOS-servidor-teste.zip --prerelease --target "$GITHUB_SHA" --title "REINOS, servidor de teste (A08)" --notes "Versão completa até a A08, para testar num servidor separado. Não é a versão do servidor oficial. Instruções em LEIA.txt."

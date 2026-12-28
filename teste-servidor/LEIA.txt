@@ -1,0 +1,14 @@
+REINOS - servidor de teste, versao completa ate a A08
+
+Mundo novo, separado do servidor oficial. Nada daqui vai para la.
+Sons, simbolos das construcoes, painel e brasao do reino ja vem ligados.
+
+1. Instale o Java 25: https://adoptium.net
+2. Extraia a pasta inteira.
+3. Windows: iniciar.bat. Linux: bash iniciar.sh
+4. Quando aparecer "Done", digite no console: op SEU_NICK
+5. No Minecraft, entre em: localhost. Aceite os dois packs.
+
+Amigos na mesma rede entram pelo IP do seu PC.
+De fora da rede, abra no roteador as portas TCP 25565 (jogo) e 8164 (pack).
+Para desligar, digite stop no console.
