@@ -1,0 +1,15 @@
+name: Vanilla
+on: pull_request
+jobs:
+  itens:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          V=$(curl -fsSL https://piston-meta.mojang.com/mc/game/version_manifest_v2.json | jq -r '.versions[]|select(.id=="26.3")|.url'); echo "$V"
+          curl -fsSL "$(curl -fsSL "$V" | jq -r .downloads.client.url)" -o c.jar; mkdir x; cd x; unzip -q ../c.jar 'assets/minecraft/items/*' 'version.json'; cat version.json | head -30
+          python3 - <<'P'
+          import json,glob,os,zlib,base64
+          d={os.path.basename(f)[:-5]:json.load(open(f)) for f in glob.glob('assets/minecraft/items/*.json')}
+          s=base64.b64encode(zlib.compress(json.dumps(d,separators=(',',':')).encode(),9)).decode()
+          for i in range(0,len(s),4000): print('VAN|'+s[i:i+4000])
+          P
