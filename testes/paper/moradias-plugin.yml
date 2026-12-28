@@ -1,0 +1,5 @@
+name: MoradiasHomologacao
+version: '1'
+main: MoradiasHomologacao
+api-version: '1.21'
+depend: [Reinos]

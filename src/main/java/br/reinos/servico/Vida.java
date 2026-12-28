@@ -351,7 +351,9 @@ public final class Vida implements Listener {
 
             boolean escaneandoCasas = !r.npc && this.p.evolucao != null && this.p.evolucao.examinando(r);
             if (!escaneandoCasas) {
-               while (cid.size() > qtdCid) {
+               int limiteExistentes = r.npc ? qtdCid
+                  : Math.min(r.cidadaos(), this.p.getConfig().getInt("cidadaos.fisicos-maximo", 10));
+               while (cid.size() > limiteExistentes) {
                   cid.remove(cid.size() - 1).remove();
                }
             }
@@ -369,8 +371,7 @@ public final class Vida implements Listener {
                      pr = ix % 3 == 0 ? Regras.Profissao.FAZENDEIRO : (ix % 3 == 1 ? Regras.Profissao.LENHADOR : Regras.Profissao.COLETOR);
                   }
 
-                  this.criarCidadao(r, ix, pr, c);
-                  criados++;
+                  if (this.criarCidadao(r, ix, pr, c)) criados++;
                }
             }
 
@@ -541,15 +542,16 @@ public final class Vida implements Listener {
       pdc.set(this.kIndice, PersistentDataType.INTEGER, indice);
    }
 
-   private void criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
-      Raca raca = this.racaDo(r);
+   private boolean criarCidadao(Dados.Reino r, int i, Regras.Profissao pr, Location c) {
       Location casa = !r.npc && this.p.evolucao != null ? this.p.evolucao.portaDeCasa(r, i) : null;
+      if (casa == null && !r.npc && this.p.getConfig().getBoolean("cidadaos.exigir-casa", true)) return false;
       Location l = casa != null ? casa : this.pontoNoCentro(r, c);
       if (l == null) {
          l = c.clone().add(0.5, 1.0, 0.5);
       }
 
       this.criarCidadaoEm(r, i, pr, l);
+      return true;
    }
 
    private void criarCidadaoEm(Dados.Reino r, int i, Regras.Profissao pr, Location l) {

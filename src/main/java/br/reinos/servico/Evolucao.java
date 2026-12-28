@@ -3,6 +3,7 @@ package br.reinos.servico;
 import br.reinos.ReinosPlugin;
 import br.reinos.dados.ArquivoAtomico;
 import br.reinos.modelo.Dados;
+import br.reinos.regras.Moradias;
 import br.reinos.modelo.Raca;
 import br.reinos.regras.Mundo;
 import br.reinos.regras.Regras;
@@ -11,6 +12,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
@@ -440,6 +442,38 @@ public final class Evolucao implements Listener {
       return this.examinando.contains(id);
    }
 
+   public record ResumoMoradias(int residencias, int camas, Map<Moradias.Motivo, Integer> recusadas, boolean examinando) {}
+
+   public ResumoMoradias resumoMoradias(Dados.Reino r) {
+      var exame = this.exames.get(r.id);
+      if (exame == null || System.currentTimeMillis() - exame.quando > 15000L) this.examinar(r, e -> {});
+      return exame == null
+         ? new ResumoMoradias(0, Math.max(0, r.casasConstruidas), Map.of(), this.examinando(r))
+         : new ResumoMoradias(exame.get("casas"), exame.portasDeCasa.size(), exame.moradiasRecusadas, this.examinando(r));
+   }
+
+   public String diagnosticoMoradias(Dados.Reino r) {
+      ResumoMoradias resumo = this.resumoMoradias(r);
+      var texto = new StringBuilder();
+      if (resumo.examinando()) texto.append("Vistoria em andamento. Última leitura. ");
+      texto.append(resumo.residencias()).append(" moradia(s), ").append(resumo.camas()).append(" cama(s) para cidadãos.");
+      for (var falha : resumo.recusadas().entrySet()) {
+         String motivo = switch (falha.getKey()) {
+            case CAMA_INCOMPLETA -> "cama incompleta";
+            case SEM_ESPACO -> "sem espaço livre junto à cama";
+            case SEM_TETO -> "sem teto sobre o cômodo";
+            case SEM_ACESSO -> "sem porta com passagem livre dos dois lados";
+            case ABERTA -> "abertura no contorno ou no piso";
+            case LIMITE -> "cômodo excede o limite de vistoria";
+            case INCOMPLETA -> "área ainda indisponível para vistoria";
+            case FORA_DA_AREA -> "fora da área autorizada para cidadãos";
+         };
+         texto.append(" ").append(falha.getValue()).append(" • ").append(motivo).append(".");
+      }
+      if (resumo.camas() == 0) texto.append(" Prepare uma cama inteira em um cômodo com teto, piso e porta acessível.");
+      return texto.toString();
+   }
+
    public Location portaDeCasa(Dados.Reino r, int indice) {
       if (r != null && r.mundo != null) {
          Evolucao.Exame c = this.exames.get(r.id);
@@ -448,6 +482,12 @@ public final class Evolucao implements Listener {
             if (w == null) {
                return null;
             } else {
+               if (!c.leitos.isEmpty()) {
+                  if (indice < 0 || indice >= c.leitos.size()) return null;
+                  Moradias.Ponto acesso = c.leitos.get(indice).acesso();
+                  if (!w.isChunkLoaded(acesso.x() >> 4, acesso.z() >> 4)) return null;
+                  return new Location(w, acesso.x() + 0.5, acesso.y() + 0.1, acesso.z() + 0.5);
+               }
                int[] pos = c.portasDeCasa.get(Math.floorMod(indice, c.portasDeCasa.size()));
                Raca racaReino = this.p.vida != null ? this.p.vida.racaDo(r) : null;
                return pontoSeguroPertoDePorta(w, pos[0], pos[1], pos[2], racaPequena(racaReino));
@@ -646,6 +686,7 @@ public final class Evolucao implements Listener {
       int luzes = 0;
       Set<Material> tipos = EnumSet.noneOf(Material.class);
       List<int[]> camas = new ArrayList<>();
+      List<Moradias.Cama> camasVistoria = new ArrayList<>();
       List<Evolucao.PortaCustomizada> portas = new ArrayList<>();
       Set<String> chavesPortas = new HashSet<>();
       List<int[]> ouros = new ArrayList<>();
@@ -690,6 +731,12 @@ public final class Evolucao implements Listener {
                         runP = 0;
                      } else {
                         if (m.name().endsWith("_BED") && s.getBlockData(lx, yy, lz) instanceof Bed b && b.getPart() == Part.HEAD) {
+                           var cabeca = new Moradias.Ponto(x, yy, z);
+                           var pe = cabeca.somar(-b.getFacing().getModX(), 0, -b.getFacing().getModZ());
+                           ChunkSnapshot fotoPe = fotos.get(chaveChunk(pe.x(), pe.z()));
+                           boolean par = fotoPe != null && fotoPe.getBlockData(pe.x() & 15, yy, pe.z() & 15) instanceof Bed outro
+                              && outro.getPart() == Part.FOOT && outro.getFacing() == b.getFacing() && outro.getMaterial() == m;
+                           camasVistoria.add(new Moradias.Cama(cabeca, par ? pe : null));
                            boolean teto = false;
 
                            for (int k = 1; k <= 8 && yy + k <= ymax && !teto; k++) {
@@ -776,7 +823,8 @@ public final class Evolucao implements Listener {
          }
       }
 
-      casas = contarCasas(r, camas, portas, ex.portasDeCasa);
+      casas = r.npc ? contarCasas(r, camas, portas, ex.portasDeCasa)
+         : this.vistoriarMoradias(r, racaReino, fotos, ymin, ymax, portas, camasVistoria, ex);
 
       int setores = 72;
       int cobertos = 0;
@@ -866,6 +914,59 @@ public final class Evolucao implements Listener {
       ex.valores.put("portao", portao[0] ? 1 : 0);
       ex.valores.put("estandartes-no-trono", estandartes);
       return ex;
+   }
+
+   private static long chaveChunk(int x, int z) {
+      return (long) (x >> 4) << 32 ^ (z >> 4) & 4294967295L;
+   }
+
+   private int vistoriarMoradias(Dados.Reino reino, Raca raca, Map<Long, ChunkSnapshot> fotos, int ymin, int ymax,
+                                List<PortaCustomizada> portas, List<Moradias.Cama> camas, Exame ex) {
+      Map<Moradias.Ponto, Moradias.Ponto> vao = new HashMap<>();
+      for (PortaCustomizada porta : portas) {
+         var ancora = new Moradias.Ponto(porta.x(), porta.y(), porta.z());
+         ChunkSnapshot foto = fotos.get(chaveChunk(porta.x(), porta.z()));
+         if (foto == null || porta.y() < ymin || porta.y() > ymax) continue;
+         Material material = foto.getBlockType(porta.x() & 15, porta.y(), porta.z() & 15);
+         if (material == Material.IRON_DOOR || material == Material.IRON_TRAPDOOR) continue;
+         if (material.name().endsWith("_DOOR") && (porta.y() >= ymax
+            || !(foto.getBlockData(porta.x() & 15, porta.y() + 1, porta.z() & 15) instanceof Door topo)
+            || topo.getHalf() != Half.TOP || topo.getMaterial() != material)) continue;
+         for (int largura = 0; largura < porta.largura(); largura++) {
+            for (int altura = 0; altura < porta.altura(); altura++) {
+               vao.put(ancora.somar(porta.latX() * largura, altura, porta.latZ() * largura), ancora);
+            }
+         }
+      }
+      Moradias.Exame exame = Moradias.vistoriar(camas, pos -> {
+         if (pos.y() < ymin || pos.y() > ymax) return null;
+         ChunkSnapshot foto = fotos.get(chaveChunk(pos.x(), pos.z()));
+         if (foto == null) return null;
+         Material m = foto.getBlockType(pos.x() & 15, pos.y(), pos.z() & 15);
+         boolean agua = m == Material.WATER || m == Material.KELP || m == Material.KELP_PLANT
+            || m == Material.SEAGRASS || m == Material.TALL_SEAGRASS;
+         String nome = m.name();
+         boolean obstaculo = m.isSolid() || nome.endsWith("_BED") || nome.endsWith("_FENCE")
+            || nome.endsWith("_WALL") || nome.endsWith("_DOOR") || nome.endsWith("_TRAPDOOR") || m == Material.LAVA;
+         return new Moradias.Celula(!obstaculo && !agua, agua, m.isSolid() && !nome.endsWith("_BED")
+            && !nome.endsWith("_DOOR") && !nome.endsWith("_FENCE") && !nome.endsWith("_WALL"), ehTetoValido(m));
+      }, vao, racaPequena(raca) ? 1 : 2, raca == Raca.TRITAO);
+      Map<Moradias.Motivo, Integer> recusadas = new EnumMap<>(Moradias.Motivo.class);
+      exame.recusadas().values().forEach(motivo -> recusadas.merge(motivo, 1, Integer::sum));
+      for (Moradias.Leito leito : exame.leitos()) {
+         var cama = leito.cama();
+         var porta = leito.porta();
+         if (Math.hypot(cama.x() - reino.x, cama.z() - reino.z) > reino.raio()
+            || Math.hypot(porta.x() - reino.x, porta.z() - reino.z) > reino.raio()
+            || !casaPermitidaParaCidadao(reino, cama.x(), cama.z()) || !casaPermitidaParaCidadao(reino, porta.x(), porta.z())) {
+            recusadas.merge(Moradias.Motivo.FORA_DA_AREA, 1, Integer::sum);
+            continue;
+         }
+         ex.leitos.add(leito);
+         ex.portasDeCasa.add(new int[]{porta.x(), porta.y(), porta.z()});
+      }
+      ex.moradiasRecusadas = Map.copyOf(recusadas);
+      return (int) ex.leitos.stream().map(Moradias.Leito::residencia).distinct().count();
    }
 
    public List<Evolucao.Item> itens(Dados.Reino r, Evolucao.Exame ex) {
@@ -1980,6 +2081,8 @@ public final class Evolucao implements Listener {
       long quando;
       final Map<String, Integer> valores = new LinkedHashMap<>();
       final List<int[]> portasDeCasa = new ArrayList<>();
+      final List<Moradias.Leito> leitos = new ArrayList<>();
+      Map<Moradias.Motivo, Integer> moradiasRecusadas = Map.of();
       int raio;
 
       int get(String k) {

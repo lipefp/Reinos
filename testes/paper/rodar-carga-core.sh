@@ -20,7 +20,7 @@ porta="${PAPER_TEST_PORT:-25632}"
 amostras="${PAPER_TEST_AMOSTRAS:-240}"
 [[ "$amostras" =~ ^[0-9]{3,4}$ ]] && (( amostras >= 240 && amostras <= 6000 )) || exit 2
 
-case "$npcs" in 10|25|50|100) ;; *) exit 2 ;; esac
+case "$npcs" in 1|10|25|50|100) ;; *) exit 2 ;; esac
 for valor in "$obstaculo" "$cheio" "$mineracao"; do
   case "$valor" in true|false) ;; *) exit 2 ;; esac
 done

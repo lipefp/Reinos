@@ -208,11 +208,12 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          case "base":
             this.p.previaBase.comando(pl, a.length > 1 ? a[1] : "ajuda");
             break;
+         case "moradia":
+            info(pl, r == null ? "Funde um reino para vistoriar uma moradia." : this.p.evolucao.diagnosticoMoradias(r));
+            break;
          case "fundar":
-            if (a.length < 2) {
-               info(pl, "Use /reino fundar <nome>");
-               return;
-            }
+            String nomeFundacao = a.length < 2 ? "Vila de " + pl.getName()
+               : String.join(" ", Arrays.copyOfRange(a, 1, a.length));
 
             Location lx = pl.getLocation();
             int raioSpawnx = this.p.raioSpawnProtegido();
@@ -238,7 +239,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                .fundar(
                   pl.getUniqueId(),
                   pl.getName(),
-                  String.join(" ", Arrays.copyOfRange(a, 1, a.length)),
+                  nomeFundacao,
                   lx.getWorld().getName(),
                   lx.getBlockX(),
                   lx.getBlockY(),
@@ -252,7 +253,8 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                   this.p.evolucao.comando(pl, novo, "requisitos", new String[]{"requisitos"});
                }
 
-               info(pl, "Dica: consulte a qualquer hora com /reino requisitos (e use /reino obra, /reino molde ou /reino ajudantes).");
+               if (novo != null) this.p.evolucao.examinar(novo, e -> info(pl, this.p.evolucao.diagnosticoMoradias(novo)));
+               info(pl, "Comece por uma cama em um cômodo com teto, piso e porta. Consulte /reino moradia.");
             }
             break;
          case "info":
@@ -1142,7 +1144,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
          default:
             info(
                pl,
-               "/reino fundar|info|hut|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
+               "/reino fundar|info|hut|moradia|requisitos|obra|acelerar|trabalho|molde|ajudantes|cidadaos|recolher|depositar|retirar|tesouro|vender|comprar|evoluir|convidar|entrar|sair|lista|traidor|festa|impostos|investigar|espiao|rumores|pedreira|borda|mapa|roca"
             );
       }
    }
@@ -1986,6 +1988,7 @@ public final class Comandos implements CommandExecutor, TabCompleter {
                "base",
                "cidadaos",
                "recolher",
+               "moradia",
                "depositar",
                "retirar",
                "tesouro",

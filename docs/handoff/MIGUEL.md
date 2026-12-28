@@ -2,6 +2,15 @@
 
 [Continuação da Renaissance R0.3.1](MIGUEL_R031.md)
 
+## Renaissance R0.6 — 28/12/2026, 14h50 BRT (UTC−03)
+
+- Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `2a076bccddd8feb9d7af48299b9e98f40506fd5b`. Contratos de arte, painel e estoque discutidos na [Issue #51](https://github.com/ZogaP/Reinos/issues/51#issuecomment-8159134513).
+- `feat/miguel-r06-marcadores`, [PR #61](https://github.com/ZogaP/Reinos/pull/61), código `4b58d221e83fb75783c04329c77183c8480da0d3`. `MarcadoresHuts`, `MenuHuts` e `HutsJogo` registram receitas, preservam o PDC de tipo e usam a confirmação da A06. JUnit 155/155 e dois boots da sonda `marcadores-huts`.
+- `feat/miguel-r06-moradias`, [PR #62](https://github.com/ZogaP/Reinos/pull/62), código `355e7f94702b79c264e26050d1e8a118ec960b9c`. `Comandos`, `Reinos`, `Evolucao`, `Moradias` e `Vida` simplificam a fundação, reconhecem casa vanilla e preservam moradores. JUnit 159/159 e dois boots da sonda `moradias`, com o UUID do primeiro cidadão preservado após ampliação da casa.
+- Integração local compilada e homologada em Paper 26.3-273 e Java 25. JUnit 160/160. Passaram `painel-huts`, `rota-tritao`, `estoque-manual`, a pedreira com chunk descarregado e a atualização/rollback em quatro partidas com os dois plugins e seis cidadãos de fixture. A [auditoria R0.6](../RENAISSANCE-R06.md) inclui métricas e comandos de reprodução.
+- Para os SHAs de código acima, o workflow Verificar Reinos concluiu com sucesso e a homologação Paper do GitHub ainda estava em andamento ou na fila no último exame.
+- O próximo PR de rotina deve cobrir vínculo persistente de leitos, diagnóstico dos bloqueios e cenário com ciclo diário ativo. O estresse com 100 trabalhadores apresentou p95 acima de 50 ms. Revisar os rascunhos e a CI do SHA antes de integrar. Validar as casas representativas de um backup em homologação e o fluxo A06 num cliente. Sem deploy.
+
 ## Renaissance R0.4 — 28/12/2026, 10h14 BRT (UTC−03)
 
 - Miguel, [Issue #45](https://github.com/ZogaP/Reinos/issues/45), base `main` em `71af3d07d80a747d4f3a7aa9007dcfb244e0f9e4`.

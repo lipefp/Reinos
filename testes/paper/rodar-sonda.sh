@@ -19,6 +19,7 @@ case "$cenario" in
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=10; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   hut-beneficios) classe=HutBeneficiosHomologacao; yml=hut-beneficios; partidas=3; corte=true; espera='HUT_BENEFICIOS PASS'; total=2; proibido="$proibido|HUT_BENEFICIOS FAIL" ;;
   estoque-manual) classe=EstoqueManualHomologacao; yml=estoque-manual; partidas=4; corte=true; espera='ESTOQUE_MANUAL PASS'; total=3; proibido="$proibido|ESTOQUE_MANUAL FAIL" ;;
+  moradias) classe=MoradiasHomologacao; yml=moradias; partidas=2; espera="MORADIAS PASS"; total=2; proibido="$proibido|MORADIAS FAIL" ;;
   *) echo "Cenário desconhecido: $cenario"; exit 2 ;;
 esac
 [ ! -e "$destino" ] || { echo "Escolha uma pasta que ainda não existe."; exit 2; }

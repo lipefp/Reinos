@@ -108,7 +108,7 @@ public final class Reinos {
          r.z = z;
          this.a.reinos.put(id, r);
          j.reino = id;
-         return Reinos.R.ok("O reino " + r.nome + " foi fundado! Seus 3 primeiros cidadãos chegaram.");
+         return Reinos.R.ok("O reino " + r.nome + " foi fundado. Uma moradia pronta permite receber o primeiro cidadão.");
       }
    }
 
