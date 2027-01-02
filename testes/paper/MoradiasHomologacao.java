@@ -95,6 +95,14 @@ public final class MoradiasHomologacao extends JavaPlugin {
             var cidadao = cidadania.getFirst();
             exigir(cidadao.getLocation().getBlockZ() > Z, "cidadão fora da moradia");
             exigir(PRIMEIRA_CAMA.equals(plugin.vida.cama(reino, cidadao)), "morador nasceu sem vínculo");
+            bloco(6, 0, 3).setType(Material.AIR, false);
+            bloco(6, 1, 3).setType(Material.AIR, false);
+            aguardarExame(() -> {
+            String aviso = plugin.evolucao.diagnosticoMoradias(reino);
+            exigir(aviso.contains("Cama em " + (X + 4) + " " + Y + " " + (Z + 2)), "cama sem coordenada: " + aviso);
+            exigir(aviso.contains((X + 6) + " " + Y + " " + (Z + 3)), "vão sem coordenada: " + aviso);
+            bloco(6, 0, 3).setType(Material.STONE, false);
+            bloco(6, 1, 3).setType(Material.STONE, false);
             cama(2, 0, 2);
             segundoAndar();
             aguardarExame(() -> {
@@ -109,6 +117,7 @@ public final class MoradiasHomologacao extends JavaPlugin {
                 Files.writeString(fase, cidadao.getUniqueId().toString());
                 mundo.save();
                 fim("primeiro cidadão, leito fixo e dois andares uuid=" + cidadao.getUniqueId());
+            });
             });
         });
     }

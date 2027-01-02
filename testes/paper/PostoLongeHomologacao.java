@@ -22,9 +22,9 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/** O lenhador sai de casa por uma porta comum, anda até um posto distante, corta e entrega. */
+/** O lenhador sai por uma porta comum, anda até um posto distante, corta a árvore inteira e entrega a madeira dela. */
 public final class PostoLongeHomologacao extends JavaPlugin {
-    private static final int X = 800, Y = 140;
+    private static final int X = 800, Y = 140, ALTURA = 30;
     private record Caso(String nome, Dados.Reino reino, Villager morador, Block arvore, Block bau) {}
     private final List<Caso> casos = new ArrayList<>();
     private final List<String> prontos = new ArrayList<>();
@@ -47,6 +47,8 @@ public final class PostoLongeHomologacao extends JavaPlugin {
             montar("porta", Raca.DRACONIANO, true, 14, 800);
             montar("distancia", Raca.HUMANO, false, 75, 1100);
             montar("completo", Raca.DRACONIANO, true, 75, 1400);
+            montar("gigante", Raca.HUMANO, false, 14, 1700);
+            gigante();
             Bukkit.getScheduler().runTaskTimer(this, this::medir, 20L, 20L);
         } catch (Exception erro) {
             falhar(erro);
@@ -110,6 +112,50 @@ public final class PostoLongeHomologacao extends JavaPlugin {
         casos.add(new Caso(nome, reino, morador, mundo.getBlockAt(ax, Y, z), bau));
     }
 
+    /** Troca o carvalho por um pinheiro 2 × 2, bem mais alto que a área do posto, encostado em uma tora de jogador. */
+    private void gigante() {
+        Block base = casos.getLast().arvore;
+        for (int x = 0; x <= 1; x++) {
+            for (int z = 0; z <= 1; z++) {
+                base.getRelative(x, -1, z).setType(Material.PODZOL, false);
+                for (int y = 0; y < ALTURA; y++) base.getRelative(x, y, z).setType(Material.SPRUCE_LOG, false);
+            }
+        }
+        var folhas = (org.bukkit.block.data.type.Leaves) Material.SPRUCE_LEAVES.createBlockData();
+        folhas.setDistance(1);
+        for (int x = -1; x <= 2; x++) {
+            for (int z = -1; z <= 2; z++) base.getRelative(x, ALTURA, z).setBlockData(folhas, false);
+        }
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                Block velha = base.getRelative(x, 3, z);
+                if (velha.getType() == Material.OAK_LEAVES) velha.setType(Material.AIR, false);
+            }
+        }
+        Block tora = base.getRelative(2, 10, 0);
+        tora.setType(Material.SPRUCE_LOG, false);
+        reinos.trabalho.marcarColocado(tora);
+    }
+
+    private boolean giganteCompleto(Caso c) {
+        var bau = ((Container) c.bau.getState()).getInventory();
+        int pinheiro = bau.all(Material.SPRUCE_LOG).values().stream().mapToInt(ItemStack::getAmount).sum();
+        if (pinheiro < 4 * ALTURA) return false;
+        if (pinheiro != 4 * ALTURA || bau.contains(Material.OAK_LOG)) throw new IllegalStateException("madeira trocada: " + pinheiro);
+        if (c.arvore.getRelative(2, 10, 0).getType() != Material.SPRUCE_LOG) throw new IllegalStateException("cortou tora de jogador");
+        for (int x = 0; x <= 1; x++) {
+            for (int z = 0; z <= 1; z++) {
+                if (c.arvore.getRelative(x, 0, z).getType() != Material.SPRUCE_SAPLING) throw new IllegalStateException("faltou muda");
+                for (int y = 1; y < ALTURA; y++) {
+                    if (!c.arvore.getRelative(x, y, z).isEmpty()) throw new IllegalStateException("sobrou tronco em y+" + y);
+                }
+            }
+        }
+        prontos.add(c.nome);
+        getLogger().info("POSTO_LONGE PASS gigante: " + pinheiro + " toras de pinheiro e 4 mudas em " + tiques / 20 + " s");
+        return true;
+    }
+
     private void casa(int z) {
         for (int x = -2; x <= 2; x++) {
             for (int dz = -2; dz <= 2; dz++) {
@@ -131,6 +177,14 @@ public final class PostoLongeHomologacao extends JavaPlugin {
         for (Caso c : casos) {
             c.reino.ultimaProducao = reinos.armazem.agora();
             if (prontos.contains(c.nome)) continue;
+            if (c.nome.equals("gigante")) {
+                try {
+                    if (giganteCompleto(c)) continue;
+                } catch (IllegalStateException erro) {
+                    falhar(erro);
+                    return;
+                }
+            }
             if (tiques % 200 == 0) getLogger().info("POSTO_LONGE " + descrever(c));
             int toras = ((Container) c.bau.getState()).getInventory().all(Material.OAK_LOG).values().stream()
                 .mapToInt(ItemStack::getAmount).sum();

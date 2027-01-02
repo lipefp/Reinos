@@ -101,6 +101,26 @@ class MoradiasTest {
         assertEquals(Motivo.ABERTA, casa.examinar(false, cama).recusadas().get(cama.cabeceira()));
     }
 
+    @Test
+    void apontaOsVaosDaParedeEmVezDoLadoDeFora() {
+        var casa = new Casa(64);
+        casa.comodo(0);
+        var cama = casa.cama(2, 2);
+        for (int z : new int[]{2, 4}) {
+            casa.mapa.put(new Ponto(6, 64, z), AR);
+            casa.mapa.put(new Ponto(6, 65, z), AR);
+        }
+        var aberta = casa.examinar(false, cama);
+        assertEquals(Motivo.ABERTA, aberta.recusadas().get(cama.cabeceira()));
+        assertEquals(java.util.Set.of(new Ponto(6, 64, 2), new Ponto(6, 64, 4)),
+            java.util.Set.copyOf(aberta.pontos().get(cama.cabeceira())));
+
+        for (int z = 1; z <= 5; z++) casa.mapa.put(new Ponto(7, 63, z), PEDRA);
+        var semTeto = casa.examinar(false, cama);
+        assertEquals(Motivo.SEM_TETO, semTeto.recusadas().get(cama.cabeceira()));
+        assertEquals(6, semTeto.pontos().get(cama.cabeceira()).getFirst().x());
+    }
+
     private static class Casa {
         final int y;
         final Map<Ponto, Celula> mapa = new HashMap<>();

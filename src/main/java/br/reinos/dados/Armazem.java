@@ -281,6 +281,11 @@ public final class Armazem {
                }
             }
 
+            ConfigurationSection tiposMadeira = configurationSection2.getConfigurationSection("tiposMadeira");
+            if (tiposMadeira != null) {
+               for (String tipo : tiposMadeira.getKeys(false)) r.tiposMadeira.put(tipo, tiposMadeira.getInt(tipo));
+            }
+
             r.mercadorPos = configurationSection2.getString("mercadorPos");
             r.bauEstoque = configurationSection2.getString("bauEstoque");
             ConfigurationSection secBairros = configurationSection2.getConfigurationSection("bairrosCidadaos");
@@ -742,6 +747,7 @@ public final class Armazem {
          y.set(string + "taxa", reino.taxa);
          y.set(string + "cotaVila", reino.cotaVila);
          reino.reservaCidadaos.forEach((k, v) -> y.set(string + "reservaCidadaos." + k, v));
+         reino.tiposMadeira.forEach((k, v) -> y.set(string + "tiposMadeira." + k, v));
          if (reino.mercadorPos != null) {
             y.set(string + "mercadorPos", reino.mercadorPos);
          }

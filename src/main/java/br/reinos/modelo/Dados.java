@@ -167,6 +167,8 @@ public final class Dados {
       public double taxa = 1.0;
       public int cotaVila = 50;
       public final Map<String, Integer> reservaCidadaos = new LinkedHashMap<>();
+      /** De que árvore veio a madeira ainda não guardada. Só escolhe o item; a quantidade continua em estoque. */
+      public final Map<String, Integer> tiposMadeira = new LinkedHashMap<>();
       public String mercadorPos;
       public String bauEstoque;
       public String bairroCidadaos;

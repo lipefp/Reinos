@@ -452,24 +452,44 @@ public final class Evolucao implements Listener {
          : new ResumoMoradias(exame.get("casas"), exame.portasDeCasa.size(), exame.moradiasRecusadas, this.examinando(r));
    }
 
+   private static String motivoMoradia(Moradias.Motivo motivo) {
+      return switch (motivo) {
+         case CAMA_INCOMPLETA -> "cama incompleta";
+         case SEM_ESPACO -> "sem espaço livre junto à cama";
+         case SEM_TETO -> "sem teto sobre o cômodo";
+         case SEM_ACESSO -> "sem porta com passagem livre dos dois lados";
+         case ABERTA -> "abertura no contorno ou no piso";
+         case LIMITE -> "cômodo excede o limite de vistoria";
+         case INCOMPLETA -> "área ainda indisponível para vistoria";
+         case FORA_DA_AREA -> "fora da área autorizada para cidadãos";
+      };
+   }
+
+   /** Coordenadas na mesma ordem do F3: x y z. */
+   static String descreverConserto(Moradias.Ponto cama, Moradias.Motivo motivo, List<Moradias.Ponto> pontos) {
+      var texto = new StringBuilder("Cama em ").append(coordenada(cama)).append(": ").append(motivoMoradia(motivo));
+      if (!pontos.isEmpty()) {
+         texto.append(motivo == Moradias.Motivo.ABERTA ? ". Feche em " : ". Falta teto ou parede perto de ")
+            .append(pontos.stream().limit(4).map(Evolucao::coordenada).collect(java.util.stream.Collectors.joining(", ")));
+         if (pontos.size() > 4) texto.append(" e mais ").append(pontos.size() - 4);
+      }
+      return texto.append(".").toString();
+   }
+
+   private static String coordenada(Moradias.Ponto p) {
+      return p.x() + " " + p.y() + " " + p.z();
+   }
+
    public String diagnosticoMoradias(Dados.Reino r) {
       ResumoMoradias resumo = this.resumoMoradias(r);
       var texto = new StringBuilder();
       if (resumo.examinando()) texto.append("Vistoria em andamento. Última leitura. ");
       texto.append(resumo.residencias()).append(" moradia(s), ").append(resumo.camas()).append(" cama(s) para cidadãos.");
       for (var falha : resumo.recusadas().entrySet()) {
-         String motivo = switch (falha.getKey()) {
-            case CAMA_INCOMPLETA -> "cama incompleta";
-            case SEM_ESPACO -> "sem espaço livre junto à cama";
-            case SEM_TETO -> "sem teto sobre o cômodo";
-            case SEM_ACESSO -> "sem porta com passagem livre dos dois lados";
-            case ABERTA -> "abertura no contorno ou no piso";
-            case LIMITE -> "cômodo excede o limite de vistoria";
-            case INCOMPLETA -> "área ainda indisponível para vistoria";
-            case FORA_DA_AREA -> "fora da área autorizada para cidadãos";
-         };
-         texto.append(" ").append(falha.getValue()).append(" • ").append(motivo).append(".");
+         texto.append(" ").append(falha.getValue()).append(" • ").append(motivoMoradia(falha.getKey())).append(".");
       }
+      Exame exame = this.exames.get(r.id);
+      if (exame != null) exame.consertos.stream().limit(6).forEach(linha -> texto.append("\n").append(linha));
       if (resumo.camas() == 0) texto.append(" Prepare uma cama inteira em um cômodo com teto, piso e porta acessível.");
       return texto.toString();
    }
@@ -977,6 +997,7 @@ public final class Evolucao implements Listener {
             || Math.hypot(porta.x() - reino.x, porta.z() - reino.z) > reino.raio()
             || !casaPermitidaParaCidadao(reino, cama.x(), cama.z()) || !casaPermitidaParaCidadao(reino, porta.x(), porta.z())) {
             recusadas.merge(Moradias.Motivo.FORA_DA_AREA, 1, Integer::sum);
+            ex.consertos.add(descreverConserto(cama, Moradias.Motivo.FORA_DA_AREA, List.of()));
             continue;
          }
          ex.leitos.add(leito);
@@ -984,6 +1005,8 @@ public final class Evolucao implements Listener {
          ex.portasDeCasa.add(new int[]{porta.x(), porta.y(), porta.z()});
       }
       ex.moradiasRecusadas = Map.copyOf(recusadas);
+      exame.recusadas().forEach((cama, motivo) ->
+         ex.consertos.add(descreverConserto(cama, motivo, exame.pontos().getOrDefault(cama, List.of()))));
       return (int) ex.leitos.stream().map(Moradias.Leito::residencia).distinct().count();
    }
 
@@ -2102,6 +2125,7 @@ public final class Evolucao implements Listener {
       final List<Moradias.Leito> leitos = new ArrayList<>();
       final Map<Moradias.Ponto, Moradias.Leito> leitosPorCama = new HashMap<>();
       Map<Moradias.Motivo, Integer> moradiasRecusadas = Map.of();
+      final List<String> consertos = new ArrayList<>();
       int raio;
 
       int get(String k) {

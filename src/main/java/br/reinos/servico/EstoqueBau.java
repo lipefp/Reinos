@@ -175,8 +175,7 @@ public final class EstoqueBau implements Listener {
          .map(Deposito::entrada).orElse(null);
    }
 
-   private int distribuir(Dados.Reino r, String categoria, int quantidade) {
-      Material material = materialDaCategoria(categoria);
+   private int distribuir(Dados.Reino r, String categoria, int quantidade, Material material) {
       if (material != null) {
          for (Deposito d : this.paraCategoria(r, categoria)) {
             quantidade = adicionarAoInventario(d.inventario(), material, quantidade);
@@ -188,7 +187,33 @@ public final class EstoqueBau implements Listener {
       return quantidade;
    }
 
+   /** Anota de que árvore veio a madeira que entrou no saldo. Carvalho é o padrão e não precisa de anotação. */
+   static void creditarTipo(Dados.Reino r, Material tipo, int quantidade) {
+      if (!r.npc && quantidade > 0 && tipo != null && tipo != Material.OAK_LOG && tipo.isItem()
+         && "madeira".equals(Regras.categoria(tipo.name()))) {
+         r.tiposMadeira.merge(tipo.name(), quantidade, Integer::sum);
+      }
+   }
+
+   /** Itens que podem sair do saldo, com o máximo de cada um. O padrão fica por último e cobre todo o saldo. */
+   private static Map<Material, Integer> opcoes(Dados.Reino r, String categoria, int saldo) {
+      Map<Material, Integer> opcoes = new LinkedHashMap<>();
+      if ("madeira".equals(categoria)) {
+         r.tiposMadeira.forEach((nome, quantidade) -> {
+            Material tipo = Material.matchMaterial(nome);
+            if (tipo != null && tipo.isItem() && quantidade > 0) opcoes.put(tipo, Math.min(saldo, quantidade));
+         });
+      }
+      Material padrao = materialDaCategoria(categoria);
+      if (padrao != null) opcoes.put(padrao, saldo);
+      return opcoes;
+   }
+
    public int depositar(Dados.Reino r, String categoria, int qtd) {
+      return this.depositar(r, categoria, qtd, null);
+   }
+
+   int depositar(Dados.Reino r, String categoria, int qtd, Material tipo) {
       if (r == null || qtd <= 0) {
          return 0;
       }
@@ -196,9 +221,10 @@ public final class EstoqueBau implements Listener {
          r.estoque.merge(categoria, qtd, Integer::sum);
          return qtd;
       }
-      int falta = this.distribuir(r, categoria, qtd);
+      int falta = this.distribuir(r, categoria, qtd, tipo == null || !tipo.isItem() ? materialDaCategoria(categoria) : tipo);
       if (falta > 0) {
          r.estoque.merge(categoria, falta, Integer::sum);
+         creditarTipo(r, tipo, falta);
          if (!this.temBau(r)) {
             this.avisarSemBau(r);
          }
@@ -238,34 +264,36 @@ public final class EstoqueBau implements Listener {
             return pendente.reino().equals(r.id) ? this.confirmarDeposito(pendente) : 0;
          }
          for (Map.Entry<String, Integer> saldo : r.estoque.entrySet()) {
-            Material material = materialDaCategoria(saldo.getKey());
-            if (saldo.getValue() <= 0 || material == null) {
+            if (saldo.getValue() <= 0) {
+               if ("madeira".equals(saldo.getKey())) r.tiposMadeira.clear();
                continue;
             }
-            ItemStack item = new ItemStack(material);
-            for (Deposito d : this.paraCategoria(r, saldo.getKey())) {
-               for (Block parte : d.partes()) {
-                  if (!(parte.getState() instanceof Container estado)) {
-                     continue;
-                  }
-                  int quantidade = Math.min(saldo.getValue(), InventariosArmazem.capacidade(estado.getSnapshotInventory(), item));
-                  if (quantidade <= 0) {
-                     continue;
-                  }
-                  String id = estado.getPersistentDataContainer().get(this.identidade, PersistentDataType.STRING);
-                  if (id == null) {
-                     id = UUID.randomUUID().toString();
-                     estado.getPersistentDataContainer().set(this.identidade, PersistentDataType.STRING, id);
-                     if (!estado.update(false, false)) {
-                        return 0;
+            for (var opcao : opcoes(r, saldo.getKey(), saldo.getValue()).entrySet()) {
+               ItemStack item = new ItemStack(opcao.getKey());
+               for (Deposito d : this.paraCategoria(r, saldo.getKey())) {
+                  for (Block parte : d.partes()) {
+                     if (!(parte.getState() instanceof Container estado)) {
+                        continue;
                      }
-                     // Uma reserva só aponta para uma identidade já salva na região do depósito.
-                     parte.getWorld().save(true);
+                     int quantidade = Math.min(opcao.getValue(), InventariosArmazem.capacidade(estado.getSnapshotInventory(), item));
+                     if (quantidade <= 0) {
+                        continue;
+                     }
+                     String id = estado.getPersistentDataContainer().get(this.identidade, PersistentDataType.STRING);
+                     if (id == null) {
+                        id = UUID.randomUUID().toString();
+                        estado.getPersistentDataContainer().set(this.identidade, PersistentDataType.STRING, id);
+                        if (!estado.update(false, false)) {
+                           return 0;
+                        }
+                        // Uma reserva só aponta para uma identidade já salva na região do depósito.
+                        parte.getWorld().save(true);
+                     }
+                     TransferenciaEstoque ordem = new TransferenciaEstoque(UUID.randomUUID(), r.id, r.fundadoEm,
+                        saldo.getKey(), quantidade, parte.getWorld().getUID(), parte.getX(), parte.getY(), parte.getZ(), UUID.fromString(id));
+                     this.p.armazem.reservarDeposito(ordem);
+                     return this.confirmarDeposito(ordem);
                   }
-                  TransferenciaEstoque ordem = new TransferenciaEstoque(UUID.randomUUID(), r.id, r.fundadoEm,
-                     saldo.getKey(), quantidade, parte.getWorld().getUID(), parte.getX(), parte.getY(), parte.getZ(), UUID.fromString(id));
-                  this.p.armazem.reservarDeposito(ordem);
-                  return this.confirmarDeposito(ordem);
                }
             }
          }
@@ -289,14 +317,18 @@ public final class EstoqueBau implements Listener {
       }
       if (!ordem.id().toString().equals(estado.getPersistentDataContainer().get(this.ultimoDeposito, PersistentDataType.STRING))) {
          Dados.Reino r = this.p.armazem.reinos.get(ordem.reino());
-         Material material = materialDaCategoria(ordem.categoria());
-         if (r == null || r.fundadoEm != ordem.fundadoEm() || material == null) {
+         if (r == null || r.fundadoEm != ordem.fundadoEm() || materialDaCategoria(ordem.categoria()) == null) {
             return 0;
          }
          boolean autorizado = this.paraCategoria(r, ordem.categoria()).stream()
             .anyMatch(d -> d.partes().contains(bloco));
          Inventory snapshot = estado.getSnapshotInventory();
-         if (!autorizado || InventariosArmazem.capacidade(snapshot, new ItemStack(material)) < ordem.quantidade()) {
+         // A ordem guarda só a categoria. Em uma retomada, qualquer madeira que caiba vale a mesma quantidade.
+         Material material = opcoes(r, ordem.categoria(), ordem.quantidade()).entrySet().stream()
+            .filter(o -> o.getValue() >= ordem.quantidade()
+               && InventariosArmazem.capacidade(snapshot, new ItemStack(o.getKey())) >= ordem.quantidade())
+            .map(Map.Entry::getKey).findFirst().orElse(null);
+         if (!autorizado || material == null) {
             this.p.armazem.encerrarDeposito(ordem, true);
             return 0;
          }
@@ -306,6 +338,9 @@ public final class EstoqueBau implements Listener {
          estado.getPersistentDataContainer().set(this.ultimoDeposito, PersistentDataType.STRING, ordem.id().toString());
          if (!estado.update(false, false)) {
             return 0;
+         }
+         if ("madeira".equals(ordem.categoria())) {
+            r.tiposMadeira.computeIfPresent(material.name(), (nome, n) -> n > ordem.quantidade() ? n - ordem.quantidade() : null);
          }
       }
 

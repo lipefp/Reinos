@@ -32,20 +32,23 @@ public final class Moradias {
         }
     }
     public record Leito(Ponto cama, Ponto acesso, Ponto porta, Ponto residencia) {}
-    public record Exame(List<Leito> leitos, Map<Ponto, Motivo> recusadas) {
+    /** Os pontos dizem onde consertar. Sem ponto conhecido, fica a própria cama. */
+    public record Exame(List<Leito> leitos, Map<Ponto, Motivo> recusadas, Map<Ponto, List<Ponto>> pontos) {
         public Exame {
+            pontos = Map.copyOf(pontos);
             leitos = List.copyOf(leitos);
             recusadas = Map.copyOf(recusadas);
         }
         public long residencias() { return leitos.stream().map(Leito::residencia).distinct().count(); }
     }
 
-    private record Comodo(Ponto ancora, Map<Ponto, Ponto> entradas, Motivo motivo) {}
+    private record Comodo(Ponto ancora, Map<Ponto, Ponto> entradas, Motivo motivo, List<Ponto> pontos) {}
 
     public static Exame vistoriar(List<Cama> camas, Function<Ponto, Celula> mapa, Map<Ponto, Ponto> portas,
                                  int altura, boolean aquatico) {
         Map<Ponto, Comodo> cache = new HashMap<>();
         Map<Ponto, Motivo> recusadas = new LinkedHashMap<>();
+        Map<Ponto, List<Ponto>> pontos = new HashMap<>();
         List<Leito> leitos = new ArrayList<>();
         Set<Ponto> vistas = new HashSet<>();
         for (Cama cama : camas.stream().sorted(Comparator.comparing(Cama::cabeceira, ORDEM)).toList()) {
@@ -60,6 +63,7 @@ public final class Moradias {
                 continue;
             }
             Motivo falha = Motivo.SEM_ESPACO;
+            List<Ponto> consertar = List.of();
             Leito aceito = null;
             for (Ponto parte : List.of(cabeca, cama.peseira())) {
                 for (int[] lado : LADOS) {
@@ -69,6 +73,7 @@ public final class Moradias {
                     if (comodo == null) comodo = percorrer(acesso, mapa, portas, altura, aquatico, cache);
                     if (comodo.motivo() != null) {
                         falha = comodo.motivo();
+                        consertar = comodo.pontos();
                         continue;
                     }
                     Ponto porta = comodo.entradas().keySet().stream().min(ORDEM).orElseThrow();
@@ -77,10 +82,14 @@ public final class Moradias {
                 }
                 if (aceito != null) break;
             }
-            if (aceito == null) recusadas.put(cabeca, falha);
-            else leitos.add(aceito);
+            if (aceito != null) {
+                leitos.add(aceito);
+            } else {
+                recusadas.put(cabeca, falha);
+                if (!consertar.isEmpty()) pontos.put(cabeca, consertar);
+            }
         }
-        return new Exame(leitos, recusadas);
+        return new Exame(leitos, recusadas, pontos);
     }
 
     private static Comodo percorrer(Ponto origem, Function<Ponto, Celula> mapa, Map<Ponto, Ponto> portas,
@@ -91,17 +100,29 @@ public final class Moradias {
         fila.add(origem);
         vistos.add(origem);
         Motivo falha = null;
-        while (!fila.isEmpty() && falha == null) {
+        // Uma abertura não encerra a busca: vale listar todos os buracos de uma vez.
+        List<Ponto> pontos = new ArrayList<>();
+        Map<Ponto, Ponto> anterior = new HashMap<>();
+        boolean parar = false;
+        while (!fila.isEmpty() && !parar) {
             Ponto atual = fila.removeFirst();
-            if (!teto(atual, mapa)) { falha = Motivo.SEM_TETO; break; }
+            if (!teto(atual, mapa)) {
+                if (falha == null) {
+                    // O último ponto coberto é o vão por onde a busca saiu.
+                    falha = Motivo.SEM_TETO;
+                    pontos.add(anterior.getOrDefault(atual, atual));
+                }
+                break;
+            }
             for (int dy : new int[]{-1, 1}) {
                 Ponto vertical = atual.somar(0, dy, 0);
                 if ((escada(atual, mapa) || escada(vertical, mapa))
                     && podeAndar(vertical, mapa, portas, altura, aquatico) && vistos.add(vertical)) {
                     fila.add(vertical);
+                    anterior.put(vertical, atual);
                 }
             }
-            if (vistos.size() > MAXIMO_CELULAS) { falha = Motivo.LIMITE; break; }
+            if (vistos.size() > MAXIMO_CELULAS) { if (falha == null) falha = Motivo.LIMITE; break; }
             for (int[] lado : LADOS) {
                 Ponto perto = atual.somar(lado[0], 0, lado[1]);
                 Ponto porta = portas.get(perto);
@@ -110,16 +131,19 @@ public final class Moradias {
                     if (podeAndar(fora, mapa, portas, altura, aquatico)) entradas.putIfAbsent(porta, atual);
                     continue;
                 }
-                if (mapa.apply(perto) == null) { falha = Motivo.INCOMPLETA; break; }
+                if (mapa.apply(perto) == null) { if (falha == null) falha = Motivo.INCOMPLETA; parar = true; break; }
                 Ponto proximo = vizinho(atual, perto, mapa, portas, altura, aquatico);
                 if (proximo == null && livre(perto, mapa, portas, aquatico)
                     && livre(perto.somar(0, altura - 1, 0), mapa, portas, aquatico) && semFundo(perto, mapa)) {
                     falha = Motivo.ABERTA;
-                    break;
+                    Ponto vao = teto(perto, mapa) ? perto : atual;
+                    if (!pontos.contains(vao)) pontos.add(vao);
+                    continue;
                 }
                 if (proximo != null && vistos.add(proximo)) {
-                    if (vistos.size() > MAXIMO_CELULAS) { falha = Motivo.LIMITE; break; }
+                    if (vistos.size() > MAXIMO_CELULAS) { if (falha == null) falha = Motivo.LIMITE; parar = true; break; }
                     fila.add(proximo);
+                    anterior.put(proximo, atual);
                 }
             }
         }
@@ -137,8 +161,8 @@ public final class Moradias {
             });
             if (entradas.isEmpty()) falha = Motivo.SEM_ACESSO;
         }
-        var resultado = new Comodo(vistos.stream().min(ORDEM).orElseThrow(), entradas, falha);
-        if (falha == null || fila.isEmpty()) vistos.forEach(p -> cache.put(p, resultado));
+        var resultado = new Comodo(vistos.stream().min(ORDEM).orElseThrow(), entradas, falha, List.copyOf(pontos));
+        if (falha == null || fila.isEmpty() && !parar) vistos.forEach(p -> cache.put(p, resultado));
         else cache.put(origem, resultado);
         return resultado;
     }

@@ -4,9 +4,10 @@ import br.reinos.ReinosPlugin;
 import br.reinos.colonia.Hut;
 import br.reinos.modelo.Dados;
 import br.reinos.modelo.Raca;
+import br.reinos.regras.ArvoreInteira;
 import br.reinos.regras.EconomiaVila;
+import br.reinos.regras.Moradias;
 import java.io.IOException;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumMap;
@@ -89,6 +90,7 @@ public final class Trabalho implements Listener {
    private final NamespacedKey kCategoriaMinerio;
    private final NamespacedKey kSeqMinerio;
    private final NamespacedKey kSeqMadeira;
+   private final NamespacedKey kTipoMadeira;
    private final NamespacedKey kSeqColheita;
    private final Map<UUID, Long> retomarEntrega = new HashMap<>();
    private final Map<UUID, Trabalho.Tarefa> tarefas = new HashMap<>();
@@ -187,6 +189,7 @@ public final class Trabalho implements Listener {
       this.kCategoriaMinerio = new NamespacedKey(p, "carga_minerio_categoria");
       this.kSeqMinerio = new NamespacedKey(p, "carga_minerio_sequencia");
       this.kSeqMadeira = new NamespacedKey(p, "carga_madeira_sequencia");
+      this.kTipoMadeira = new NamespacedKey(p, "carga_madeira_tipo");
       this.kSeqColheita = new NamespacedKey(p, "carga_colheita_sequencia");
    }
 
@@ -1571,6 +1574,7 @@ public final class Trabalho implements Listener {
                   var posto = this.p.huts == null ? null : this.p.huts.posto(r, m, br.reinos.colonia.Hut.Tipo.LENHADOR);
                   t.duracaoCorte = posto == null ? 5000L : br.reinos.colonia.ProgressoHut.Beneficios
                      .de(posto.tipo(), posto.nivel()).tempoCorteMs(5000L);
+                  t.duracaoCorte *= this.planejarCorte(r, t.alvo.getBlock()).cortes();
                   if (t.duracaoCorte < 5000L) {
                      long inicioCorte = t.inicio;
                      org.bukkit.Bukkit.getScheduler().runTaskLater(this.p,
@@ -1793,8 +1797,13 @@ public final class Trabalho implements Listener {
          int vila = this.p.armazem.receberCarga(reino, id, categoria, numero, unidades);
          if (vila > 0) {
             this.feito.computeIfAbsent(reino.id, ignorado -> new LinkedHashMap<>()).merge(categoria, vila, Integer::sum);
+            String tipo = dados.get(this.kTipoMadeira, PersistentDataType.STRING);
+            if (carga.unidades().equals(this.kCargaMadeira) && tipo != null) {
+               EstoqueBau.creditarTipo(reino, Material.matchMaterial(tipo), vila);
+            }
          }
          dados.remove(carga.unidades());
+         if (carga.unidades().equals(this.kCargaMadeira)) dados.remove(this.kTipoMadeira);
          if (carga.unidades().equals(this.kCargaColheita)) dados.remove(this.kCargaPostoAgricola);
          if (minerio) dados.remove(this.kCategoriaMinerio);
          this.retomarEntrega.remove(id);
@@ -1810,6 +1819,10 @@ public final class Trabalho implements Listener {
    }
 
    public void entregarComCota(Dados.Reino r, String cat, int q) {
+      this.entregarComCota(r, cat, q, null);
+   }
+
+   private void entregarComCota(Dados.Reino r, String cat, int q, Material tipo) {
       if (q > 0) {
          if (r.npc) {
             r.estoque.merge(cat, q, Integer::sum);
@@ -1823,7 +1836,7 @@ public final class Trabalho implements Listener {
             int paraCid = q - paraVila;
             if (paraVila > 0) {
                if (this.p.estoqueBau != null) {
-                  this.p.estoqueBau.depositar(r, cat, paraVila);
+                  this.p.estoqueBau.depositar(r, cat, paraVila, tipo);
                } else {
                   r.estoque.merge(cat, paraVila, Integer::sum);
                }
@@ -1849,6 +1862,25 @@ public final class Trabalho implements Listener {
       }
    }
 
+   /** A base precisa estar na área do posto. O resto da mesma árvore sai junto, para não ficar tronco no ar. */
+   private ArvoreInteira.Corte planejarCorte(Dados.Reino r, Block base) {
+      World mundo = base.getWorld();
+      boolean fora = apenasFora(r, "lenhador");
+      return ArvoreInteira.planejar(new Moradias.Ponto(base.getX(), base.getY(), base.getZ()), ponto -> {
+         if (ponto.y() < mundo.getMinHeight() || ponto.y() >= mundo.getMaxHeight()
+            || !mundo.isChunkLoaded(ponto.x() >> 4, ponto.z() >> 4)) return ArvoreInteira.Bloco.OUTRO;
+         Block x = mundo.getBlockAt(ponto.x(), ponto.y(), ponto.z());
+         if (x.getBlockData() instanceof Leaves folhas) {
+            return folhas.isPersistent() ? ArvoreInteira.Bloco.OUTRO : ArvoreInteira.Bloco.FOLHA;
+         }
+         boolean livre = Tag.LOGS.isTagged(x.getType()) && !this.arvoreProtegida(x)
+            && !Evolucao.dentroDeCasaPrivada(r, x.getX(), x.getZ())
+            && (this.p.huts == null || !this.p.huts.areaDeOutraHut(r, x))
+            && (!fora || !this.dentroDoReino(r, x.getLocation()) && !this.emAreaBloqueadaExterna(r, x.getLocation()));
+         return livre ? ArvoreInteira.Bloco.TRONCO : ArvoreInteira.Bloco.OUTRO;
+      }, chao -> ehSoloArvoreValido(mundo.getBlockAt(chao.x(), chao.y(), chao.z()).getType()));
+   }
+
    private void concluir(Dados.Reino r, Mob m, Trabalho.Tarefa t) {
       Block b = t.alvo.getBlock();
       if (t.tipo == Trabalho.Tipo.ALGA) {
@@ -1866,40 +1898,19 @@ public final class Trabalho implements Listener {
                   return;
                }
 
-               boolean lenhadorFora = apenasFora(r, "lenhador");
                Material tronco = b.getType();
-               ArrayDeque<Block> filax = new ArrayDeque<>(List.of(b));
-               HashSet<Block> vistos = new HashSet<>();
-               int cortados = 0;
-
-               while (!filax.isEmpty() && cortados < 48) {
-                  Block x = filax.poll();
-                  if (vistos.add(x) && x.getWorld().isChunkLoaded(x.getX() >> 4, x.getZ() >> 4)
-                     && Tag.LOGS.isTagged(x.getType())
-                     && !this.arvoreProtegida(x)
-                     && (this.p.huts == null || !this.p.huts.areaDeOutraHut(r,x))
-                     && (this.p.huts == null || this.p.huts.permiteTrabalho(r,m,x))
-                     && (!lenhadorFora || !this.dentroDoReino(r, x.getLocation()) && !this.emAreaBloqueadaExterna(r, x.getLocation()))
-                     && Math.abs(x.getX() - b.getX()) <= 2
-                     && Math.abs(x.getZ() - b.getZ()) <= 2
-                     && x.getY() >= b.getY()) {
-                     this.quebrar(x);
-                     x.setType(Material.AIR);
-                     cortados++;
-
-                     for (int dx = -1; dx <= 1; dx++) {
-                        for (int dy = 0; dy <= 1; dy++) {
-                           for (int dz = -1; dz <= 1; dz++) {
-                              filax.add(x.getRelative(dx, dy, dz));
-                           }
-                        }
-                     }
-                  }
+               ArvoreInteira.Corte corte = this.planejarCorte(r, b);
+               for (Moradias.Ponto ponto : corte.troncos()) {
+                  Block x = b.getWorld().getBlockAt(ponto.x(), ponto.y(), ponto.z());
+                  this.quebrar(x);
+                  x.setType(Material.AIR);
                }
 
+               int cortados = corte.troncos().size();
                if(this.p.huts!=null && this.p.huts.posto(r,m,br.reinos.colonia.Hut.Tipo.LENHADOR)!=null){
+                  if (cortados > 0) m.getPersistentDataContainer().set(this.kTipoMadeira, PersistentDataType.STRING, tronco.name());
                   this.carregar(m, cortados, new Carga(this.kCargaMadeira, this.kSeqMadeira, "madeira"));
-                  }else this.ganhar(r,"madeira",cortados);
+               } else this.entregarComCota(r, "madeira", cortados, tronco);
                Material muda = Material.matchMaterial(tronco.name().replace("STRIPPED_", "").replace("_LOG", "_SAPLING").replace("_WOOD", "_SAPLING"));
                if (tronco == Material.MANGROVE_LOG) {
                   muda = Material.MANGROVE_PROPAGULE;
@@ -1910,7 +1921,10 @@ public final class Trabalho implements Listener {
                }
 
                if (muda != null && muda.isBlock()) {
-                  b.setType(muda);
+                  for (Moradias.Ponto ponto : corte.mudas()) {
+                     Block x = b.getWorld().getBlockAt(ponto.x(), ponto.y(), ponto.z());
+                     if (x.isEmpty()) x.setType(muda);
+                  }
                }
                break;
             case COLHEITA:

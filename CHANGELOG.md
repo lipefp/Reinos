@@ -1,5 +1,12 @@
 # Mudanças
 
+## Árvore inteira e vistoria com coordenada, 02/01/2027
+
+- O lenhador derruba a árvore de tronco 2 × 2 inteira, mesmo acima da altura do posto, e replanta quatro mudas. Antes parava em 48 troncos e deixava o resto no ar. Árvore maior leva mais tempo. Tronco colocado por jogador continua protegido.
+- A madeira guardada no baú é a da árvore cortada. Antes virava sempre carvalho. Se não houver espaço para aquele tipo, entra como carvalho.
+- `/reino moradia` mostra a coordenada da cama recusada e dos vãos a fechar.
+- Os packs não mudam.
+
 ## Morador chega ao posto, 02/01/2027
 
 - Elfo, draconiano e orc passam pela porta de madeira. O corpo de colisão era mais largo que o vão da porta aberta e o morador ficava preso em casa. O tamanho visível não muda.
