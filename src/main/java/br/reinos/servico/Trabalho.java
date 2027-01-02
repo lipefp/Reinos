@@ -75,6 +75,8 @@ public final class Trabalho implements Listener {
    public static final int COLUNAS_FORJA_POR_TIQUE = 256;
    public static final int MIN_ANIMAIS_CACA = 2;
    public static final long COOLDOWN_AVISO_PEDREIRA_MS = 600000L;
+   private static final double TRECHO_MINIMO = 24.0;
+   private static final double AVANCO_MINIMO_TRECHO = 4.0;
    private static final NamespacedKey K_MUNDO_SPAWN_X = new NamespacedKey("reinosmundo", "spawn_x");
    private static final NamespacedKey K_MUNDO_SPAWN_Z = new NamespacedKey("reinosmundo", "spawn_z");
    private final ReinosPlugin p;
@@ -1415,11 +1417,21 @@ public final class Trabalho implements Listener {
 
    private int seguirRota(Dados.Reino reino, Mob morador, Block alvo, double alcance, int inicial, double velocidade) {
       List<Location> postos = this.postosTerrestres(reino, morador, alvo, alcance);
-      int tentativas = Math.min(3, postos.size());
+      Location origem = morador.getLocation();
+      Location destino = alvo.getLocation().add(0.5, 0, 0.5);
+      double restante = origem.distance(destino);
+      // O Minecraft não calcula rota de aldeão além de 48 blocos. Alvo distante é alcançado em trechos.
+      boolean longe = restante > TRECHO_MINIMO;
+      int tentativas = Math.min(longe ? 1 : 3, postos.size());
       for (int i = 0; i < tentativas; i++) {
          Location posto = postos.get(Math.floorMod(inicial + i, postos.size()));
          var rota = morador.getPathfinder().findPath(posto);
-         if (rota != null && rota.canReachFinalPoint() && morador.getPathfinder().moveTo(rota, velocidade)) {
+         if (rota == null) {
+            continue;
+         }
+         Location fim = rota.getFinalPoint();
+         boolean trecho = longe && fim != null && fim.distance(destino) < restante - AVANCO_MINIMO_TRECHO;
+         if ((rota.canReachFinalPoint() || trecho) && morador.getPathfinder().moveTo(rota, velocidade)) {
             return i + 1;
          }
       }

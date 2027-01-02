@@ -1,5 +1,11 @@
 # Mudanças
 
+## Morador chega ao posto, 02/01/2027
+
+- Elfo, draconiano e orc passam pela porta de madeira. O corpo de colisão era mais largo que o vão da porta aberta e o morador ficava preso em casa. O tamanho visível não muda.
+- Posto longe da casa funciona. O Minecraft não calcula rota de aldeão além de 48 blocos, e o trabalhador ficava parado. Agora ele anda em trechos, na ida e na entrega.
+- Os packs não mudam.
+
 ## Correção da vistoria de moradia, 28/12/2026
 
 - Atril, baú ou bancada ao lado de uma cama não invalida mais a casa. A vistoria tratava o topo da cama como abertura. Janela sem vidro e buraco no teto continuam recusados.

@@ -23,6 +23,7 @@ case "$cenario" in
   painel-huts) classe=PainelHutsHomologacao; yml=painel-huts; partidas=2; espera='PAINEL_HUTS PASS'; total=12; proibido="$proibido|PAINEL_HUTS FAIL" ;;
   efeitos) classe=EfeitosHomologacao; yml=efeitos; espera='EFEITOS PASS'; total=3; proibido="$proibido|EFEITOS FAIL" ;;
   confirmacao) classe=ConfirmacaoHomologacao; yml=confirmacao; espera='CONFIRMACAO PASS'; total=6; proibido="$proibido|CONFIRMACAO FAIL" ;;
+  posto-longe) classe=PostoLongeHomologacao; yml=posto-longe; espera='POSTO_LONGE PASS'; total=3; proibido="$proibido|POSTO_LONGE FAIL"; limite=240 ;;
   sons) classe=SonsHomologacao; yml=sons; espera='SONS PASS'; total=5; proibido="$proibido|SONS FAIL" ;;
   simbolos-huts) classe=SimbolosHutsHomologacao; yml=simbolos-huts; partidas=2; espera='SIMBOLOS PASS'; total=7; proibido="$proibido|SIMBOLOS FAIL" ;;
   brasoes) classe=BrasoesHomologacao; yml=brasoes; partidas=2; espera='BRASOES PASS'; total=6; proibido="$proibido|BRASOES FAIL" ;;
@@ -41,7 +42,7 @@ if [ -n "${PAPER_TEST_RUNTIME:-}" ]; then
   ln -s "$runtime/libraries" libraries
   cp -a "$runtime/versions" versions
 fi
-if [ "$cenario" = menu-huts ] || [ "$cenario" = hut-beneficios ] || [ "$cenario" = dia-normal ]; then
+if [ "$cenario" = menu-huts ] || [ "$cenario" = hut-beneficios ] || [ "$cenario" = dia-normal ] || [ "$cenario" = posto-longe ]; then
   # Sem cliente conectado, mantenha os aldeões ativos para verificar a caminhada.
   printf '%s\n' 'world-settings:' '  default:' '    entity-activation-range:' '      villagers: 0' > spigot.yml
 fi
